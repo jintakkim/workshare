@@ -1,6 +1,5 @@
 package com.jangbokhuman.workshare.activity.sharingshop;
 
-import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.config.AuthenticatedUser;
 
 import lombok.RequiredArgsConstructor;
@@ -11,7 +10,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/sharing-shop")
@@ -27,10 +25,5 @@ public class SharingShopApiController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(sharingShopQueryService.getDay(date, principal.getEmployeeId()));
-    }
-
-    @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidInput(BusinessException error) {
-        return ResponseEntity.badRequest().body(Map.of("message", error.getMessage()));
     }
 }

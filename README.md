@@ -79,9 +79,27 @@ HTTPS 뒤에서 운영하면 `.env`에 `SERVER_SERVLET_SESSION_COOKIE_SECURE=tru
 
 처음 한 번은 서버에 self-hosted runner(라벨 `workshare-production`)를 등록하고, 저장소 변수 `WORKSHARE_DEPLOY_DIR`에 서버의 `workshare` 폴더 절대 경로를 넣어야 합니다.
 
+React 화면(`frontend/`)은 서버 배포가 끝난 뒤 Cloudflare Pages에 올라갑니다. 처음 한 번은 아래를 준비합니다. `CLOUDFLARE_PAGES_PROJECT`가 비어 있으면 이 단계는 건너뜁니다.
+
+| 위치 | 이름 | 값 |
+| --- | --- | --- |
+| 저장소 변수 | `CLOUDFLARE_PAGES_PROJECT` | Pages 프로젝트 이름 |
+| 저장소 시크릿 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Pages 편집 권한이 있는 API 토큰과 계정 ID |
+| Pages 환경 변수 | `API_ORIGIN` | Cloudflare Tunnel로 연 Spring 서버 주소(예: `https://api.example.com`) |
+
+운영 도메인은 Pages 프로젝트에 연결합니다. Pages가 React 화면을 보여주고, 나머지 주소(`/api/*`와 아직 옮기지 않은 화면)는 `API_ORIGIN`으로 넘깁니다. 구조는 [프론트 분리 계획](docs/frontend-migration.md)에 있습니다.
+
 ### 개발
 
 DB만 `docker compose up -d mysql`로 띄우고 `./mvnw spring-boot:run`으로 실행합니다. 테스트는 H2를 씁니다.
+
+React 화면은 Node 22와 pnpm으로 띄웁니다. 개발 서버(http://localhost:5173)가 React 화면은 직접 보여주고 나머지는 Spring(기본 8080, `WORKSHARE_API_ORIGIN`으로 변경)으로 넘깁니다.
+
+```bash
+cd frontend && pnpm install && pnpm dev
+```
+
+API를 바꾸면 백엔드 테스트가 `frontend/openapi.json`을 다시 쓰고, `pnpm api:types`로 프론트 타입을 다시 만듭니다. 두 파일 모두 커밋합니다. CI는 둘 중 하나라도 낡았으면 실패합니다.
 
 ## 설정
 
@@ -102,5 +120,6 @@ app:
 - [업무 규칙](docs/business-rules.md): 권한, 마감, 배정, 식당지원과 교환 규칙
 - [기능 테스트](docs/business-tests.md): 규칙별 테스트 시나리오
 - [변경 기록](docs/changelog.md): 운영 배포 뒤 바뀐 기능·개선·버그 수정
+- [프론트 분리 계획](docs/frontend-migration.md): React 앱과 API 서버 구조, 옮기는 순서
 - [동시 저장과 잠금](docs/concurrency.md), [엔티티와 DB](docs/persistence.md)
 

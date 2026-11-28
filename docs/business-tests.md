@@ -158,6 +158,15 @@
 - 관리자 계정이어도 일반 화면에는 관리자 진입 메뉴·배지를 표시하지 않는다: `generalPagesNeverExposeAdminNavigationEvenForAdminAccounts`
 - 로그인 전 관리자 주소를 열어도 일반 화면으로 이동하며 직원의 직접 접근은 403이다: `loginNeverRedirectsToTheSavedAdminUrlAndDirectAdminAccessRequiresTheAdminRole`
 
+### React 앱 로그인 API
+
+[SessionApiFeatureTest.java](../src/test/java/com/jangbokhuman/workshare/integration/SessionApiFeatureTest.java)
+
+- 로그인하면 세션과 자동 로그인 쿠키가 생기고 로그아웃하면 둘 다 지운다: `loginKeepsTheSessionAndRememberMeCookieUntilLogout`
+- 관리자는 직원 ID 없이 관리자 역할로 로그인한다: `adminLoginHasNoEmployeeId`
+- 변경 요청은 XSRF-TOKEN 쿠키 값을 헤더로 보내야 받아들인다: `changesNeedTheCsrfCookieEchoedInTheHeader`
+- API는 잘못된 입력과 로그인 필요를 리다이렉트 없이 상태 코드로 알린다: `apiErrorsAreProblemDetailsNotRedirects`
+
 ### 활동 명부·참여 제한
 
 [ActivityFeatureTest.java](../src/test/java/com/jangbokhuman/workshare/integration/ActivityFeatureTest.java)

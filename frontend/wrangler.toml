@@ -1,0 +1,5 @@
+name = "workshare"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+# API_ORIGIN (the Spring server's tunnel address) is set per environment in the Pages project settings.

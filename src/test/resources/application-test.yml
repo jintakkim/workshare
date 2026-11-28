@@ -8,3 +8,6 @@ spring:
     locations: classpath:db/migration
 app:
   error-log-directory: target/test-logs
+springdoc:
+  api-docs:
+    enabled: true

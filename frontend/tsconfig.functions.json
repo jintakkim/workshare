@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.functions.tsbuildinfo",
+    "lib": ["es2023"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["functions", "edge", "src/shared/lib/spa-routes.ts"]
+}

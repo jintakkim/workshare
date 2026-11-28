@@ -1,0 +1,229 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "workshare API",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/session" : {
+      "get" : {
+        "tags" : [ "session-api-controller" ],
+        "operationId" : "getSession",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "session-api-controller" ],
+        "operationId" : "createSession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "session-api-controller" ],
+        "operationId" : "deleteSession",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/sharing-shop/days/{date}" : {
+      "get" : {
+        "tags" : [ "sharing-shop-api-controller" ],
+        "operationId" : "getDay",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Day"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "name", "password" ]
+      },
+      "SessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "employeeId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "STAFF" ]
+          }
+        },
+        "required" : [ "employeeId", "name", "role" ]
+      },
+      "Day" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "serverNow" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "refreshAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "OFF", "WAITING", "READY", "MISSING", "PREPARING" ]
+          },
+          "workingDay" : {
+            "type" : "boolean"
+          },
+          "offReason" : {
+            "type" : "string"
+          },
+          "morningSlots" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "eveningSlots" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "morningHours" : {
+            "type" : "string"
+          },
+          "eveningHours" : {
+            "type" : "string"
+          },
+          "participants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            }
+          },
+          "leaves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            }
+          },
+          "morning" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            }
+          },
+          "evening" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            }
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "excluded" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            }
+          }
+        },
+        "required" : [ "date", "evening", "eveningHours", "eveningSlots", "excluded", "leaves", "morning", "morningHours", "morningSlots", "offReason", "participants", "phase", "refreshAt", "serverNow", "today", "warnings", "workingDay" ]
+      },
+      "Member" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "attendance" : {
+            "type" : "string"
+          },
+          "photoVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "attendance", "id", "name", "photoVersion" ]
+      }
+    }
+  }
+}

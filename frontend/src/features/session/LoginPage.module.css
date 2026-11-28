@@ -1,0 +1,232 @@
+.page {
+  --login-bg: #fbfaf4;
+  --login-ink: #283a2c;
+  --login-green: #355846;
+  --login-muted: #5c6a5b;
+  --login-line: #d3d1cb;
+  --login-gold: #a78b52;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 420px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(44px + var(--safe-top)) 30px calc(40px + var(--safe-bottom));
+  color: var(--login-ink);
+}
+
+:global(body):has(.page) {
+  background: #fbfaf4;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-wordmark);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -1.2px;
+}
+
+.wordmark::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--login-gold);
+}
+
+.art {
+  width: calc(100% + 32px);
+  margin: 18px -16px 0;
+  aspect-ratio: 4 / 3;
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.artReady img {
+  opacity: 1;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 260% 260%;
+  animation: paint 1.5s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.stage {
+  display: grid;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+.formPanel h2 {
+  margin-bottom: 22px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.35;
+}
+
+.form {
+  display: grid;
+}
+
+.form label {
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.form input {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--login-line);
+  border-radius: 12px;
+  background: #fffef9;
+  color: var(--login-ink);
+  font-size: 16px;
+}
+
+.form input::placeholder {
+  color: #8d968b;
+}
+
+.form input:focus {
+  border-color: var(--login-green);
+  outline: 0;
+  background: white;
+  box-shadow: 0 0 0 3px #35584614;
+}
+
+.failed .form input {
+  border-color: #d99a8e;
+  background: #fff8f6;
+}
+
+.failed .form input:focus {
+  border-color: var(--login-green);
+}
+
+.nameInput {
+  margin-bottom: 22px;
+}
+
+.submit {
+  height: 54px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--login-green);
+  color: var(--login-bg);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.submit:hover:not(:disabled) {
+  background: #2d4b3c;
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.loading {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 15px;
+  padding-top: 4px;
+  color: var(--login-muted);
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  animation: rise 0.5s 0.15s var(--ease-out) both;
+}
+
+.loadingBar {
+  position: relative;
+  width: 112px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #eae8e4;
+}
+
+.loadingBar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 48px;
+  border-radius: 2px;
+  background: var(--login-green);
+  animation: progress 1.3s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+/* First paint: the wordmark settles, the illustration bleeds outward like wet paint, then the form follows. */
+.wordmark {
+  animation: rise 0.7s var(--ease-out) both;
+}
+
+.formPanel {
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s var(--ease-out),
+    visibility 0s;
+  animation: rise 0.7s 0.45s var(--ease-out) both;
+}
+
+.signingIn .formPanel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition-delay: 0s, 0s, 0.35s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes paint {
+  0% {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(10px) saturate(0.4);
+    mask-size: 0% 0%;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    mask-size: 260% 260%;
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: translateX(-48px);
+  }
+  to {
+    transform: translateX(112px);
+  }
+}

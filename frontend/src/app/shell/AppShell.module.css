@@ -1,0 +1,14 @@
+.content {
+  width: 100%;
+  max-width: 808px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: calc(18px + var(--safe-top)) 24px calc(48px + var(--safe-bottom));
+}
+
+@media (max-width: 760px) {
+  .content {
+    padding-inline: 16px;
+    padding-top: calc(16px + var(--safe-top));
+  }
+}

@@ -1,0 +1,31 @@
+.error {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: calc(96px + var(--safe-top)) 24px 24px;
+  text-align: center;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: 15px;
+  word-break: keep-all;
+}
+
+.retry {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-green);
+  color: #fbfaf4;
+  font-size: 15px;
+  font-weight: 700;
+}

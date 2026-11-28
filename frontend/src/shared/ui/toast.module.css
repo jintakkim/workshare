@@ -1,0 +1,44 @@
+.slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: var(--color-ink);
+  color: #fbfaf4;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px -12px #17282180;
+}
+
+.error {
+  background: var(--color-danger);
+  color: var(--color-danger-ink);
+  box-shadow: 0 10px 30px -12px #8f2f2399;
+}
+
+.error::before {
+  content: "!";
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-danger-ink);
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 800;
+}

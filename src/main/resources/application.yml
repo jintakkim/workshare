@@ -100,3 +100,10 @@ management:
   endpoint:
     health:
       show-details: never
+# API 명세(/v3/api-docs)는 프론트 타입을 만들 때만 쓰므로 운영에서는 끈다. 테스트가 명세를 frontend/openapi.json으로 내보낸다.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  paths-to-match: /api/**
+  override-with-generic-response: false
+  default-produces-media-type: application/json
