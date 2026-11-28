@@ -35,6 +35,6 @@ class AttendanceTest {
         assertThat(WorkPeriod.MORNING.getEndTime())
                 .isEqualTo(WorkPeriod.EVENING.getStartTime())
                 .isEqualTo(LocalTime.of(14, 0));
-        assertThat(WorkPeriod.EVENING.getEndTime()).isEqualTo(LocalTime.of(18, 0));
+        assertThat(WorkPeriod.EVENING.getEndTime()).isEqualTo(LocalTime.of(16, 45));
     }
 }

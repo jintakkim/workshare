@@ -50,8 +50,15 @@ public class SecurityConfiguration {
                                                 "/style*.css",
                                                 "/admin*.js",
                                                 "/forms*.js",
+                                                "/signin*.js",
+                                                "/manifest*.json",
+                                                "/sw.js",
+                                                "/pwa*.js",
+                                                "/icon-*.png",
+                                                "/apple-touch-icon*.png",
                                                 "/favicon*.svg",
                                                 "/fonts/**",
+                                                "/images/**",
                                                 "/error",
                                                 "/actuator/health")
                                         .permitAll()

@@ -1,21 +1,33 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org"><body>
 <header th:fragment="header" class="admin-header"><div class="admin-header-inner">
-  <a class="admin-brand" th:href="@{/sharing-shop}" aria-label="장복인간 홈"><span class="app-wordmark"><span>장복</span><span>인간</span></span><span class="brand-purpose">복지관 업무 배정</span></a>
   <div class="admin-header-actions"><button type="button" class="menu-trigger" aria-label="메뉴 열기" aria-controls="staff-menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </div></header>
-<dialog th:fragment="menu" id="staff-menu" class="admin-menu" aria-labelledby="staff-menu-title">
-  <div class="menu-heading"><div><p class="eyebrow">장복인간</p><h2 id="staff-menu-title">나의 메뉴</h2></div><button class="menu-close" type="button" aria-label="메뉴 닫기">×</button></div>
+<dialog th:fragment="menu" id="staff-menu" class="admin-menu" aria-label="메뉴">
+  <div class="menu-heading"><a class="app-wordmark" th:href="@{/sharing-shop}" aria-label="장복인간 홈"><span>장복</span><span>인간</span></a><button class="menu-close" type="button" aria-label="메뉴 닫기">×</button></div>
   <nav aria-label="직원 메뉴">
-    <a th:href="@{/sharing-shop}" th:classappend="${section == 'sharing' ? 'active' : ''}" th:attr="aria-current=${section == 'sharing' ? 'page' : null}"><span>나눔가게 활동<small>날짜별 참여 현황과 오전·오후 배정</small></span><span aria-hidden="true">→</span></a>
-    <a th:if="${!admin}" th:href="@{/leave}" th:classappend="${section == 'leave' ? 'active' : ''}" th:attr="aria-current=${section == 'leave' ? 'page' : null}"><span>내 일정<small>연차·병가·반차·교육훈련 등록</small></span><span aria-hidden="true">→</span></a>
-    <a th:if="${!admin}" th:href="@{/leave/history}" th:classappend="${section == 'leave-history' ? 'active' : ''}" th:attr="aria-current=${section == 'leave-history' ? 'page' : null}"><span>휴가 사용 내역<small>종류별 사용 횟수와 날짜별 내역</small></span><span aria-hidden="true">→</span></a>
-    <a th:if="${!admin}" th:href="@{/pay}" th:classappend="${section == 'pay' ? 'active' : ''}" th:attr="aria-current=${section == 'pay' ? 'page' : null}"><span>내 월급 조회<small>예상 수령액 조회</small></span><span aria-hidden="true">→</span></a>
-    <a th:href="@{/leave/team}" th:classappend="${section == 'team-leave' ? 'active' : ''}" th:attr="aria-current=${section == 'team-leave' ? 'page' : null}"><span>전체 일정<small>날짜별 직원 일정 확인</small></span><span aria-hidden="true">→</span></a>
-    <a th:if="${!admin}" th:href="@{/cafeteria-support}" th:classappend="${section == 'my-cafeteria-support' ? 'active' : ''}"><span>내 식당지원 일정<small>식당지원 확인과 직원 간 지원일 교환</small></span><span aria-hidden="true">→</span></a>
-    <a th:href="@{/cafeteria-support/schedule}" th:classappend="${section == 'cafeteria-support' ? 'active' : ''}" th:attr="aria-current=${section == 'cafeteria-support' ? 'page' : null}"><span>식당지원표<small>월별 식당지원 담당자 확인</small></span><span aria-hidden="true">→</span></a>
-    <a th:href="@{/employees}" th:classappend="${section == 'employees' ? 'active' : ''}" th:attr="aria-current=${section == 'employees' ? 'page' : null}"><span>직원 프로필<small>함께 일하는 사람과 담당 업무</small></span><span aria-hidden="true">→</span></a>
-    <a th:if="${!admin}" th:href="@{/employees/me}"><span>내 프로필<small>내 정보 확인과 사진 등록</small></span><span aria-hidden="true">→</span></a>
+    <div class="menu-group" data-menu-group th:with="sharingOpen=${section != null and #strings.startsWith(section, 'sharing')}" th:classappend="${sharingOpen ? 'is-open' : ''}">
+      <button type="button" class="menu-group-toggle" aria-controls="staff-menu-sharing" th:attr="aria-expanded=${sharingOpen}"><span>나눔가게 활동</span><span class="menu-group-arrow" aria-hidden="true"></span></button>
+      <div class="menu-sub" id="staff-menu-sharing" th:attr="inert=${sharingOpen ? null : ''}"><div>
+        <a th:href="@{/sharing-shop}" th:classappend="${section == 'sharing' ? 'active' : ''}" th:attr="aria-current=${section == 'sharing' ? 'page' : null}">배정</a>
+        <a th:if="${!admin}" th:href="@{/sharing-shop/time-preference}" th:classappend="${section == 'sharing-preference' ? 'active' : ''}" th:attr="aria-current=${section == 'sharing-preference' ? 'page' : null}">선호 시간대</a>
+        <a th:href="@{/sharing-shop/allocation-rules}" th:classappend="${section == 'sharing-rules' ? 'active' : ''}" th:attr="aria-current=${section == 'sharing-rules' ? 'page' : null}">선정 기준</a>
+      </div></div>
+    </div>
+    <div th:if="${!admin}" class="menu-group" data-menu-group th:with="leaveOpen=${section == 'leave' or section == 'leave-history'}" th:classappend="${leaveOpen ? 'is-open' : ''}">
+      <button type="button" class="menu-group-toggle" aria-controls="staff-menu-leave" th:attr="aria-expanded=${leaveOpen}"><span>내 일정</span><span class="menu-group-arrow" aria-hidden="true"></span></button>
+      <div class="menu-sub" id="staff-menu-leave" th:attr="inert=${leaveOpen ? null : ''}"><div>
+        <a th:href="@{/leave}" th:classappend="${section == 'leave' ? 'active' : ''}" th:attr="aria-current=${section == 'leave' ? 'page' : null}">캘린더</a>
+        <a th:href="@{/leave/history}" th:classappend="${section == 'leave-history' ? 'active' : ''}" th:attr="aria-current=${section == 'leave-history' ? 'page' : null}">휴가 사용 내역</a>
+      </div></div>
+    </div>
+    <a th:if="${!admin}" th:href="@{/pay}" th:classappend="${section == 'pay' ? 'active' : ''}" th:attr="aria-current=${section == 'pay' ? 'page' : null}"><span>내 월급 조회</span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/leave/team}" th:classappend="${section == 'team-leave' ? 'active' : ''}" th:attr="aria-current=${section == 'team-leave' ? 'page' : null}"><span>전체 일정</span><span aria-hidden="true">→</span></a>
+    <a th:if="${!admin}" th:href="@{/cafeteria-support}" th:classappend="${section == 'my-cafeteria-support' ? 'active' : ''}"><span>내 식당지원 일정</span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/cafeteria-support/schedule}" th:classappend="${section == 'cafeteria-support' ? 'active' : ''}" th:attr="aria-current=${section == 'cafeteria-support' ? 'page' : null}"><span>식당지원표</span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/employees}" th:classappend="${section == 'employees' ? 'active' : ''}" th:attr="aria-current=${section == 'employees' ? 'page' : null}"><span>직원 프로필</span><span aria-hidden="true">→</span></a>
+    <a th:if="${!admin}" th:href="@{/employees/me}"><span>내 프로필</span><span aria-hidden="true">→</span></a>
+    <button type="button" class="menu-install" data-app-install hidden><span>홈 화면에 추가</span><span aria-hidden="true">→</span></button>
   </nav>
   <div class="menu-footer"><form th:action="@{/logout}" method="post"><button class="text-button" type="submit">로그아웃</button></form></div>
 </dialog>

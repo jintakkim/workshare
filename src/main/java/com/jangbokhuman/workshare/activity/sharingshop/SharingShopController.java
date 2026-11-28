@@ -32,6 +32,28 @@ public class SharingShopController {
         return renderSharingShopPage(authenticatedUser, model, true);
     }
 
+    @GetMapping("/sharing-shop/time-preference")
+    public String showTimePreference(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
+        if (authenticatedUser.isAdmin()) {
+            return "redirect:/sharing-shop";
+        }
+        model.addAttribute("admin", false);
+        model.addAttribute("management", false);
+        model.addAttribute("section", "sharing-preference");
+        model.addAttribute("timePreferenceSettings", sharingShopTimePreferenceService.getTimePreferenceSettings(authenticatedUser.getEmployeeId()));
+        model.addAttribute("timePreferenceChoices", Preference.values());
+        return "sharing-shop-time-preference";
+    }
+
+    @GetMapping("/sharing-shop/allocation-rules")
+    public String showAllocationRules(@AuthenticationPrincipal AuthenticatedUser authenticatedUser, Model model) {
+        model.addAttribute("admin", authenticatedUser.isAdmin());
+        model.addAttribute("management", authenticatedUser.isAdmin());
+        model.addAttribute("section", "sharing-rules");
+        model.addAttribute("leaveCutoff", workSettings.leaveCutoff());
+        return "sharing-shop-allocation-rules";
+    }
+
     @PutMapping("/sharing-shop/time-preference")
     public String saveTimePreference(
             @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
@@ -39,27 +61,23 @@ public class SharingShopController {
             RedirectAttributes flash
     ) {
         sharingShopTimePreferenceService.save(authenticatedUser.getEmployeeId(), timePreference);
-        flash.addFlashAttribute("success", "나눔가게 시간대 선호도를 저장했습니다. 다음 추첨부터 반영됩니다.");
-        return "redirect:/sharing-shop";
+        flash.addFlashAttribute("success", "선호 시간대를 저장했어요. 다음 추첨부터 반영돼요.");
+        return "redirect:/sharing-shop/time-preference";
     }
 
     @ExceptionHandler(BusinessException.class)
     public String handleBusinessException(BusinessException error, RedirectAttributes flash) {
         flash.addFlashAttribute("error", error.getMessage());
-        return "redirect:/sharing-shop";
+        return "redirect:/sharing-shop/time-preference";
     }
 
     private String renderSharingShopPage(AuthenticatedUser authenticatedUser, Model model, boolean management) {
         boolean admin = authenticatedUser.isAdmin();
         model.addAttribute("admin", admin);
-        if (!admin) {
-            model.addAttribute("timePreferenceSettings", sharingShopTimePreferenceService.getTimePreferenceSettings(authenticatedUser.getEmployeeId()));
-            model.addAttribute("timePreferenceChoices", Preference.values());
-        }
+        model.addAttribute("employeeId", admin ? null : authenticatedUser.getEmployeeId());
         model.addAttribute("management", management);
         model.addAttribute("section", "sharing");
         model.addAttribute("today", workTime.getToday());
-        model.addAttribute("leaveCutoff", workSettings.leaveCutoff());
         model.addAttribute("allocationResultTime", workSettings.allocationResultTime());
         model.addAttribute("dates", IntStream.rangeClosed(-15, 15)
                 .mapToObj(offset -> workTime.getToday().plusDays(offset))

@@ -44,7 +44,7 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                             .getResponse()
                             .getContentAsString();
             assertThat(result)
-                    .contains("장복인간", "관리 메뉴 열기", markers.get(section), "class=\"support-footer\"", "href=\"/favicon-")
+                    .contains("장복인간", "관리 메뉴 열기", markers.get(section), "href=\"/favicon-")
                     .doesNotContain("WorkShare", "직원과 휴일 관리", "section=tasks", "추가 업무 관리");
             for (String other : markers.keySet())
                 if (!other.equals(section)) assertThat(result).doesNotContain(markers.get(other));
@@ -86,16 +86,14 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                             "href=\"/leave/history\"",
                             "href=\"/cafeteria-support/schedule\"",
                             "href=\"/employees/me\"",
-                            "class=\"support-footer\"",
-                            "href=\"mailto:support@jangbokhuman.app\"",
+                            "data-app-install",
                             "href=\"/favicon-",
-                            "내 일정<small>연차·병가·반차·교육훈련 등록</small>")
+                            "<span>내 일정</span>")
                     .doesNotContain(
                             "href=\"/admin", "name=\"workGroupCode\"", "name=\"responsibilities\"");
             if (page.equals("/leave")) {
-                assertThat(html).contains("입력 마감", "그날 오전 8시 49분 전까지 넣어야 업무 배정에 반영돼요.",
-                                "버그나 건의사항은", "href=\"mailto:support@jangbokhuman.app\"")
-                        .doesNotContain("우리의 하루를 조금 더 공평하게", "자동 배정");
+                assertThat(html).contains("class=\"cal-month\"")
+                        .doesNotContain("class=\"support-footer\"", "우리의 하루를 조금 더 공평하게", "자동 배정");
             }
         }
         for (String role : List.of("STAFF", "ADMIN")) {
@@ -112,14 +110,18 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                             .getContentAsString();
             assertThat(html)
                     .contains(
-                            "class=\"day-deck\"", "data-today=\"2026-11-04\"", "/sharing-shop-",
-                            "선정 기준 확인", "id=\"allocation-guide\"", "기계실 상주 확인", "선호도 반영과 추첨",
-                            "버그나 건의사항은", "href=\"mailto:support@jangbokhuman.app\"")
-                    .doesNotContain("class=\"calendar-grid\"", "하루를 함께 나누는 일", "내 휴가 입력");
+                            "class=\"shop-week\"", "data-today=\"2026-11-04\"", "/sharing-shop-",
+                            "class=\"menu-group", "href=\"/sharing-shop/allocation-rules\"")
+                    .doesNotContain("class=\"support-footer\"", "class=\"calendar-grid\"", "하루를 함께 나누는 일", "내 휴가 입력",
+                            "id=\"allocation-guide\"", "name=\"timePreference\"");
+            String rules = mockMvc.perform(get("/sharing-shop/allocation-rules").with(testUser(role.equals("ADMIN") ? "admin" : "홍길동", role)))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(rules).contains("<small>선정 기준</small>", "기계실 상주 확인", "선호도 반영과 추첨");
             if (role.equals("STAFF")) {
-                assertThat(html).contains("<section class=\"sharing-preference\"", "name=\"timePreference\"");
+                assertThat(html).contains("href=\"/sharing-shop/time-preference\"", "data-me=\"");
             } else {
-                assertThat(html).doesNotContain("sharing-preference");
+                assertThat(html).doesNotContain("href=\"/sharing-shop/time-preference\"", "data-me=\"");
             }
         }
         mockMvc.perform(get("/employees/me").with(testUser("홍길동", "STAFF")))
@@ -171,7 +173,7 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                         .param("date", TODAY.plusDays(1).toString()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(tomorrow).contains("11월 5일 직원 일정", "<strong>홍길동</strong>", "id=\"admin-menu\"", "날짜별 직원 휴가 확인")
+        assertThat(tomorrow).contains("11월 5일 직원 일정", "<strong>홍길동</strong>", "id=\"admin-menu\"")
                 .doesNotContain("김민수", "이서연", "박지훈", "정하늘");
         mockMvc.perform(get("/leave/team").with(testUser("홍길동", "STAFF")).param("date", "2026-12-01"))
                 .andExpect(status().isOk())
@@ -188,12 +190,12 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
         String calendar = mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(calendar).contains("휴가 사용 내역 보기").doesNotContain("leave-history-title");
+        assertThat(calendar).contains("href=\"/leave/history\"", "class=\"cal-month\"").doesNotContain("leave-history-title");
 
         String history = mockMvc.perform(get("/leave/history").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(history).contains("<h1>휴가 사용 내역</h1>", "날짜별 내역 1건", "aria-current=\"page\"");
+        assertThat(history).contains("<small class=\"page-sub\">휴가 사용 내역</small>", "aria-current=\"page\"");
 
         mockMvc.perform(get("/leave/history").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());

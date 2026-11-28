@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.web;
 
+import com.jangbokhuman.workshare.calendar.SelfScheduleRange;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.config.AuthenticatedUser;
@@ -26,6 +27,7 @@ public class LeaveDashboardController {
     private final LeaveCalendarService leaveCalendarService;
     private final LeaveHistoryService leaveHistoryService;
     private final WorkTime workTime;
+    private final SelfScheduleRange selfScheduleRange;
 
     @GetMapping("/")
     public String redirectToLeaveCalendar() {
@@ -38,14 +40,18 @@ public class LeaveDashboardController {
             @AuthenticationPrincipal AuthenticatedUser authentication,
             Model model
     ) {
+        boolean dateInRange = date != null && selfScheduleRange.allows(date);
         model.addAttribute(
                 "view",
-                leaveCalendarService.getCalendar(date == null ? workTime.getToday() : date, authentication.getEmployeeId())
+                leaveCalendarService.getCalendar(dateInRange ? date : workTime.getToday(), authentication.getEmployeeId())
         );
+        model.addAttribute("months", leaveCalendarService.getScheduleMonths(authentication.getEmployeeId()));
+        model.addAttribute("openDate", dateInRange ? date : null);
+        model.addAttribute("today", workTime.getToday());
         model.addAttribute("admin", authentication.isAdmin());
         model.addAttribute("attendances", Attendance.values());
         model.addAttribute("section", "leave");
-        return "index";
+        return "leave-calendar";
     }
 
     @GetMapping("/leave/history")

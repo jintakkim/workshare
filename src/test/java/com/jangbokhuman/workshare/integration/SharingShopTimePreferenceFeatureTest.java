@@ -27,15 +27,17 @@ class SharingShopTimePreferenceFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         registerRestaurant("김민수");
 
-        String member = mockMvc.perform(get("/sharing-shop").with(testUser("홍길동", "STAFF")))
+        String member = mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(member).contains("나눔가게 시간대 선호도", "name=\"timePreference\"");
+        assertThat(member).contains("class=\"shop-preference-form\"", "name=\"timePreference\"");
 
-        String outsider = mockMvc.perform(get("/sharing-shop").with(testUser("김민수", "STAFF")))
+        String outsider = mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(outsider).doesNotContain("시간대 선호도", "name=\"timePreference\"", "나눔가게 담당 직원으로 등록되어 있지 않습니다.");
+        assertThat(outsider)
+                .contains("선호 시간대는 나눔가게 담당 직원만 고를 수 있어요.")
+                .doesNotContain("shop-preference-form", "name=\"timePreference\"", "나눔가게 담당 직원으로 등록되어 있지 않습니다.");
     }
 
     @Test

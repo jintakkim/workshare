@@ -5,6 +5,7 @@ import com.jangbokhuman.workshare.common.ErrorCode;
 import com.jangbokhuman.workshare.calendar.BusinessCalendar;
 import com.jangbokhuman.workshare.calendar.WorkScheduleDeadlineValidator;
 import com.jangbokhuman.workshare.calendar.ScheduleRecordWindow;
+import com.jangbokhuman.workshare.calendar.SelfScheduleRange;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.employee.Employee;
 
@@ -21,11 +22,18 @@ public class LeaveRequestValidator {
     private final BusinessCalendar businessCalendar;
     private final ScheduleRecordWindow scheduleRecordWindow;
     private final WorkTime workTime;
+    private final SelfScheduleRange selfScheduleRange;
 
     public void validateLeaveRequest(Employee employee, LocalDate workDate) {
         validateLeaveDeadline(workDate);
         validateWorkingDay(workDate);
         validateEmployeeWorkPeriod(employee, workDate);
+    }
+
+    public void validateSelfScheduleRange(LocalDate workDate) {
+        if (workDate == null || !selfScheduleRange.allows(workDate)) {
+            throw new BusinessException(ErrorCode.NOT_ALLOWED, "내 일정은 " + SelfScheduleRange.MONTHS + "개월 뒤 달까지만 미리 넣을 수 있어요.");
+        }
     }
 
     private void validateLeaveDeadline(LocalDate workDate) {

@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <link th:fragment="icon" rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <th:block th:fragment="icon">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="장복인간">
+    <script defer th:src="@{/pwa.js}"></script>
+  </th:block>
 </head>
 <body>
 <main th:fragment="page(layoutClass, content)" th:class="${layoutClass}">
   <th:block th:replace="${content}"></th:block>
-  <footer class="support-footer">
-    <strong class="app-wordmark"><span>장복</span><span>인간</span></strong>
-    <p>버그나 건의사항은 <a href="mailto:support@jangbokhuman.app">support@jangbokhuman.app</a>으로 보내주세요.</p>
-    <a href="https://github.com/jintakkim/workshare" target="_blank" rel="noopener">소스코드</a>
-  </footer>
 </main>
 </body>
 </html>

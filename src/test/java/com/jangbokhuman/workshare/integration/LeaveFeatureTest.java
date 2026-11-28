@@ -81,6 +81,25 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
+    @DisplayName("직원은 소집일부터 3개월 뒤 달까지 내 일정을 보고 입력한다")
+    void staffScheduleRunsFromServiceStartToThreeMonthsAhead() throws Exception {
+        register("홍길동");
+        YearMonth serviceStart = YearMonth.from(employeeRepository.findById(employeeId("홍길동")).orElseThrow().getActiveFrom());
+
+        String calendar = mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(calendar)
+                .contains("data-month=\"" + serviceStart + "\"", "data-month=\"2026-11\"", "data-month=\"2027-02\"")
+                .doesNotContain("data-month=\"" + serviceStart.minusMonths(1) + "\"", "data-month=\"2027-03\"");
+
+        mockMvc.perform(put("/leave/2027-03-01").with(testUser("홍길동", "STAFF")).with(csrf()).param("attendance", "VACATION"))
+                .andExpect(flash().attribute("error", "내 일정은 3개월 뒤 달까지만 미리 넣을 수 있어요."));
+        assertThat(leaveCalendarService.getCalendar(LocalDate.parse("2027-03-01"), employeeId("홍길동")).attendance())
+                .isEqualTo(Attendance.WORK);
+    }
+
+    @Test
     @DisplayName("브라우저 언어와 무관하게 선택한 날짜에 신청을 저장한다")
     void datesInFormsAndRedirectsStayIsoAcrossBrowserLocales() throws Exception {
         register("홍길동");
@@ -106,7 +125,7 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                                 .with(csrf())
                                 .locale(Locale.KOREAN)
                                 .param("timePreference", "MORNING"))
-                .andExpect(redirectedUrl("/sharing-shop"));
+                .andExpect(redirectedUrl("/sharing-shop/time-preference"));
     }
 
     @Test
@@ -244,14 +263,14 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                         content()
                                 .string(
                                         org.hamcrest.Matchers.containsString(
-                                                "value=\"SICK_LEAVE\"\n                      class=\"choice-button is-current\"")));
+                                                "data-attendance=\"SICK_LEAVE\"")));
         mockMvc.perform(get("/leave").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(
                         content()
                                 .string(
-                                        org.hamcrest.Matchers.containsString(
-                                                "value=\"WORK\"\n                      class=\"choice-button is-current\"")));
+                                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(
+                                                "data-attendance=\"SICK_LEAVE\""))));
         now("08:49");
         mockMvc.perform(
                         put("/leave/" + TODAY.toString())

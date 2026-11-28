@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3f3f1"><title>내 일정 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/leave-calendar.js}"></script></head>
+<body class="app-page admin-page shop-page cal-page">
+<header th:replace="~{fragments/staff-navigation :: header}"></header><dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog>
+<main th:replace="~{fragments/site-layout :: page('admin-shell sharing-shell', ~{::pageContent})}"><th:block th:fragment="pageContent">
+<p th:if="${success}" class="app-toast" role="status" data-app-toast th:text="${success}"></p>
+<p th:if="${error}" class="app-toast is-error" role="alert" data-app-toast th:text="${error}"></p>
+<p th:if="${warning}" class="app-toast is-error" role="status" data-app-toast th:text="${warning}"></p>
+<div class="shop-main cal" data-cal th:attr="data-open=${openDate}, data-today=${#temporals.format(today, 'yyyy-MM-dd')}">
+<div class="cal-sticky">
+<div class="shop-heading"><h1>내 일정<small>캘린더</small></h1></div>
+<div class="cal-weekdays" data-cal-month-weekdays aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+</div>
+
+<div class="cal-month-view" data-cal-month-view>
+<section class="cal-month" th:each="month : ${months}" th:attr="data-month=${month.month}">
+<h2 class="cal-month-title" th:text="${month.month.year == today.year ? month.month.monthValue + '월' : month.month.year + '년 ' + month.month.monthValue + '월'}">12월</h2>
+<div class="cal-grid">
+<span class="cal-blank" th:each="blank : ${#numbers.sequence(1, month.leadingBlanks)}" th:if="${month.leadingBlanks > 0}"></span>
+<button type="button" class="cal-day" th:each="cell : ${month.cells}"
+        th:classappend="${(cell.today ? ' is-today' : '') + (cell.off ? ' is-off' : '')}"
+        th:attr="data-date=${cell.date},data-label=${#temporals.format(cell.date, 'M월 d일 EEEE')},data-attendance=${cell.attendance},data-attendance-label=${cell.attendance.label},data-holiday=${cell.holiday},data-off=${cell.off},data-editable=${cell.editable},aria-label=${#temporals.format(cell.date, 'M월 d일 EEEE') + (cell.attendance.name() == 'WORK' ? '' : ' ' + cell.attendance.label)}">
+<span class="cal-num" th:text="${cell.date.dayOfMonth}">1</span>
+<span class="cal-mark" th:if="${cell.attendance.name() != 'WORK'}" th:classappend="${cell.attendance.halfDay ? 'is-half' : ''}" th:text="${cell.attendance.label}">연차</span>
+</button>
+</div>
+</section>
+</div>
+
+<section class="cal-day-view" data-cal-day-view hidden aria-labelledby="cal-day-title">
+<button type="button" class="cal-back" data-cal-back><span class="cal-back-arrow" aria-hidden="true"></span><span data-cal-back-label>12월</span></button>
+<div class="cal-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+<div class="cal-week" data-cal-week></div>
+<div class="cal-sheet">
+<h2 id="cal-day-title" data-cal-day-title th:text="${#temporals.format(view.date, 'M월 d일 EEEE')}">12월 1일 화요일</h2>
+<p class="cal-day-note" data-cal-day-note></p>
+<form th:if="${!admin && view.myId != null}" th:action="@{/leave/{date}(date=${#temporals.format(view.date, 'yyyy-MM-dd')})}" method="post" class="cal-form" data-cal-form>
+<input type="hidden" name="_method" value="put">
+<div class="cal-wheel-wrap">
+<span class="cal-wheel-band" aria-hidden="true"></span>
+<div class="cal-wheel" data-cal-wheel role="listbox" aria-label="근무 상태 · 모든 활동 공통" tabindex="0">
+<button th:each="a : ${attendances}" type="button" role="option" class="cal-wheel-item" th:attr="data-value=${a},aria-selected=${a == view.attendance}" th:text="${a.label}"></button>
+</div>
+</div>
+<button type="submit" name="attendance" class="cal-save" data-cal-save th:value="${view.attendance}" disabled>저장됨</button>
+</form>
+<p class="cal-day-note" th:if="${admin}">내 휴가는 직원 계정으로 로그인해 입력할 수 있어요.</p>
+</div>
+</section>
+</div>
+</th:block></main>
+</body></html>

@@ -5,6 +5,7 @@ import com.jangbokhuman.workshare.calendar.CalendarMonth;
 import com.jangbokhuman.workshare.calendar.Holiday;
 import com.jangbokhuman.workshare.calendar.HolidayRepository;
 import com.jangbokhuman.workshare.calendar.ScheduleRecordWindow;
+import com.jangbokhuman.workshare.calendar.SelfScheduleRange;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.config.WorkSettings;
 import com.jangbokhuman.workshare.employee.Employee;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,6 +36,7 @@ public class LeaveCalendarService {
     private final WorkTime workTime;
     private final ScheduleRecordWindow scheduleRecordWindow;
     private final WorkSettings workSettings;
+    private final SelfScheduleRange selfScheduleRange;
 
     public LeaveCalendar getCalendar(LocalDate selectedDate, Long employeeId) {
         CalendarMonth calendarMonth = CalendarMonth.of(selectedDate);
@@ -71,6 +74,38 @@ public class LeaveCalendarService {
         );
     }
 
+    public List<ScheduleMonth> getScheduleMonths(Long employeeId) {
+        Optional<Employee> employee = employeeId == null ? Optional.empty() : employeeRepository.findById(employeeId);
+        YearMonth firstMonth = selfScheduleRange.getFirstMonth(employee.map(Employee::getActiveFrom).orElse(null));
+        LocalDate start = firstMonth.atDay(1);
+        LocalDate end = selfScheduleRange.getLastMonth().atEndOfMonth();
+        Map<LocalDate, String> holidayNames = holidayRepository.findByDateBetweenOrderByDate(start, end).stream()
+                .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
+        Map<LocalDate, Attendance> attendanceByDate = employee
+                .map(found -> leaveRequestRepository.findByEmployeeIdAndWorkDateBetween(found.getId(), start, end).stream()
+                        .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getAttendance)))
+                .orElse(Map.of());
+        LocalDate today = workTime.getToday();
+        List<ScheduleMonth> months = new ArrayList<>();
+        for (YearMonth month = firstMonth; !month.isAfter(selfScheduleRange.getLastMonth()); month = month.plusMonths(1)) {
+            List<DayCell> cells = month.atDay(1).datesUntil(month.atEndOfMonth().plusDays(1))
+                    .map(date -> {
+                        boolean off = BusinessCalendar.isWeekend(date) || holidayNames.containsKey(date);
+                        return new DayCell(
+                                date,
+                                date.equals(today),
+                                off,
+                                holidayNames.get(date),
+                                attendanceByDate.getOrDefault(date, Attendance.WORK),
+                                !off && canChangeLeave(employee, date)
+                        );
+                    })
+                    .toList();
+            months.add(new ScheduleMonth(month, month.atDay(1).getDayOfWeek().getValue() % 7, cells));
+        }
+        return months;
+    }
+
     private Map<LocalDate, String> findHolidayNames(CalendarMonth calendarMonth) {
         return holidayRepository.findByDateBetweenOrderByDate(calendarMonth.getGridStart(), calendarMonth.getGridEnd()).stream()
                 .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
@@ -85,6 +120,10 @@ public class LeaveCalendarService {
         return scheduleRecordWindow.canChangeLeaveOn(date)
                 && employee.map(found -> found.isActiveOn(date)).orElse(false);
     }
+
+    public record DayCell(LocalDate date, boolean today, boolean off, String holiday, Attendance attendance, boolean editable) {}
+
+    public record ScheduleMonth(YearMonth month, int leadingBlanks, List<DayCell> cells) {}
 
     public record Cell(
             LocalDate date,

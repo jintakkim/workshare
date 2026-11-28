@@ -1,49 +1,16 @@
-<!doctype html><html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#495d3f"><title>나눔가게 활동 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/sharing-shop.js}"></script></head><body class="app-page admin-page"><th:block th:if="${management}"><header th:replace="~{admin :: adminHeader}"></header><dialog th:replace="~{admin :: adminMenu}"></dialog></th:block><th:block th:if="${!management}"><header th:replace="~{fragments/staff-navigation :: header}"></header><dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog></th:block><main th:replace="~{fragments/site-layout :: page('admin-shell sharing-shell', ~{::pageContent})}"><th:block th:fragment="pageContent">
-<div class="pane-heading">
-  <div><h1>나눔가게 활동</h1><p>옆으로 넘겨 날짜별 참여 현황을 확인하세요.</p></div>
-  <button type="button" class="button subtle allocation-guide-trigger" aria-haspopup="dialog" aria-controls="allocation-guide" data-allocation-guide>선정 기준 확인</button>
+<!doctype html><html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f3f1"><title>나눔가게 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/sharing-shop.js}"></script></head><body class="app-page admin-page shop-page"><th:block th:if="${management}"><header th:replace="~{admin :: adminHeader}"></header><dialog th:replace="~{admin :: adminMenu}"></dialog></th:block><th:block th:if="${!management}"><header th:replace="~{fragments/staff-navigation :: header}"></header><dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog></th:block><main th:replace="~{fragments/site-layout :: page('admin-shell sharing-shell', ~{::pageContent})}"><th:block th:fragment="pageContent">
+<div class="shop-main">
+<div class="shop-heading">
+<h1>나눔가게<small>배정</small></h1>
+<div class="shop-date-row"><div class="shop-date-title"><h2 data-shop-date th:text="${#temporals.format(today,'M월 d일 EEEE')}">11월 27일 금요일</h2><button type="button" class="shop-alert-dot" aria-haspopup="dialog" aria-controls="shop-alert-dialog" data-shop-alerts hidden>!</button></div><button type="button" class="shop-today" data-shop-today hidden>오늘로</button></div>
 </div>
-<dialog class="allocation-guide" id="allocation-guide" aria-labelledby="allocation-guide-title">
-  <div class="allocation-guide-heading">
-    <div><p class="eyebrow">나눔가게 자동 배정</p><h2 id="allocation-guide-title">선정 기준</h2></div>
-    <form method="dialog"><button type="submit" class="icon-button" aria-label="선정 기준 닫기" autofocus>×</button></form>
-  </div>
-  <p class="small muted">순서대로 기준을 적용해 오전·오후 담당자를 정해요.</p>
-  <div class="allocation-guide-steps">
-    <details class="panel-disclosure" name="allocation-guide-step" open>
-      <summary><span class="allocation-guide-number" aria-hidden="true">01</span><strong>배정 대상 확인</strong><span class="allocation-guide-arrow" aria-hidden="true">⌄</span></summary>
-      <p>나눔가게 담당 직원 중 해당 날짜에 근무하는 사람이 대상이에요. 연차·병가·식당지원이 있으면 빠지고, 반차는 근무할 수 있는 시간대에만 배정해요.</p>
-    </details>
-    <details class="panel-disclosure" name="allocation-guide-step">
-      <summary><span class="allocation-guide-number" aria-hidden="true">02</span><strong>시간대마다 두 명</strong><span class="allocation-guide-arrow" aria-hidden="true">⌄</span></summary>
-      <p>혼자서는 나눔가게를 운영하기 어려워서, 가능한 사람이 두 명 이상이면 오전·오후에 두 명 이상씩 배정해요. 두 명뿐이면 둘 다 오전·오후를 맡고, 세 명이면 한 명이 두 시간대를 맡아요. 이 기준은 기계실 상주보다 먼저예요. 반차 때문에 한 명뿐인 시간대가 생기면 경고가 표시돼요.</p>
-    </details>
-    <details class="panel-disclosure" name="allocation-guide-step">
-      <summary><span class="allocation-guide-number" aria-hidden="true">03</span><strong>기계실 상주 확인</strong><span class="allocation-guide-arrow" aria-hidden="true">⌄</span></summary>
-      <p>그다음 각 시간대에 기계실 직원이 한 명 이상 남는 조합을 우선해요. 다만 기계실 상주를 위해 누군가에게 두 시간대를 맡기지는 않아요. 예를 들어 네 명이면 두 명·두 명으로 나누고, 상주할 사람이 없으면 경고만 표시해요. 그날 식당지원을 맡은 기계실 직원은 나눔가게에는 넣지 않고, 오후 기계실 상주 인원으로만 세요.</p>
-    </details>
-    <details class="panel-disclosure" name="allocation-guide-step">
-      <summary><span class="allocation-guide-number" aria-hidden="true">04</span><strong>오전·오후 인원 배분</strong><span class="allocation-guide-arrow" aria-hidden="true">⌄</span></summary>
-      <p>가능한 많은 직원에게 한 타임을 배정하고, 인원수에 맞는 배분 기준을 적용해요. 가능한 사람이 한 명뿐이면 두 시간대를 모두 맡아요.</p>
-    </details>
-    <details class="panel-disclosure" name="allocation-guide-step">
-      <summary><span class="allocation-guide-number" aria-hidden="true">05</span><strong>선호도 반영과 추첨</strong><span class="allocation-guide-arrow" aria-hidden="true">⌄</span></summary>
-      <p>배분 점수가 같으면 선호 시간대를 더 많이 맞추는 조합을 골라요. 예를 들어 5명이면 오전 3명·오후 2명이 기본이고, 선호도에 따라 오전 2명·오후 3명이 될 수도 있어요. 우선순위가 같은 조합은 무작위로 결정해요.</p>
-    </details>
-  </div>
+<div class="shop-week" data-shop-week aria-label="날짜 선택" th:attr="data-today=${#temporals.format(today,'yyyy-MM-dd')},data-result-time=${#temporals.format(allocationResultTime, 'HH:mm')},data-api-base=@{/api/sharing-shop/days/},data-photo-base=@{/employees/},data-me=${employeeId}">
+<button type="button" class="shop-day" th:each="date : ${dates}" th:attr="data-date=${#temporals.format(date,'yyyy-MM-dd')},data-label=${#temporals.format(date,'M월 d일 EEEE')},aria-label=${#temporals.format(date,'M월 d일 EEEE')}" th:classappend="${(date.dayOfWeek.value >= 6 ? 'is-weekend ' : '') + (date == today ? 'is-today' : '')}" aria-pressed="false"><span th:text="${#temporals.format(date,'E')}">금</span><strong th:text="${date.dayOfMonth}">27</strong></button>
+</div>
+<section class="shop-day-view" data-day-content aria-live="polite"></section>
+</div>
+<dialog class="shop-alert-dialog" id="shop-alert-dialog" aria-labelledby="shop-alert-title" data-shop-alert-dialog>
+<div class="shop-alert-dialog-heading"><h2 id="shop-alert-title">경고</h2><button type="button" class="menu-close" aria-label="닫기" data-shop-alert-close>×</button></div>
+<ul class="shop-alerts-list" data-shop-alert-list></ul>
 </dialog>
-<div th:if="${success}" class="notice" role="status" th:text="${success}"></div>
-<div th:if="${error}" class="notice danger" role="alert" th:text="${error}"></div>
-<section th:if="${!admin and timePreferenceSettings.canChange}" class="sharing-preference" aria-labelledby="sharing-preference-title">
-  <form th:action="@{/sharing-shop/time-preference}" method="post">
-    <input type="hidden" name="_method" value="put">
-    <h2 id="sharing-preference-title" class="sharing-preference-title">나눔가게 시간대 선호도</h2>
-    <div class="choice-buttons is-segmented" role="group" aria-labelledby="sharing-preference-title">
-      <button th:each="choice : ${timePreferenceChoices}" type="submit" name="timePreference" th:value="${choice}"
-              class="choice-button" th:classappend="${choice == timePreferenceSettings.timePreference ? 'is-current' : ''}"
-              th:attr="aria-pressed=${choice == timePreferenceSettings.timePreference}" th:text="${choice.label}"></button>
-    </div>
-  </form>
-</section>
-<div class="day-navigation"><button type="button" class="icon-button" data-day-prev aria-label="이전 날짜">‹</button><button type="button" class="button subtle" data-day-today>오늘로</button><button type="button" class="icon-button" data-day-next aria-label="다음 날짜">›</button></div><div class="day-deck" tabindex="0" aria-label="날짜별 나눔가게 활동 카드" aria-roledescription="캐러셀" th:attr="data-today=${#temporals.format(today,'yyyy-MM-dd')},data-result-time=${#temporals.format(allocationResultTime, 'HH:mm')},data-api-base=@{/api/sharing-shop/days/},data-photo-base=@{/employees/}"><article class="day-card" th:each="date : ${dates}" th:attr="data-date=${#temporals.format(date,'yyyy-MM-dd')},aria-label=${#temporals.format(date,'M월 d일 E요일')}" th:classappend="${date == today ? 'is-today' : ''}"><div class="day-card-heading"><div><p class="eyebrow" th:text="${#temporals.format(date,'yyyy년 M월')}"></p><h2 th:text="${#temporals.format(date,'d일 E요일')}"></h2></div><span class="badge working" th:if="${date == today}">오늘</span></div><div class="day-card-body" data-day-content><p class="day-loading" role="status">참여 현황을 불러오고 있어요.</p></div></article></div><p class="day-live-status sr-only" aria-live="polite" data-day-live></p><p class="sharing-note" th:text="${'휴가는 그날 ' + #temporals.format(leaveCutoff, 'HH:mm') + ' 전까지 넣어야 그날 배정에 반영돼요.'}">휴가는 그날 08:49 전까지 넣어야 그날 배정에 반영돼요.</p>
 </th:block></main></body></html>

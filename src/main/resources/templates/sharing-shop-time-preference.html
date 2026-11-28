@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f3f1"><title>선호 시간대 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/sharing-shop-preference.js}"></script></head><body class="app-page admin-page shop-page"><header th:replace="~{fragments/staff-navigation :: header}"></header><dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog><main th:replace="~{fragments/site-layout :: page('admin-shell sharing-shell', ~{::pageContent})}"><th:block th:fragment="pageContent">
+<p th:if="${success}" class="app-toast" role="status" data-app-toast th:text="${success}"></p>
+<p th:if="${error}" class="app-toast is-error" role="alert" data-app-toast th:text="${error}"></p>
+<div class="shop-main">
+<div class="shop-heading"><h1>나눔가게<small id="shop-preference-title">선호 시간대</small></h1></div>
+<p class="shop-lead">나눔가게에서 맡고 싶은 시간대를 고른다. 다음 추첨부터 반영되고, 같은 조건이면 선호를 더 많이 맞추는 쪽으로 배정한다.</p>
+<form th:if="${timePreferenceSettings.canChange}" th:action="@{/sharing-shop/time-preference}" method="post" class="shop-preference-form">
+<input type="hidden" name="_method" value="put">
+<div class="shop-segment" role="group" aria-labelledby="shop-preference-title">
+<button th:each="choice : ${timePreferenceChoices}" type="submit" name="timePreference" th:value="${choice}" th:classappend="${choice == timePreferenceSettings.timePreference ? 'is-current' : ''}" th:attr="aria-pressed=${choice == timePreferenceSettings.timePreference}" th:text="${choice.label}"></button>
+</div>
+</form>
+<p th:unless="${timePreferenceSettings.canChange}" class="shop-lead-note">선호 시간대는 나눔가게 담당 직원만 고를 수 있어요.</p>
+</div>
+</th:block></main></body></html>

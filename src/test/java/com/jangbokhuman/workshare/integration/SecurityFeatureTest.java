@@ -96,7 +96,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                 .containsExactlyInAnyOrder("MORNING", "EVENING");
         mockMvc.perform(get("/sharing-shop").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("day-deck")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("shop-week")));
     }
 
     @Test
@@ -223,9 +223,9 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                                         org.hamcrest.Matchers.not(
                                                 org.hamcrest.Matchers.containsString(
                                                         "name=\"timePreference\""))));
-        mockMvc.perform(get("/sharing-shop").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("나눔가게 시간대 선호도")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("선호 시간대")))
                 .andExpect(
                         content()
                                 .string(

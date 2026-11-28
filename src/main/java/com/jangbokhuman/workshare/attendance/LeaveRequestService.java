@@ -36,6 +36,11 @@ public class LeaveRequestService {
                 .toList();
     }
 
+    public void saveOwnSchedule(Long employeeId, LocalDate date, Attendance attendance) {
+        leaveRequestValidator.validateSelfScheduleRange(date);
+        save(employeeId, date, attendance);
+    }
+
     public void save(Long employeeId, LocalDate date, Attendance attendance) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "등록된 직원이 없습니다."));
