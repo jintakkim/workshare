@@ -86,6 +86,7 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                             "href=\"/leave/history\"",
                             "href=\"/cafeteria-support/schedule\"",
                             "href=\"/employees/me\"",
+                            "data-app-install",
                             "class=\"support-footer\"",
                             "href=\"mailto:support@jangbokhuman.app\"",
                             "href=\"/favicon-",

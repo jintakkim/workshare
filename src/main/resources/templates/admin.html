@@ -21,6 +21,8 @@
     <a th:href="@{/admin/sharing-shop}" th:classappend="${section == 'sharing' ? 'active' : ''}" th:attr="aria-current=${section == 'sharing' ? 'page' : null}"><span>나눔가게 활동<small>오늘의 참여 현황과 오전·오후 배정</small></span><span aria-hidden="true">→</span></a>
     <a th:href="@{/admin/activities}" th:classappend="${section == 'activities' ? 'active' : ''}" th:attr="aria-current=${section == 'activities' ? 'page' : null}"><span>활동<small>담당 활동과 세부 내용</small></span><span aria-hidden="true">→</span></a>
     <a th:href="@{/admin/cafeteria-support}" th:classappend="${section == 'cafeteria-support' ? 'active' : ''}"><span>식당지원표<small>월별 식당지원 명단 입력</small></span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/admin/notifications}" th:classappend="${section == 'notifications' ? 'active' : ''}" th:attr="aria-current=${section == 'notifications' ? 'page' : null}"><span>알림<small>업무별 알림 켜기·끄기</small></span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/facility-chores}"><span>기계실 업무<small>보일러·2층 영상 완료 기록</small></span><span aria-hidden="true">→</span></a>
   </nav>
   <div class="menu-footer"><a class="button" th:href="@{/sharing-shop}">일반 화면 보기</a><form th:action="@{/logout}" method="post"><button class="text-button" type="submit">로그아웃</button></form></div>
 </dialog>
@@ -54,5 +56,11 @@
 <section class="admin-pane" th:if="${section == 'activities'}"><div class="pane-heading"><div><p class="eyebrow">함께하는 활동</p><h1>활동</h1><p>활동을 눌러 담당 직원과 세부 내용을 확인하세요.</p></div></div>
   <div class="activity-album"><a class="activity-album-card" th:each="card, stat : ${album}" th:href="@{/admin/activities/{code}(code=${card.code})}" th:classappend="${'album-tone-' + (stat.index % 3)}"><div class="album-cover" aria-hidden="true"><svg viewBox="0 0 120 100" fill="none"><rect x="20" y="34" width="64" height="50" rx="9" stroke="currentColor" stroke-width="2"/><rect x="36" y="18" width="64" height="50" rx="9" stroke="currentColor" stroke-width="2"/><path d="M48 49h37M48 38h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>↗</span></div><div class="album-caption"><h2 th:text="${card.code == 'SHARING_SHOP' ? '나눔가게 활동' : card.name}"></h2><p th:text="${card.description.isBlank() ? '활동 내용과 담당 직원을 확인해보세요.' : card.description}"></p><span th:text="${'담당 직원 ' + card.members + '명'}"></span></div></a></div>
   <div class="card empty-album" th:if="${album.isEmpty()}"><span aria-hidden="true">▧</span><h2>아직 등록된 활동이 없어요</h2><p>활동이 등록되면 여기서 확인할 수 있어요.</p></div>
+</section>
+<section class="admin-pane" th:if="${section == 'notifications'}"><div class="pane-heading"><div><p class="eyebrow">제때 알려주기</p><h1>알림</h1><p>업무별로 휴대폰 알림을 켜거나 끌 수 있어요. 직원이 내 프로필의 알림 받기에서 그 기기 알림을 켜야 알림이 가요.</p></div></div>
+  <section class="card"><ul class="notification-settings">
+    <li class="notification-setting" th:each="setting : ${notificationSettings}"><div><strong th:text="${setting.label}"></strong><p th:text="${setting.description}"></p></div>
+      <form th:action="@{/admin/notifications/{type}(type=${setting.code})}" method="post"><input type="hidden" name="_method" value="put"><input type="hidden" name="enabled" th:value="${!setting.enabled}"><button type="submit" class="choice-button" th:classappend="${setting.enabled ? 'is-current' : ''}" th:attr="aria-pressed=${setting.enabled},aria-label=${setting.label + ' 알림 ' + (setting.enabled ? '끄기' : '켜기')}" th:text="${setting.enabled ? '켜짐' : '꺼짐'}"></button></form></li>
+  </ul></section>
 </section>
 </th:block></main></body></html>

@@ -6,6 +6,7 @@ import com.jangbokhuman.workshare.config.AuthenticatedUser;
 import com.jangbokhuman.workshare.employee.ProfileMessageService;
 import com.jangbokhuman.workshare.employee.RosterService;
 import com.jangbokhuman.workshare.employee.WorkGroupType;
+import com.jangbokhuman.workshare.notification.VapidKeyService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +20,7 @@ class EmployeeProfileModel {
     private final ActivityManagementService activityManagementService;
     private final ProfileMessageService profileMessageService;
     private final WorkTime workTime;
+    private final VapidKeyService vapidKeyService;
 
     void addProfile(Long id, AuthenticatedUser auth, Model model, boolean management) {
         RosterService.EmployeeView employee = rosterService.getEmployeeView(id);
@@ -28,6 +30,9 @@ class EmployeeProfileModel {
         model.addAttribute("management", management);
         model.addAttribute("canEditPhoto", management || ownProfile);
         model.addAttribute("canChangePassword", ownProfile);
+        if (ownProfile && !auth.isAdmin()) {
+            model.addAttribute("pushPublicKey", vapidKeyService.getPublicKey());
+        }
         model.addAttribute("canChangeServicePeriod", ownProfile && !employee.excludedByAdmin());
         model.addAttribute("today", workTime.getToday());
         model.addAttribute("recipientId", id);

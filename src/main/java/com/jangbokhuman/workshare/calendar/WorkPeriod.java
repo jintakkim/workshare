@@ -9,7 +9,7 @@ import java.time.LocalTime;
 @RequiredArgsConstructor
 public enum WorkPeriod {
     MORNING("오전", LocalTime.of(9, 0), LocalTime.of(14, 0)),
-    EVENING("오후", LocalTime.of(14, 0), LocalTime.of(18, 0)),
+    EVENING("오후", LocalTime.of(14, 0), LocalTime.of(16, 45)),
     UNSPECIFIED("기존 업무 · 시간대 미기록", null, null);
 
     private final String label;

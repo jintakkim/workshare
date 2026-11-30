@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#495d3f">
+  <title>기계실 업무 · 장복인간</title>
+  <link th:replace="~{fragments/site-layout :: icon}">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script defer th:src="@{/admin.js}"></script>
+  <script defer th:src="@{/partial-nav.js}"></script>
+  <script defer th:src="@{/forms.js}"></script>
+</head>
+<body class="app-page admin-page">
+<header th:replace="~{fragments/staff-navigation :: header}"></header>
+<dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog>
+<main th:replace="~{fragments/site-layout :: page('admin-shell', ~{::pageContent})}">
+<th:block th:fragment="pageContent">
+<div class="facility-chores">
+  <div class="pane-heading">
+    <div>
+      <p class="eyebrow">기계실의 하루</p>
+      <h1>기계실 업무</h1>
+      <p>출근한 기계실 직원이 업무를 마치면 완료를 눌러주세요. 정한 시각 5분 뒤부터 완료할 때까지 5분마다 출근한 기계실 직원에게 알림이 가요.</p>
+    </div>
+  </div>
+  <div class="flash-messages" aria-live="polite"><div th:if="${success}" class="notice" role="status" th:text="${success}"></div><div th:if="${error}" class="notice danger" role="alert" th:text="${error}"></div></div>
+
+  <section class="card">
+    <h2 th:text="${#temporals.format(board.date, 'M월 d일 E요일')}"></h2>
+    <p th:if="${!board.workingDay}" class="small muted">오늘은 쉬는 날이라 기계실 업무가 없어요.</p>
+    <ul th:if="${board.workingDay}" class="chore-list">
+      <li th:each="chore : ${board.chores}" class="chore-item" th:classappend="${chore.completion != null ? 'is-done' : (chore.overdue ? 'is-overdue' : '')}">
+        <div class="chore-main">
+          <span class="chore-time" th:text="${#temporals.format(chore.dueTime, 'HH:mm')}"></span>
+          <strong th:text="${chore.label}"></strong>
+        </div>
+        <p class="chore-status" th:if="${chore.completion != null}" th:text="${chore.completion.time + ' · ' + chore.completion.employeeName + ' 님 완료'}"></p>
+        <p class="chore-status" th:if="${chore.completion == null}" th:text="${chore.overdue ? '아직 완료되지 않았어요' : '대기 중'}"></p>
+        <form th:if="${chore.completable}" th:action="@{/facility-chores/{chore}/completions(chore=${chore.code})}" method="post">
+          <button class="primary" type="submit" th:text="${chore.label + ' 완료'}"></button>
+        </form>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>지난 기록</h2>
+    <p class="small muted">최근 30일 동안 누가 언제 완료했는지 보여줘요.</p>
+    <p th:if="${board.history.isEmpty()}" class="small muted">아직 기록이 없어요.</p>
+    <div class="chore-history" th:each="day : ${board.history}">
+      <h3 th:text="${#temporals.format(day.date, 'M월 d일 (E)')}"></h3>
+      <ul>
+        <li th:each="entry : ${day.entries}">
+          <span th:text="${entry.label}"></span>
+          <span th:if="${entry.completion != null}" th:text="${entry.completion.time + ' · ' + entry.completion.employeeName}"></span>
+          <span th:if="${entry.completion == null}" class="muted">기록 없음</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+</th:block>
+</main>
+</body>
+</html>

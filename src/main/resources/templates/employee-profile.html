@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#495d3f"><title>프로필 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/partial-nav.js}"></script><script defer th:src="@{/service-period.js}"></script><script defer th:src="@{/service-progress.js}"></script><script defer th:src="@{/photo-upload.js}"></script><script defer th:src="@{/work-group-change.js}"></script><script defer th:src="@{/profile-messages.js}"></script></head><body class="app-page admin-page"><th:block th:if="${management}"><header th:replace="~{admin :: adminHeader}"></header><dialog th:replace="~{admin :: adminMenu}"></dialog></th:block>
+<!doctype html><html lang="ko" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#495d3f"><title>프로필 · 장복인간</title><link th:replace="~{fragments/site-layout :: icon}"><link rel="stylesheet" th:href="@{/style.css}"><script defer th:src="@{/admin.js}"></script><script defer th:src="@{/partial-nav.js}"></script><script defer th:src="@{/service-period.js}"></script><script defer th:src="@{/service-progress.js}"></script><script defer th:src="@{/photo-upload.js}"></script><script defer th:src="@{/work-group-change.js}"></script><script defer th:src="@{/profile-messages.js}"></script><script defer th:src="@{/push-subscription.js}"></script></head><body class="app-page admin-page"><th:block th:if="${management}"><header th:replace="~{admin :: adminHeader}"></header><dialog th:replace="~{admin :: adminMenu}"></dialog></th:block>
 <th:block th:if="${!management}"><header th:replace="~{fragments/staff-navigation :: header}"></header><dialog th:replace="~{fragments/staff-navigation :: menu}"></dialog></th:block><main th:replace="~{fragments/site-layout :: page('admin-shell', ~{::pageContent})}"><th:block th:fragment="pageContent">
   <a class="profile-back" th:href="${management} ? @{/admin/employees} : @{/employees}">← 직원 목록</a>
   <div th:if="${success != null and servicePeriodFeedback != true}" class="notice" role="status" th:text="${success}"></div>
@@ -41,6 +41,17 @@
           </label>
           <p class="small muted">소집일을 입력하면 21개월 기준 소집해제일이 자동으로 채워져요.<br>실제 날짜가 다르면 직접 고쳐서 저장하세요.</p>
           <button class="button" type="submit">복무 기간 저장</button>
+        </form>
+      </section>
+      <section th:if="${pushPublicKey != null}" class="card push-settings" id="push-settings" data-push-settings th:attr="data-public-key=${pushPublicKey}">
+        <h2>알림 받기</h2>
+        <p class="small muted">나눔가게·식당지원 배정, 교환 요청, 기계실 업무 같은 알림을 이 기기로 받아요. 기기마다 따로 켜야 해요.</p>
+        <form data-push-form><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" data-csrf-token>
+          <div class="notification-setting push-device" data-push-row>
+            <div><strong>이 기기에서 알림 받기</strong><p data-push-status aria-live="polite">알림 상태를 확인하고 있어요.</p></div>
+            <button type="button" class="choice-button" role="switch" aria-checked="false" aria-label="이 기기에서 알림 받기" data-push-toggle disabled>꺼짐</button>
+          </div>
+          <p class="push-unavailable" data-push-unavailable hidden></p>
         </form>
       </section>
       <section th:if="${canChangePassword}" class="card" id="change-password">

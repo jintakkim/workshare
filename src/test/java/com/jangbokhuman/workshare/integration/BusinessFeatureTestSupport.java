@@ -36,6 +36,13 @@ import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportScheduleSer
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTimePreferenceService;
 import com.jangbokhuman.workshare.activity.sharingshop.Preference;
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTimePreferenceRepository;
+import com.jangbokhuman.workshare.activity.sharingshop.SharingShopShiftScheduler;
+import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportDayScheduler;
+import com.jangbokhuman.workshare.activity.facility.FacilityChoreCompletionRepository;
+import com.jangbokhuman.workshare.activity.facility.FacilityChoreScheduler;
+import com.jangbokhuman.workshare.notification.NotificationSettingRepository;
+import com.jangbokhuman.workshare.notification.PushSender;
+import com.jangbokhuman.workshare.notification.PushSubscriptionRepository;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
@@ -106,6 +113,23 @@ abstract class BusinessFeatureTestSupport {
     @MockitoBean(enforceOverride = true)
     AllocationScheduler scheduledAllocation;
 
+    @MockitoBean(enforceOverride = true)
+    FacilityChoreScheduler facilityChoreScheduler;
+
+    @MockitoBean(enforceOverride = true)
+    SharingShopShiftScheduler sharingShopShiftScheduler;
+
+    @MockitoBean(enforceOverride = true)
+    CafeteriaSupportDayScheduler cafeteriaSupportDayScheduler;
+
+    // No test reaches a real push service.
+    @MockitoBean
+    PushSender pushSender;
+
+    @Autowired PushSubscriptionRepository pushSubscriptionRepository;
+    @Autowired NotificationSettingRepository notificationSettingRepository;
+    @Autowired FacilityChoreCompletionRepository facilityChoreCompletionRepository;
+
     AllocationScheduler allocationScheduler;
 
     @BeforeEach
@@ -123,6 +147,9 @@ abstract class BusinessFeatureTestSupport {
         holidayRepository.deleteAll();
         employeePhotoRepository.deleteAll();
         profileMessageRepository.deleteAll();
+        pushSubscriptionRepository.deleteAll();
+        notificationSettingRepository.deleteAll();
+        facilityChoreCompletionRepository.deleteAll();
         employeeRepository.deleteAll();
     }
 

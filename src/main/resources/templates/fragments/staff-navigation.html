@@ -13,9 +13,11 @@
     <a th:if="${!admin}" th:href="@{/pay}" th:classappend="${section == 'pay' ? 'active' : ''}" th:attr="aria-current=${section == 'pay' ? 'page' : null}"><span>내 월급 조회<small>예상 수령액 조회</small></span><span aria-hidden="true">→</span></a>
     <a th:href="@{/leave/team}" th:classappend="${section == 'team-leave' ? 'active' : ''}" th:attr="aria-current=${section == 'team-leave' ? 'page' : null}"><span>전체 일정<small>날짜별 직원 일정 확인</small></span><span aria-hidden="true">→</span></a>
     <a th:if="${!admin}" th:href="@{/cafeteria-support}" th:classappend="${section == 'my-cafeteria-support' ? 'active' : ''}"><span>내 식당지원 일정<small>식당지원 확인과 직원 간 지원일 교환</small></span><span aria-hidden="true">→</span></a>
+    <a th:href="@{/facility-chores}" th:classappend="${section == 'facility-chores' ? 'active' : ''}" th:attr="aria-current=${section == 'facility-chores' ? 'page' : null}"><span>기계실 업무<small>보일러·2층 영상 완료 기록</small></span><span aria-hidden="true">→</span></a>
     <a th:href="@{/cafeteria-support/schedule}" th:classappend="${section == 'cafeteria-support' ? 'active' : ''}" th:attr="aria-current=${section == 'cafeteria-support' ? 'page' : null}"><span>식당지원표<small>월별 식당지원 담당자 확인</small></span><span aria-hidden="true">→</span></a>
     <a th:href="@{/employees}" th:classappend="${section == 'employees' ? 'active' : ''}" th:attr="aria-current=${section == 'employees' ? 'page' : null}"><span>직원 프로필<small>함께 일하는 사람과 담당 업무</small></span><span aria-hidden="true">→</span></a>
     <a th:if="${!admin}" th:href="@{/employees/me}"><span>내 프로필<small>내 정보 확인과 사진 등록</small></span><span aria-hidden="true">→</span></a>
+    <button type="button" class="menu-install" data-app-install hidden><span>홈 화면에 추가<small>앱처럼 열고 휴대폰 알림 받기</small></span><span aria-hidden="true">→</span></button>
   </nav>
   <div class="menu-footer"><form th:action="@{/logout}" method="post"><button class="text-button" type="submit">로그아웃</button></form></div>
 </dialog>

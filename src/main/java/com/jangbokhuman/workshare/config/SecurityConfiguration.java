@@ -51,6 +51,11 @@ public class SecurityConfiguration {
                                                 "/admin*.js",
                                                 "/forms*.js",
                                                 "/favicon*.svg",
+                                                "/manifest*.json",
+                                                "/sw.js",
+                                                "/pwa*.js",
+                                                "/icon-*.png",
+                                                "/apple-touch-icon*.png",
                                                 "/fonts/**",
                                                 "/error",
                                                 "/actuator/health")
@@ -61,7 +66,9 @@ public class SecurityConfiguration {
                                         .hasAnyRole("STAFF", "ADMIN")
                                         .requestMatchers(HttpMethod.PUT, "/leave/*", "/sharing-shop/time-preference")
                                         .hasRole("STAFF")
-                                        .requestMatchers(HttpMethod.POST, "/employees/*/messages")
+                                        .requestMatchers(HttpMethod.POST, "/employees/*/messages", "/facility-chores/*/completions")
+                                        .hasRole("STAFF")
+                                        .requestMatchers("/push-subscriptions")
                                         .hasRole("STAFF")
                                         .requestMatchers(HttpMethod.PUT, "/employees/*/messages/*")
                                         .hasRole("STAFF")

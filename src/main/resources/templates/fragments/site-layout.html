@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <link th:fragment="icon" rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+  <th:block th:fragment="icon">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="장복인간">
+    <script defer th:src="@{/pwa.js}"></script>
+  </th:block>
 </head>
 <body>
 <main th:fragment="page(layoutClass, content)" th:class="${layoutClass}">

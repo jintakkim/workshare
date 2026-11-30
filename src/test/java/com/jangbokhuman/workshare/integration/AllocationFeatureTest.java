@@ -287,7 +287,7 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("오후 반차")));
         mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.morningHours").value("09:00~14:00"))
-                .andExpect(jsonPath("$.eveningHours").value("14:00~18:00"))
+                .andExpect(jsonPath("$.eveningHours").value("14:00~16:45"))
                 .andExpect(jsonPath("$.participants.length()").value(2))
                 .andExpect(jsonPath("$.leaves.length()").value(0));
         now("08:50");
