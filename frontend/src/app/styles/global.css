@@ -141,3 +141,14 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* iPhone home screen apps blur whatever sits under the status bar; an opaque strip there keeps the page sharp. */
+body::before {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: var(--safe-top);
+  background: var(--color-bg);
+  content: "";
+  pointer-events: none;
+}
