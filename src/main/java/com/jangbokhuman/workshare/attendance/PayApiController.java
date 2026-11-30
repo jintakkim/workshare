@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.YearMonth;
 
 @RestController
-@RequestMapping("/api/pay")
+@RequestMapping("/pay")
 @RequiredArgsConstructor
 public class PayApiController {
     private final ServicePayService servicePayService;

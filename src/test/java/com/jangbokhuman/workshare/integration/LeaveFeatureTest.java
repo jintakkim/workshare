@@ -88,7 +88,7 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         YearMonth serviceStart = YearMonth.from(employeeRepository.findById(employeeId("홍길동")).orElseThrow().getActiveFrom());
 
-        String calendar = mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+        String calendar = mockMvc.perform(get("/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(calendar)
@@ -158,7 +158,7 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
                 .isEqualTo(Attendance.WORK);
         mockMvc.perform(
-                        get("/api/admin/leave")
+                        get("/admin/leave")
                                 .param("employeeId", String.valueOf(target))
                                 .with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
@@ -189,7 +189,7 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                                 assertThat(t.assignees())
                                         .extracting(SharingShopTaskReader.AssigneeView::name)
                                         .doesNotContain("김민수"));
-        mockMvc.perform(get("/api/schedule").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/schedule").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("SICK_LEAVE")));
         LocalDate future = TODAY.plusDays(1);
@@ -210,7 +210,7 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                                 .with(testUser("홍길동", "STAFF"))
                                 .with(csrf()))
                 .andExpect(jsonPath("$.day.attendance").value("VACATION"));
-        mockMvc.perform(get("/api/schedule").param("employeeId", String.valueOf(otherId)).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/schedule").param("employeeId", String.valueOf(otherId)).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("VACATION")));
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
@@ -220,14 +220,14 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                                 .with(testUser("admin", "ADMIN"))
                                 .with(csrf()))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN"))
+        mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN"))
                         .param("employeeId", String.valueOf(id)).param("date", TODAY.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attendance").value("SICK_LEAVE"))
                 .andExpect(jsonPath("$.editable").value(true));
-        mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("SICK_LEAVE")));
-        mockMvc.perform(get("/api/schedule").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/schedule").with(testUser("김민수", "STAFF")))
                 .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("WORK")));
         now("08:49");
         mockMvc.perform(

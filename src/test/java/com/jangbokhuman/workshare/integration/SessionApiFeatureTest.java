@@ -28,14 +28,14 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("로그인하면 세션과 자동 로그인 쿠키가 생기고 로그아웃하면 둘 다 지운다")
     void loginKeepsTheSessionAndRememberMeCookieUntilLogout() throws Exception {
         register("홍길동");
-        mockMvc.perform(post("/api/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+        mockMvc.perform(post("/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"name": "홍길동", "password": "wrong-password"}
                         """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("이름 또는 비밀번호를 확인해주세요."));
 
-        MvcResult login = mockMvc.perform(post("/api/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
+        MvcResult login = mockMvc.perform(post("/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employeeId").value(employeeId("홍길동")))
                 .andExpect(jsonPath("$.name").value("홍길동"))
@@ -45,22 +45,22 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
         MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
         Cookie rememberMe = login.getResponse().getCookie("remember-me");
 
-        mockMvc.perform(get("/api/session").session(session))
+        mockMvc.perform(get("/session").session(session))
                 .andExpect(jsonPath("$.name").value("홍길동"));
-        mockMvc.perform(get("/api/session").cookie(rememberMe))
+        mockMvc.perform(get("/session").cookie(rememberMe))
                 .andExpect(jsonPath("$.role").value("STAFF"));
-        mockMvc.perform(delete("/api/session").session(session).cookie(rememberMe).with(csrf()))
+        mockMvc.perform(delete("/session").session(session).cookie(rememberMe).with(csrf()))
                 .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("remember-me", 0));
         assertThat(session.isInvalid()).isTrue();
-        mockMvc.perform(get("/api/session"))
+        mockMvc.perform(get("/session"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @DisplayName("관리자는 직원 ID 없이 관리자 역할로 로그인한다")
     void adminLoginHasNoEmployeeId() throws Exception {
-        mockMvc.perform(post("/api/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+        mockMvc.perform(post("/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"name": "admin", "password": "test-admin-password-2026"}
                         """))
                 .andExpect(status().isOk())
@@ -69,19 +69,19 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("변경 요청은 XSRF-TOKEN 쿠키 값을 헤더로 보내야 받아들인다")
+    @DisplayName("변경 요청은 WORKSHARE-XSRF 쿠키 값을 헤더로 보내야 받아들인다")
     void changesNeedTheCsrfCookieEchoedInTheHeader() throws Exception {
         register("홍길동");
-        mockMvc.perform(post("/api/session").with(cookieCsrfTokens()).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
+        mockMvc.perform(post("/session").with(cookieCsrfTokens()).contentType(MediaType.APPLICATION_JSON).content(LOGIN_BODY))
                 .andExpect(status().isForbidden());
 
-        Cookie csrfCookie = mockMvc.perform(get("/api/session").with(cookieCsrfTokens()))
+        Cookie csrfCookie = mockMvc.perform(get("/session").with(cookieCsrfTokens()))
                 .andExpect(status().isUnauthorized())
-                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+                .andReturn().getResponse().getCookie("WORKSHARE-XSRF");
         assertThat(csrfCookie).isNotNull();
         assertThat(csrfCookie.isHttpOnly()).isFalse();
 
-        MvcResult login = mockMvc.perform(post("/api/session")
+        MvcResult login = mockMvc.perform(post("/session")
                         .with(cookieCsrfTokens())
                         .cookie(csrfCookie)
                         .header("X-XSRF-TOKEN", csrfCookie.getValue())
@@ -92,12 +92,12 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
 
         // Login rotates the token and hands the new one back at once, so the next change can use it.
         Cookie rotated = java.util.Arrays.stream(login.getResponse().getCookies())
-                .filter(cookie -> cookie.getName().equals("XSRF-TOKEN") && !cookie.getValue().isEmpty())
+                .filter(cookie -> cookie.getName().equals("WORKSHARE-XSRF") && !cookie.getValue().isEmpty())
                 .reduce((first, second) -> second)
                 .orElseThrow();
         assertThat(rotated.getValue()).isNotEqualTo(csrfCookie.getValue());
         MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
-        mockMvc.perform(put("/api/sharing-shop/time-preference")
+        mockMvc.perform(put("/sharing-shop/time-preference")
                         .with(cookieCsrfTokens())
                         .session(session)
                         .cookie(rotated)
@@ -111,13 +111,13 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("API는 잘못된 입력과 로그인 필요를 리다이렉트 없이 상태 코드로 알린다")
     void apiErrorsAreProblemDetailsNotRedirects() throws Exception {
         register("홍길동");
-        mockMvc.perform(get("/api/sharing-shop/days/not-a-date").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/not-a-date").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
-        mockMvc.perform(post("/api/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mockMvc.perform(post("/session").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
-        mockMvc.perform(get("/api/sharing-shop/days/2026-11-04"))
+        mockMvc.perform(get("/sharing-shop/days/2026-11-04"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().doesNotExist("Location"));
     }

@@ -33,7 +33,7 @@ import java.util.List;
 // The administrator's screens. Responses use their own record names: the services' Cell and Month records
 // would otherwise collide with other screens' types in the API description.
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminApiController {
     private final RosterService rosterService;

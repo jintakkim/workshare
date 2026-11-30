@@ -19,7 +19,7 @@ public class TodayApiController {
     private final WorkTime workTime;
     private final WorkSettings workSettings;
 
-    @GetMapping("/api/today")
+    @GetMapping("/today")
     public TodayResponse getToday() {
         return new TodayResponse(
                 workTime.getToday(),

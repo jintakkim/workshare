@@ -189,7 +189,7 @@
 
 ## 화면 주소
 
-주소는 자원 이름으로 정하고, 바꾸는 요청은 PUT(저장)·DELETE(삭제)·POST(생성·상태 변경)로 구분한다. 화면은 React 앱이 그리고, 아래 요청은 모두 `/api` 아래 JSON API로 보낸다(예: `PUT /api/admin/holidays/{date}`).
+주소는 자원 이름으로 정하고, 바꾸는 요청은 PUT(저장)·DELETE(삭제)·POST(생성·상태 변경)로 구분한다. 화면은 React 앱(`jangbokhuman.app`)이 그리고, 아래 요청은 모두 API 서버(`api.jangbokhuman.app`)로 보낸다(예: `PUT /admin/holidays/{date}`).
 
 | 화면 | 주소 |
 | --- | --- |

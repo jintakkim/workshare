@@ -16,7 +16,7 @@ export const adminSession: Session = { employeeId: null, name: "admin", role: "A
 
 export function givenSession(session: Session | null) {
   server.use(
-    http.get("*/api/session", () =>
+    http.get("*/session", () =>
       session === null ? new HttpResponse(null, { status: 401 }) : HttpResponse.json(session),
     ),
   );

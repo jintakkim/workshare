@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/facility-chores")
+@RequestMapping("/facility-chores")
 @RequiredArgsConstructor
 public class FacilityChoreApiController {
     private final FacilityChoreService facilityChoreService;

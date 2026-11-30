@@ -15,20 +15,20 @@ export const employeeKeys = {
 
 export const employeesQueryOptions = queryOptions({
   queryKey: employeeKeys.all,
-  queryFn: () => unwrap(api.GET("/api/employees")),
+  queryFn: () => unwrap(api.GET("/employees")),
 });
 
 export const profileQueryOptions = (id: number) =>
   queryOptions({
     queryKey: employeeKeys.profile(id),
-    queryFn: () => unwrap(api.GET("/api/employees/{id}", { params: { path: { id } } })),
+    queryFn: () => unwrap(api.GET("/employees/{id}", { params: { path: { id } } })),
   });
 
 // New messages from colleagues show up while the profile is open, like the old page's polling.
 export const messagesQueryOptions = (id: number) =>
   queryOptions({
     queryKey: employeeKeys.messages(id),
-    queryFn: () => unwrap(api.GET("/api/employees/{id}/messages", { params: { path: { id } } })),
+    queryFn: () => unwrap(api.GET("/employees/{id}/messages", { params: { path: { id } } })),
     refetchInterval: 30_000,
   });
 
@@ -46,7 +46,7 @@ function useProfileMutation<T>(id: number, send: (input: T) => Promise<Profile>)
 export const useSavePhoto = (id: number) =>
   useProfileMutation(id, (photo: File) =>
     unwrap(
-      api.PUT("/api/employees/{id}/photo", {
+      api.PUT("/employees/{id}/photo", {
         params: { path: { id } },
         body: { photo: photo as unknown as string },
         bodySerializer: () => {
@@ -60,13 +60,13 @@ export const useSavePhoto = (id: number) =>
 
 export const useChangeServicePeriod = (id: number) =>
   useProfileMutation(id, (body: { serviceStartDate: string; serviceEndDate: string | null }) =>
-    unwrap(api.PUT("/api/employees/{id}/service-period", { params: { path: { id } }, body })),
+    unwrap(api.PUT("/employees/{id}/service-period", { params: { path: { id } }, body })),
   );
 
 export function useChangePassword(id: number) {
   return useMutation({
     mutationFn: (body: components["schemas"]["PasswordRequest"]) =>
-      unwrap(api.PUT("/api/employees/{id}/password", { params: { path: { id } }, body })),
+      unwrap(api.PUT("/employees/{id}/password", { params: { path: { id } }, body })),
   });
 }
 
@@ -82,15 +82,15 @@ function useMessageMutation<T>(id: number, send: (input: T) => Promise<Message[]
 
 export const useWriteMessage = (id: number) =>
   useMessageMutation(id, (body: { content: string; anonymous: boolean }) =>
-    unwrap(api.POST("/api/employees/{id}/messages", { params: { path: { id } }, body })),
+    unwrap(api.POST("/employees/{id}/messages", { params: { path: { id } }, body })),
   );
 
 export const useEditMessage = (id: number) =>
   useMessageMutation(id, ({ messageId, ...body }: { messageId: number; content: string; anonymous: boolean }) =>
-    unwrap(api.PUT("/api/employees/{id}/messages/{messageId}", { params: { path: { id, messageId } }, body })),
+    unwrap(api.PUT("/employees/{id}/messages/{messageId}", { params: { path: { id, messageId } }, body })),
   );
 
 export const useDeleteMessage = (id: number) =>
   useMessageMutation(id, (messageId: number) =>
-    unwrap(api.DELETE("/api/employees/{id}/messages/{messageId}", { params: { path: { id, messageId } } })),
+    unwrap(api.DELETE("/employees/{id}/messages/{messageId}", { params: { path: { id, messageId } } })),
   );

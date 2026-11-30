@@ -43,7 +43,7 @@ import java.util.List;
 
 // Signs the React app in and out with the same session and remember-me cookies the form login uses.
 @RestController
-@RequestMapping("/api/session")
+@RequestMapping("/session")
 public class SessionApiController {
     private static final String LOGIN_FAILURE_MESSAGE = "이름 또는 비밀번호를 확인해주세요.";
 

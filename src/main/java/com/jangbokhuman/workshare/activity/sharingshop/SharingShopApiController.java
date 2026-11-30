@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/sharing-shop")
+@RequestMapping("/sharing-shop")
 @RequiredArgsConstructor
 public class SharingShopApiController {
     private final SharingShopQueryService sharingShopQueryService;

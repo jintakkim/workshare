@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // A device turns notifications on by handing over its browser push subscription, and off by taking it back.
 @RestController
-@RequestMapping("/api/push-subscriptions")
+@RequestMapping("/push-subscriptions")
 @RequiredArgsConstructor
 public class PushSubscriptionApiController {
     private final PushSubscriptionService pushSubscriptionService;

@@ -64,9 +64,9 @@ class PhotoUploadServerTest {
                 .cookieHandler(new CookieManager())
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
-        get("/api/session");
+        get("/session");
         client.send(
-                HttpRequest.newBuilder(uri("/api/session"))
+                HttpRequest.newBuilder(uri("/session"))
                         .header("Content-Type", "application/json")
                         .header("X-XSRF-TOKEN", findXsrfCookie())
                         .POST(HttpRequest.BodyPublishers.ofString("{\"name\": \"" + name + "\", \"password\": \"" + STAFF_PASSWORD + "\"}"))
@@ -104,13 +104,13 @@ class PhotoUploadServerTest {
 
         uploadPhoto(sideways, "sideways.jpg", "image/jpeg");
 
-        BufferedImage saved = ImageIO.read(new ByteArrayInputStream(get("/api/employees/" + employeeId + "/photo").bodyAsBytes()));
+        BufferedImage saved = ImageIO.read(new ByteArrayInputStream(get("/employees/" + employeeId + "/photo").bodyAsBytes()));
         assertThat(saved.getWidth()).isEqualTo(200);
         assertThat(saved.getHeight()).isEqualTo(400);
     }
 
     private HttpResponse<String> uploadPhoto(byte[] photo, String fileName, String contentType) throws Exception {
-        get("/api/session");
+        get("/session");
         String boundary = "----workshare-photo";
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"" + fileName
@@ -118,7 +118,7 @@ class PhotoUploadServerTest {
         body.write(photo);
         body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         return client.send(
-                HttpRequest.newBuilder(uri("/api/employees/" + employeeId + "/photo"))
+                HttpRequest.newBuilder(uri("/employees/" + employeeId + "/photo"))
                         .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                         .header("X-XSRF-TOKEN", findXsrfCookie())
                         .PUT(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
@@ -143,7 +143,7 @@ class PhotoUploadServerTest {
 
     private String findXsrfCookie() {
         return ((CookieManager) client.cookieHandler().orElseThrow()).getCookieStore().getCookies().stream()
-                .filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
+                .filter(cookie -> cookie.getName().equals("WORKSHARE-XSRF"))
                 .map(java.net.HttpCookie::getValue)
                 .findFirst()
                 .orElseThrow();

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/notifications")
+@RequestMapping("/admin/notifications")
 @RequiredArgsConstructor
 public class NotificationAdminApiController {
     private final NotificationSettingService notificationSettingService;

@@ -24,20 +24,20 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
     @Test
     @DisplayName("관리자 화면 API는 직원이 없어도 열리고 직원은 쓸 수 없다")
     void adminMenuRendersOnlyTheSelectedFeatureIncludingEmptyEmployeeState() throws Exception {
-        for (String path : List.of("/api/admin/leave", "/api/admin/employees", "/api/admin/holidays", "/api/admin/activities")) {
+        for (String path : List.of("/admin/leave", "/admin/employees", "/admin/holidays", "/admin/activities")) {
             mockMvc.perform(get(path).with(testUser("admin", "ADMIN"))).andExpect(status().isOk());
             mockMvc.perform(get(path).with(testUser("홍길동", "STAFF"))).andExpect(status().isForbidden());
         }
-        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN")))
                 .andExpect(jsonPath("$.employees").isEmpty())
                 .andExpect(jsonPath("$.selectedEmployeeId").doesNotExist());
         mockMvc.perform(
-                        get("/api/admin/leave")
+                        get("/admin/leave")
                                 .param("date", TODAY.plusMonths(1).withDayOfMonth(1).toString())
                                 .with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.month").value("2026-12"));
-        mockMvc.perform(get("/api/admin/tasks").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/tasks").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isNotFound());
     }
 
@@ -46,13 +46,13 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
     void todayAndDeadlinesComeFromTheServerClock() throws Exception {
         register("홍길동");
         for (String role : List.of("STAFF", "ADMIN")) {
-            mockMvc.perform(get("/api/today").with(testUser(role.equals("ADMIN") ? "admin" : "홍길동", role)))
+            mockMvc.perform(get("/today").with(testUser(role.equals("ADMIN") ? "admin" : "홍길동", role)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.date").value("2026-11-04"))
                     .andExpect(jsonPath("$.leaveCutoff").value("08:49:00"))
                     .andExpect(jsonPath("$.allocationResultTime").value("08:50:00"));
         }
-        mockMvc.perform(get("/api/schedule")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/schedule")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -72,19 +72,19 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
         leaveRequestService.save(employeeId("홍길동"), TODAY, Attendance.WORK);
         leaveRequestService.save(employeeId("홍길동"), TODAY.plusDays(1), Attendance.VACATION);
 
-        mockMvc.perform(get("/api/team-schedule").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/team-schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.selectedDate").value("2026-11-04"))
                 .andExpect(jsonPath("$.days[?(@.date == '2026-11-04')].leaveCount").value(org.hamcrest.Matchers.contains(4)))
                 .andExpect(jsonPath("$.selectedLeaves[*].employeeName").value(org.hamcrest.Matchers.containsInAnyOrder(leaves.keySet().toArray())))
                 .andExpect(jsonPath("$.selectedLeaves[?(@.employeeName == '박지훈')].attendance").value(org.hamcrest.Matchers.contains("MORNING_HALF_DAY")));
 
-        mockMvc.perform(get("/api/team-schedule").with(testUser("admin", "ADMIN")).param("date", TODAY.plusDays(1).toString()))
+        mockMvc.perform(get("/team-schedule").with(testUser("admin", "ADMIN")).param("date", TODAY.plusDays(1).toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.selectedLeaves[*].employeeName").value(org.hamcrest.Matchers.contains("홍길동")));
-        mockMvc.perform(get("/api/team-schedule").with(testUser("홍길동", "STAFF")).param("date", "2026-12-01"))
+        mockMvc.perform(get("/team-schedule").with(testUser("홍길동", "STAFF")).param("date", "2026-12-01"))
                 .andExpect(jsonPath("$.selectedLeaves").isEmpty());
-        mockMvc.perform(get("/api/team-schedule")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/team-schedule")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -93,13 +93,13 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         leaveRequestService.save(employeeId("홍길동"), TODAY, Attendance.VACATION);
 
-        mockMvc.perform(get("/api/leave-history").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/leave-history").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.counts[0].attendance").value("VACATION"))
                 .andExpect(jsonPath("$.counts[0].days").value(1))
                 .andExpect(jsonPath("$.entries[0].date").value("2026-11-04"));
 
-        mockMvc.perform(get("/api/leave-history").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/leave-history").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
     }
 
@@ -111,7 +111,7 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
         leaveRequestService.save(employeeId("홍길동"), TODAY, Attendance.AFTERNOON_HALF_DAY);
         leaveRequestService.save(employeeId("김민수"), TODAY, Attendance.VACATION);
         leaveRequestService.save(employeeId("이서연"), TODAY, Attendance.SICK_LEAVE);
-        String url = "/api/sharing-shop/days/" + TODAY;
+        String url = "/sharing-shop/days/" + TODAY;
         now("08:49:09");
         mockMvc.perform(get(url).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
@@ -139,7 +139,7 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
                         "오후 기계실 인원 부족: 상주할 직원이 없습니다.")));
         assertThat(workTaskRepository.count()).isEqualTo(taskCount);
         mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/today")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/today")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -147,12 +147,12 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
     void sharingApiHandlesDelayedSchedulerWeekendsAndBlankHolidayReasons() throws Exception {
         register("홍길동");
         now("08:50:00");
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("admin", "ADMIN")))
                 .andExpect(jsonPath("$.phase").value("PREPARING"))
                 .andExpect(jsonPath("$.morning.length()").value(0));
         assertThat(workTaskRepository.count()).isZero();
         dailyAllocationService.allocateTodayIfDue();
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("admin", "ADMIN")))
                 .andExpect(jsonPath("$.phase").value("READY"))
                 .andExpect(jsonPath("$.morningSlots").value(1))
                 .andExpect(jsonPath("$.eveningSlots").value(1));
@@ -162,18 +162,18 @@ class NavigationFeatureTest extends BusinessFeatureTestSupport {
         assertThat(holidayCalendarService.getHolidayCalendar(future).cells())
                 .filteredOn(c -> c.date().equals(future))
                 .allMatch(HolidayCalendarService.Cell::registered);
-        mockMvc.perform(get("/api/sharing-shop/days/" + future).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/sharing-shop/days/" + future).with(testUser("admin", "ADMIN")))
                 .andExpect(jsonPath("$.phase").value("OFF"))
                 .andExpect(jsonPath("$.morningSlots").value(0));
-        mockMvc.perform(get("/api/admin/holidays").param("date", future.toString()).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/holidays").param("date", future.toString()).with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[?(@.date == '" + future + "')].registered").value(org.hamcrest.Matchers.contains(true)));
         holidayService.removeHoliday(future);
         assertThat(holidayCalendarService.getHolidayCalendar(future).holidayName()).isNull();
-        mockMvc.perform(get("/api/sharing-shop/days/2026-11-07").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/sharing-shop/days/2026-11-07").with(testUser("admin", "ADMIN")))
                 .andExpect(jsonPath("$.phase").value("OFF"));
         for (String date : List.of("1999-01-01", "2101-01-01")) {
-            mockMvc.perform(get("/api/sharing-shop/days/" + date).with(testUser("admin", "ADMIN")))
+            mockMvc.perform(get("/sharing-shop/days/" + date).with(testUser("admin", "ADMIN")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.date").value(date));
         }

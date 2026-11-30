@@ -68,16 +68,16 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         assertThat(sentMessages()).extracting(sent -> sent.message().title())
                 .containsExactlyInAnyOrder("보일러 켜기 확인해주세요", "2층 영상 틀기 확인해주세요");
 
-        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("박지훈", "STAFF")).with(csrf()))
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("박지훈", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
-        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("최유진", "STAFF")).with(csrf()))
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("최유진", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
-        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chores[?(@.code == 'BOILER_ON')].completedBy").value("홍길동"));
-        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("홍길동 님이 09:05에 이미 완료했어요."));
 
@@ -87,7 +87,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         assertThat(waitForMessages(1)).extracting(sent -> sent.message().title()).containsExactly("2층 영상 틀기 확인해주세요");
 
         acceptEveryPush();
-        mockMvc.perform(post("/api/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()));
+        mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()));
         now("13:35");
         facilityChoreService.remindOverdueChores();
         assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
@@ -96,7 +96,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         });
 
         testClock.set(TODAY.plusDays(1).atTime(8, 0));
-        mockMvc.perform(get("/api/facility-chores").with(testUser("박지훈", "STAFF")))
+        mockMvc.perform(get("/facility-chores").with(testUser("박지훈", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.history[0].entries[?(@.label == '보일러 켜기')].completedTime").value("09:05"))
                 .andExpect(jsonPath("$.history[0].entries[?(@.label == '보일러 켜기')].completedBy").value("홍길동"))
@@ -108,14 +108,14 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     void disabledNotificationTypesAreNotSent() throws Exception {
         registerFacility("홍길동");
         subscribe("홍길동");
-        mockMvc.perform(put("/api/admin/notifications/BOILER_ON_OVERDUE").with(testUser("admin", "ADMIN")).with(csrf())
+        mockMvc.perform(put("/admin/notifications/BOILER_ON_OVERDUE").with(testUser("admin", "ADMIN")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.code == 'BOILER_ON_OVERDUE')].enabled").value(false));
-        mockMvc.perform(put("/api/admin/notifications/BOILER_ON_OVERDUE").with(testUser("홍길동", "STAFF")).with(csrf())
+        mockMvc.perform(put("/admin/notifications/BOILER_ON_OVERDUE").with(testUser("홍길동", "STAFF")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/notifications").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/notifications").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].label").value(org.hamcrest.Matchers.hasItem("2층 영상 틀기")));
 
@@ -261,22 +261,22 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         Keys keys = createKeys();
         String body = "{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/abc\",\"keys\":{\"p256dh\":\"" + keys.p256dh() + "\",\"auth\":\"" + keys.auth() + "\"}}";
-        mockMvc.perform(post("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+        mockMvc.perform(post("/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(post("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+        mockMvc.perform(post("/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(body.replace("fcm.googleapis.com", "example.com")))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(post("/api/push-subscriptions").with(testUser("admin", "ADMIN")).with(csrf())
+        mockMvc.perform(post("/push-subscriptions").with(testUser("admin", "ADMIN")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isForbidden());
         assertThat(pushSubscriptionRepository.findAll()).singleElement()
                 .satisfies(subscription -> assertThat(subscription.getEmployeeId()).isEqualTo(employeeId("홍길동")));
 
-        mockMvc.perform(get("/api/push-subscriptions/public-key").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/push-subscriptions/public-key").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.publicKey").isNotEmpty());
-        mockMvc.perform(delete("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+        mockMvc.perform(delete("/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/abc\"}"))
                 .andExpect(status().isNoContent());
         assertThat(pushSubscriptionRepository.findAll()).isEmpty();

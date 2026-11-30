@@ -17,18 +17,18 @@ export const scheduleKeys = {
 
 export const scheduleQueryOptions = queryOptions({
   queryKey: scheduleKeys.months,
-  queryFn: () => unwrap(api.GET("/api/schedule")),
+  queryFn: () => unwrap(api.GET("/schedule")),
 });
 
 export const leaveHistoryQueryOptions = queryOptions({
   queryKey: scheduleKeys.history,
-  queryFn: () => unwrap(api.GET("/api/leave-history")),
+  queryFn: () => unwrap(api.GET("/leave-history")),
 });
 
 export const teamScheduleQueryOptions = (date: IsoDate | undefined) =>
   queryOptions({
     queryKey: scheduleKeys.team(date),
-    queryFn: () => unwrap(api.GET("/api/team-schedule", { params: { query: date ? { date } : {} } })),
+    queryFn: () => unwrap(api.GET("/team-schedule", { params: { query: date ? { date } : {} } })),
   });
 
 // The saved day replaces its cell in the cached months, so the calendar and week row update without a reload.
@@ -36,7 +36,7 @@ export function useSaveDay() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ date, attendance }: { date: IsoDate; attendance: Attendance }) =>
-      unwrap(api.PUT("/api/schedule/days/{date}", { params: { path: { date } }, body: { attendance } })),
+      unwrap(api.PUT("/schedule/days/{date}", { params: { path: { date } }, body: { attendance } })),
     onSuccess: ({ day }) => {
       queryClient.setQueryData<ScheduleMonth[]>(scheduleKeys.months, (months) =>
         months?.map((month) => ({

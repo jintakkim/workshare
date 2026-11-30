@@ -164,7 +164,7 @@
 
 - 로그인하면 세션과 자동 로그인 쿠키가 생기고 로그아웃하면 둘 다 지운다: `loginKeepsTheSessionAndRememberMeCookieUntilLogout`
 - 관리자는 직원 ID 없이 관리자 역할로 로그인한다: `adminLoginHasNoEmployeeId`
-- 변경 요청은 XSRF-TOKEN 쿠키 값을 헤더로 보내야 받아들인다: `changesNeedTheCsrfCookieEchoedInTheHeader`
+- 변경 요청은 WORKSHARE-XSRF 쿠키 값을 헤더로 보내야 받아들인다: `changesNeedTheCsrfCookieEchoedInTheHeader`
 - API는 잘못된 입력과 로그인 필요를 리다이렉트 없이 상태 코드로 알린다: `apiErrorsAreProblemDetailsNotRedirects`
 
 ### 활동 명부·참여 제한

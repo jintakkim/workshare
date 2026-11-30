@@ -20,8 +20,8 @@ import java.time.LocalDateTime;
 
 @DisplayName("프로필 한마디")
 class ProfileMessageFeatureTest extends BusinessFeatureTestSupport {
-    private static final String MESSAGES = "/api/employees/{id}/messages";
-    private static final String MESSAGE = "/api/employees/{id}/messages/{messageId}";
+    private static final String MESSAGES = "/employees/{id}/messages";
+    private static final String MESSAGE = "/employees/{id}/messages/{messageId}";
 
     @Test
     @DisplayName("직원은 동료 프로필에 이름이나 익명으로 한마디를 남기고, 익명이어도 작성자는 저장한다")
@@ -43,7 +43,7 @@ class ProfileMessageFeatureTest extends BusinessFeatureTestSupport {
                 .andExpect(jsonPath("$[0].authorName").doesNotExist())
                 .andExpect(jsonPath("$[0].authorId").doesNotExist())
                 .andExpect(jsonPath("$[1].authorName").value("김민수"));
-        mockMvc.perform(get("/api/employees/{id}", recipient).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/{id}", recipient).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.canWriteMessage").value(false));
         assertThat(profileMessageRepository.findAll())
                 .extracting(ProfileMessage::getAuthorId)

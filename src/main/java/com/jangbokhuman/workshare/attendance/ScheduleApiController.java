@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
 @RequiredArgsConstructor
 public class ScheduleApiController {
     private final LeaveCalendarService leaveCalendarService;

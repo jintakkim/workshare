@@ -98,7 +98,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         Long employeeId = employeeId("홍길동");
-        String profile = "/api/employees/" + employeeId;
+        String profile = "/employees/" + employeeId;
         String changeDate = profile + "/service-period";
 
         assertThat(rosterService.getEmployeeView(employeeId).activeFrom()).isEqualTo(TODAY);
@@ -140,7 +140,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
     void serviceEndDateCanBeEnteredDirectlyButMustFollowTheStartAndToday() throws Exception {
         register("홍길동");
         Long id = employeeId("홍길동");
-        String changePeriod = "/api/employees/" + id + "/service-period";
+        String changePeriod = "/employees/" + id + "/service-period";
         mockMvc.perform(periodRequest(changePeriod, "2025-01-05", "2026-11-03").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(jsonPath("$.detail").value("소집해제일은 오늘보다 이전으로 설정할 수 없습니다."));
         mockMvc.perform(periodRequest(changePeriod, "2025-01-05", "2024-12-31").with(testUser("홍길동", "STAFF")).with(csrf()))
@@ -156,7 +156,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         mockMvc.perform(periodRequest(changePeriod, "2025-01-05", null).with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(jsonPath("$.detail").value("소집해제일은 오늘보다 이전으로 설정할 수 없습니다."));
         assertThat(rosterService.getEmployeeView(id).serviceEndDate()).isEqualTo(LocalDate.of(2026, 12, 31));
-        mockMvc.perform(get("/api/employees/" + id).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/" + id).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.canChangeServicePeriod").value(true));
     }
 
@@ -196,7 +196,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                     .hasMessageContaining("한글");
         }
         mockMvc.perform(
-                        post("/api/admin/employees")
+                        post("/admin/employees")
                                 .with(testUser("admin", "ADMIN"))
                                 .with(csrf())
                                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
@@ -234,7 +234,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                         loginRequest("김민수", "Aa0!@#$%_-Aa0!@#$%_-")
                                 .with(csrf()))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/admin/employees").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/employees").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk());
     }
 
@@ -243,7 +243,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
     void onlyEmployeesCanChangeTheirOwnPassword() throws Exception {
         rosterService.registerEmployee("홍길동", "Initial1", "DEVELOPMENT_SUPPORT");
         register("김민수");
-        String profile = "/api/employees/" + employeeId("홍길동");
+        String profile = "/employees/" + employeeId("홍길동");
         String passwordForm = profile + "/password";
 
         mockMvc.perform(get(profile).with(testUser("홍길동", "STAFF")))
@@ -268,7 +268,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder workGroupRequest(Long id, String workGroupCode) {
-        return put("/api/admin/employees/" + id + "/work-group")
+        return put("/admin/employees/" + id + "/work-group")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content("{\"workGroupCode\": \"" + workGroupCode + "\"}");
     }
@@ -332,13 +332,13 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         assertThat(rosterService.getEmployeeView(id).activityNames()).containsExactly(Activity.CAFETERIA_SUPPORT.getName());
 
         registerForActivity(Activity.SHARING_SHOP, "홍길동");
-        mockMvc.perform(get("/api/admin/employees").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/employees").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employees[*].id").value(org.hamcrest.Matchers.hasItem(id.intValue())));
-        mockMvc.perform(get("/api/employees").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == " + id + ")].activityNames[*]").value(org.hamcrest.Matchers.hasItem("나눔가게 활동")));
-        mockMvc.perform(get("/api/employees/" + id).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/" + id).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employee.activityNames").value(org.hamcrest.Matchers.hasItem("나눔가게 활동")));
 
@@ -356,20 +356,20 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         Long id = employeeId("김철수");
         for (org.springframework.test.web.servlet.request.RequestPostProcessor account : List.of(
                 testUser("김철수", "STAFF"), testUser("홍길동", "STAFF"), testUser("admin", "ADMIN"))) {
-            mockMvc.perform(get("/api/employees/" + id).param("management", "true").with(account))
+            mockMvc.perform(get("/employees/" + id).param("management", "true").with(account))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.management").doesNotExist());
         }
         for (String name : List.of("김철수", "홍길동")) {
-            mockMvc.perform(get("/api/admin/employees/" + id).with(testUser(name, "STAFF")))
+            mockMvc.perform(get("/admin/employees/" + id).with(testUser(name, "STAFF")))
                     .andExpect(status().isForbidden());
             mockMvc.perform(workGroupRequest(id, "RESTAURANT").with(testUser(name, "STAFF")).with(csrf()))
                     .andExpect(status().isForbidden());
         }
         assertThat(rosterService.getEmployeeView(id).workGroupCode()).isEqualTo("GENERAL");
-        mockMvc.perform(get("/api/admin/employees/" + id))
+        mockMvc.perform(get("/admin/employees/" + id))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/admin/employees/" + id).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/employees/" + id).with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.workGroups[*].code").value(org.hamcrest.Matchers.hasItem("THIRD_FLOOR")));
         mockMvc.perform(workGroupRequest(id, "THIRD_FLOOR").with(testUser("admin", "ADMIN")).with(csrf()))
@@ -396,7 +396,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                         "photo", "photo.png", "image/png", bytes.toByteArray());
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(file)
                                 .with(testUser("홍길동", "STAFF"))
                                 .with(csrf()))
@@ -404,19 +404,19 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         assertThat(employeePhotoRepository.existsById(id)).isFalse();
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(file)
                                 .with(testUser("강수진", "STAFF")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(file)
                                 .with(testUser("강수진", "STAFF"))
                                 .with(csrf()))
                 .andExpect(status().isOk());
         byte[] response =
-                mockMvc.perform(get("/api/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
+                mockMvc.perform(get("/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
                         .andExpect(status().isOk())
                         .andExpect(content().contentType("image/jpeg"))
                         .andReturn()
@@ -428,24 +428,24 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         assertThat(thumbnail.getHeight()).isEqualTo(256);
         assertThat(rosterService.getEmployeeView(id).hasPhoto()).isTrue();
         Long photoVersion = rosterService.getEmployeeView(id).photoVersion();
-        mockMvc.perform(get("/api/employees/" + id).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/" + id).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.employee.photoVersion").value(photoVersion));
-        mockMvc.perform(get("/api/employees/" + id + "/photo").param("v", String.valueOf(photoVersion)).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/" + id + "/photo").param("v", String.valueOf(photoVersion)).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("immutable")));
-        mockMvc.perform(get("/api/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-cache")));
-        mockMvc.perform(get("/api/employees/" + id + "/photo")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/employees/" + id + "/photo")).andExpect(status().isUnauthorized());
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(file)
                                 .with(testUser("admin", "ADMIN"))
                                 .with(csrf()))
                 .andExpect(status().isOk());
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(file)
                                 .with(testUser("admin", "ADMIN"))
                                 .with(csrf()))
@@ -458,7 +458,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                         "<svg>not a photo</svg>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(invalid)
                                 .with(testUser("강수진", "STAFF"))
                                 .with(csrf()))
@@ -469,7 +469,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                         "photo", "large.png", "image/png", new byte[15 * 1024 * 1024 + 1]);
         mockMvc.perform(
                         org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo")
+                                .multipart(HttpMethod.PUT, "/employees/" + id + "/photo")
                                 .file(oversized)
                                 .with(testUser("강수진", "STAFF"))
                                 .with(csrf()))
@@ -500,11 +500,11 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                 WAAlYAAAAwADLAADPg==
                 """);
         MockMultipartFile file = new MockMultipartFile("photo", "profile.heic", "application/octet-stream", original);
-        mockMvc.perform(multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo").file(file).with(testUser("홍길동", "STAFF")).with(csrf()))
+        mockMvc.perform(multipart(HttpMethod.PUT, "/employees/" + id + "/photo").file(file).with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isOk())
                 ;
 
-        byte[] result = mockMvc.perform(get("/api/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
+        byte[] result = mockMvc.perform(get("/employees/" + id + "/photo").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("image/jpeg"))
                 .andReturn()
@@ -515,7 +515,7 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
         assertThat(thumbnail.getHeight()).isEqualTo(256);
 
         MockMultipartFile corrupt = new MockMultipartFile("photo", "broken.heic", "image/heic", Arrays.copyOf(original, 36));
-        mockMvc.perform(multipart(HttpMethod.PUT, "/api/employees/" + id + "/photo").file(corrupt).with(testUser("홍길동", "STAFF")).with(csrf()))
+        mockMvc.perform(multipart(HttpMethod.PUT, "/employees/" + id + "/photo").file(corrupt).with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().is4xxClientError());
         assertThat(employeePhotoRepository.findById(id).orElseThrow().getImage()).isEqualTo(result);
     }
@@ -523,10 +523,10 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
     @Test
     @DisplayName("직군은 정해진 목록에서 하나만 선택하고 비밀번호 표시를 사용할 수 있다")
     void groupsAreSingleChoiceAndPasswordVisibilityIsAvailable() throws Exception {
-        mockMvc.perform(get("/api/admin/employees").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/employees").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.workGroups[*].label").value(org.hamcrest.Matchers.contains("식당", "운영지원", "운영지원(기계실)", "3층", "발달지원")));
-        mockMvc.perform(post("/api/admin/employees").with(testUser("admin", "ADMIN")).with(csrf())
+        mockMvc.perform(post("/admin/employees").with(testUser("admin", "ADMIN")).with(csrf())
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"홍길동\", \"password\": \"Staff!2026\", \"workGroupCode\": \"FACILITY_SUPPORT\"}"))
                 .andExpect(status().isCreated());

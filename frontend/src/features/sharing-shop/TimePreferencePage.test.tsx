@@ -11,10 +11,10 @@ describe("선호 시간대", () => {
   it("고르면 그 자리에서 저장하고 알린다", async () => {
     let saved: unknown;
     server.use(
-      http.get("*/api/sharing-shop/time-preference", () =>
+      http.get("*/sharing-shop/time-preference", () =>
         HttpResponse.json({ timePreference: "ANY", canChange: true, reason: null }),
       ),
-      http.put("*/api/sharing-shop/time-preference", async ({ request }) => {
+      http.put("*/sharing-shop/time-preference", async ({ request }) => {
         saved = await request.json();
         return HttpResponse.json({ timePreference: "EVENING", canChange: true, reason: null });
       }),
@@ -33,7 +33,7 @@ describe("선호 시간대", () => {
 
   it("나눔가게 담당이 아니면 고를 수 없다고 알린다", async () => {
     server.use(
-      http.get("*/api/sharing-shop/time-preference", () =>
+      http.get("*/sharing-shop/time-preference", () =>
         HttpResponse.json({ timePreference: "ANY", canChange: false, reason: "담당 아님" }),
       ),
     );

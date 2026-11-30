@@ -12,15 +12,15 @@ describe("로그인", () => {
 
   it("이름과 비밀번호를 보내고 성공하면 역할에 맞는 첫 화면으로 간다", async () => {
     let received: unknown;
-    document.cookie = "XSRF-TOKEN=token-from-cookie";
+    document.cookie = "WORKSHARE-XSRF=token-from-cookie";
     let csrfHeader: string | null = null;
     server.use(
-      http.post("*/api/session", async ({ request }) => {
+      http.post("*/session", async ({ request }) => {
         received = await request.json();
         csrfHeader = request.headers.get("X-XSRF-TOKEN");
         return HttpResponse.json(staffSession);
       }),
-      http.get("*/api/today", () =>
+      http.get("*/today", () =>
         HttpResponse.json({
           date: "2026-11-04",
           serverNow: new Date().toISOString(),
@@ -29,7 +29,7 @@ describe("로그인", () => {
           allocationResultTime: "08:50:00",
         }),
       ),
-      http.get("*/api/sharing-shop/days/:date", () => new HttpResponse(null, { status: 500 })),
+      http.get("*/sharing-shop/days/:date", () => new HttpResponse(null, { status: 500 })),
     );
     const { user, router } = await renderApp("/login");
 
@@ -46,7 +46,7 @@ describe("로그인", () => {
 
   it("틀리면 서버가 준 문구를 알리고 다시 입력하게 한다", async () => {
     server.use(
-      http.post("*/api/session", () =>
+      http.post("*/session", () =>
         HttpResponse.json({ status: 401, detail: "이름 또는 비밀번호를 확인해주세요." }, { status: 401 }),
       ),
     );
@@ -63,7 +63,7 @@ describe("로그인", () => {
   it("빈 칸이 있으면 보내지 않고 빈 칸으로 커서를 옮긴다", async () => {
     const login = vi.fn();
     server.use(
-      http.post("*/api/session", () => {
+      http.post("*/session", () => {
         login();
         return HttpResponse.json(staffSession);
       }),

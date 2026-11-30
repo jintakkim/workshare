@@ -43,15 +43,34 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                 .andReturn();
         Cookie rememberMe = login.getResponse().getCookie("remember-me");
 
-        mockMvc.perform(get("/api/session").cookie(rememberMe))
+        mockMvc.perform(get("/session").cookie(rememberMe))
                 .andExpect(jsonPath("$.employeeId").value(employeeId("홍길동")));
-        mockMvc.perform(delete("/api/session").cookie(rememberMe).with(csrf()))
+        mockMvc.perform(delete("/session").cookie(rememberMe).with(csrf()))
                 .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("remember-me", 0));
 
         rosterService.changePassword(employeeId("홍길동"), "staff-password", "Changed2!", "Changed2!");
-        mockMvc.perform(get("/api/session").cookie(rememberMe))
+        mockMvc.perform(get("/session").cookie(rememberMe))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("React 앱 주소에서 오는 요청만 쿠키를 실어 부를 수 있다")
+    void onlyTheAppOriginMayCallWithCookies() throws Exception {
+        mockMvc.perform(options("/schedule")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "PUT")
+                        .header("Access-Control-Request-Headers", "content-type,x-xsrf-token"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
+        mockMvc.perform(options("/schedule")
+                        .header("Origin", "https://other.example")
+                        .header("Access-Control-Request-Method", "PUT"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/session").header("Origin", "https://other.example"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -59,14 +78,14 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     void authenticatedTemplatesAndRoleRestrictionsAndCsrfAndOwnRequests() throws Exception {
         register("홍길동");
         register("김민수");
-        mockMvc.perform(get("/api/schedule")).andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/schedule")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/schedule").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/schedule").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/leave").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/admin/leave").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk());
         mockMvc.perform(
                         scheduleRequest(TODAY, "VACATION")
@@ -86,7 +105,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         assertThat(sharingShopTasks(TODAY))
                 .extracting(SharingShopTaskReader.TaskView::code)
                 .containsExactlyInAnyOrder("MORNING", "EVENING");
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phase").value("READY"));
     }
@@ -118,7 +137,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                         loginRequest("강수진", "staff-password")
                                 .with(csrf()))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("강수진", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("강수진", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.canChange").value(false));
         mockMvc.perform(
@@ -184,15 +203,15 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                 .isEqualTo(Preference.EVENING);
         assertThat(sharingShopTimePreferenceService.getTimePreference(employeeId("김민수")))
                 .isEqualTo(Preference.ANY);
-        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.timePreference").value("EVENING"));
-        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/activities").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/activities").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk());
         mockMvc.perform(
-                        post("/api/admin/activities/PROGRAM/permissions")
+                        post("/admin/activities/PROGRAM/permissions")
                                 .with(testUser("홍길동", "STAFF"))
                                 .with(csrf())
                                 .param("workGroupCode", "GENERAL")
@@ -205,7 +224,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     void generalPagesNeverExposeAdminNavigationEvenForAdminAccounts() throws Exception {
         register("홍길동");
         Long id = employeeRepository.findByName("홍길동").orElseThrow().getId();
-        for (String path : List.of("/api/admin/leave", "/api/admin/employees/" + id, "/api/admin/activities/SHARING_SHOP")) {
+        for (String path : List.of("/admin/leave", "/admin/employees/" + id, "/admin/activities/SHARING_SHOP")) {
             mockMvc.perform(get(path).with(testUser("홍길동", "STAFF"))).andExpect(status().isForbidden());
             mockMvc.perform(get(path).with(testUser("admin", "ADMIN"))).andExpect(status().isOk());
         }
@@ -217,7 +236,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
             throws Exception {
         register("홍길동");
         MockHttpServletRequest anonymousRequest =
-                mockMvc.perform(get("/api/admin/leave"))
+                mockMvc.perform(get("/admin/leave"))
                         .andExpect(status().isUnauthorized())
                         .andReturn()
                         .getRequest();
@@ -228,8 +247,8 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                                 .session(session)
                                 .with(csrf()))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/admin/leave").session(session)).andExpect(status().isOk());
-        mockMvc.perform(get("/api/session").session(session))
+        mockMvc.perform(get("/admin/leave").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/session").session(session))
                 .andExpect(jsonPath("$.role").value("ADMIN"));
         MvcResult staffLogin =
                 mockMvc.perform(
@@ -240,9 +259,9 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         MockHttpSession staffSession =
                 (org.springframework.mock.web.MockHttpSession)
                         staffLogin.getRequest().getSession(false);
-        mockMvc.perform(get("/api/admin/leave").session(staffSession)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/admin/leave").session(staffSession)).andExpect(status().isForbidden());
         mockMvc.perform(
-                        post("/api/admin/employees")
+                        post("/admin/employees")
                                 .session(staffSession)
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
@@ -285,7 +304,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                                 .with(csrf()))
                 .andExpect(status().isOk());
         mockMvc.perform(
-                        get("/api/session")
+                        get("/session")
                                 .session(session)
                                 .param("employeeId", String.valueOf(otherId)))
                 .andExpect(jsonPath("$.employeeId").value(selfId));

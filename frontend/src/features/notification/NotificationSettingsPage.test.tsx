@@ -15,8 +15,8 @@ describe("관리자 알림 설정", () => {
   it("스위치를 누르면 그 알림을 끄고 알린다", async () => {
     let sent: unknown;
     server.use(
-      http.get("*/api/admin/notifications", () => HttpResponse.json(setting(true))),
-      http.put("*/api/admin/notifications/BOILER_ON_OVERDUE", async ({ request }) => {
+      http.get("*/admin/notifications", () => HttpResponse.json(setting(true))),
+      http.put("*/admin/notifications/BOILER_ON_OVERDUE", async ({ request }) => {
         sent = await request.json();
         return HttpResponse.json(setting(false));
       }),

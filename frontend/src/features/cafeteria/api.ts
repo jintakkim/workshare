@@ -15,14 +15,13 @@ export const cafeteriaKeys = {
 export const exchangeQueryOptions = (sourceId: number | undefined) =>
   queryOptions({
     queryKey: cafeteriaKeys.exchange(sourceId),
-    queryFn: () =>
-      unwrap(api.GET("/api/cafeteria-support/exchange", { params: { query: sourceId ? { sourceId } : {} } })),
+    queryFn: () => unwrap(api.GET("/cafeteria-support/exchange", { params: { query: sourceId ? { sourceId } : {} } })),
   });
 
 export const supportScheduleQueryOptions = (month: string | undefined) =>
   queryOptions({
     queryKey: cafeteriaKeys.schedule(month),
-    queryFn: () => unwrap(api.GET("/api/cafeteria-support/schedule", { params: { query: month ? { month } : {} } })),
+    queryFn: () => unwrap(api.GET("/cafeteria-support/schedule", { params: { query: month ? { month } : {} } })),
   });
 
 // Each change answers with the whole exchange screen; it becomes the unselected screen and the schedule refreshes.
@@ -45,15 +44,15 @@ function useExchangeMutation<T>(send: (input: T) => Promise<ExchangePage>) {
 
 export const useRequestExchange = () =>
   useExchangeMutation((body: { sourceId: number; targetId: number }) =>
-    unwrap(api.POST("/api/cafeteria-support/exchange-requests", { body })),
+    unwrap(api.POST("/cafeteria-support/exchange-requests", { body })),
   );
 
 export const useAcceptExchange = () =>
   useExchangeMutation((id: number) =>
-    unwrap(api.POST("/api/cafeteria-support/exchange-requests/{id}/acceptance", { params: { path: { id } } })),
+    unwrap(api.POST("/cafeteria-support/exchange-requests/{id}/acceptance", { params: { path: { id } } })),
   );
 
 export const useDismissExchange = () =>
   useExchangeMutation((id: number) =>
-    unwrap(api.DELETE("/api/cafeteria-support/exchange-requests/{id}", { params: { path: { id } } })),
+    unwrap(api.DELETE("/cafeteria-support/exchange-requests/{id}", { params: { path: { id } } })),
   );

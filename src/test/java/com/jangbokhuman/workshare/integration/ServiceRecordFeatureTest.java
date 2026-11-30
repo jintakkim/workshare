@@ -97,14 +97,14 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         Long senior = registerServingSince("홍길동", LocalDate.of(2025, 9, 1));
         registerServingSince("김민수", LocalDate.of(2026, 10, 1));
 
-        mockMvc.perform(get("/api/employees/" + senior).with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/employees/" + senior).with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employee.serviceStatus.rankLabel").value("병장 1호봉"))
                 .andExpect(jsonPath("$.employee.serviceStatus.progressPercent").isNumber());
-        mockMvc.perform(get("/api/pay").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/pay").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payslip.total").isNumber());
-        mockMvc.perform(get("/api/pay").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/pay").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
         assertThat(rosterService.getEmployeeViews())
                 .extracting(view -> view.name())

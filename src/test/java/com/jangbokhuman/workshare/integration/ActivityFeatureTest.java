@@ -25,7 +25,7 @@ class ActivityFeatureTest extends BusinessFeatureTestSupport {
     void restaurantWorkersCannotRegisterOrBeAssignedToSharingShop() throws Exception {
         registerRestaurant("강수진");
         Long employeeId = employeeId("강수진");
-        mockMvc.perform(put("/api/admin/activities/SHARING_SHOP/members/{id}", employeeId)
+        mockMvc.perform(put("/admin/activities/SHARING_SHOP/members/{id}", employeeId)
                         .with(testUser("admin", "ADMIN")).with(csrf()))
                 .andExpect(status().isForbidden());
         assertThatThrownBy(() -> sharingShopTimePreferenceService.save(employeeId, Preference.EVENING))
@@ -57,11 +57,11 @@ class ActivityFeatureTest extends BusinessFeatureTestSupport {
         now("08:50");
         dailyAllocationService.allocateTodayIfDue();
         List<SharingShopTaskReader.TaskView> before = sharingShopTasks(TODAY);
-        mockMvc.perform(get("/api/admin/employees/{id}", employeeId).with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/employees/{id}", employeeId).with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.workGroupChangeImpacts[?(@.workGroupCode == 'RESTAURANT')].activityNames[*]")
                         .value(org.hamcrest.Matchers.contains(Activity.SHARING_SHOP.getName(), Activity.CAFETERIA_SUPPORT.getName())));
-        mockMvc.perform(put("/api/admin/employees/{id}/work-group", employeeId)
+        mockMvc.perform(put("/admin/employees/{id}/work-group", employeeId)
                         .with(testUser("admin", "ADMIN")).with(csrf())
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"workGroupCode\": \"RESTAURANT\"}"))
@@ -79,14 +79,14 @@ class ActivityFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("활동 이름·설명은 코드에 정의되며 관리자 저장으로 변경되지 않는다")
     void activityMetadataComesFromTheEnumAndHasNoCreationEndpoint() throws Exception {
         register("홍길동");
-        mockMvc.perform(post("/api/admin/activities")
+        mockMvc.perform(post("/admin/activities")
                         .with(testUser("admin", "ADMIN")).with(csrf())
                         .param("code", "NEW_ACTIVITY").param("name", "새 활동"))
                 .andExpect(status().isMethodNotAllowed());
-        mockMvc.perform(get("/api/admin/activities/SHARING_SHOP").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/activities/SHARING_SHOP").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.description").value(Activity.SHARING_SHOP.getDescription()));
-        mockMvc.perform(put("/api/admin/activities/SHARING_SHOP/members/{id}", employeeId("홍길동"))
+        mockMvc.perform(put("/admin/activities/SHARING_SHOP/members/{id}", employeeId("홍길동"))
                         .with(testUser("admin", "ADMIN")).with(csrf())
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"description\": \"바꾸려는 설명\"}"))
@@ -119,18 +119,18 @@ class ActivityFeatureTest extends BusinessFeatureTestSupport {
         now("08:50");
         dailyAllocationService.allocateTodayIfDue();
         List<SharingShopTaskReader.TaskView> before = sharingShopTasks(TODAY);
-        mockMvc.perform(get("/api/admin/activities/SHARING_SHOP").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/activities/SHARING_SHOP").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.candidates[*].id").value(org.hamcrest.Matchers.hasItems(employeeId.intValue(), newEmployeeId.intValue())));
-        mockMvc.perform(delete("/api/admin/activities/SHARING_SHOP/members/{id}", employeeId)
+        mockMvc.perform(delete("/admin/activities/SHARING_SHOP/members/{id}", employeeId)
                         .with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(put("/api/admin/activities/SHARING_SHOP/members/{id}", newEmployeeId)
+        mockMvc.perform(put("/admin/activities/SHARING_SHOP/members/{id}", newEmployeeId)
                         .with(testUser("admin", "ADMIN")).with(csrf()))
                 .andExpect(status().isOk());
         assertThat(activityRegistrationRepository.findEmployeeIdsByActivityCode(Activity.SHARING_SHOP))
                 .containsExactlyInAnyOrder(employeeId, employeeId("김민수"), newEmployeeId);
-        mockMvc.perform(delete("/api/admin/activities/SHARING_SHOP/members/{id}", employeeId)
+        mockMvc.perform(delete("/admin/activities/SHARING_SHOP/members/{id}", employeeId)
                         .with(testUser("admin", "ADMIN")).with(csrf()))
                 .andExpect(status().isOk());
         assertThat(sharingShopWorkers(TODAY))
@@ -141,7 +141,7 @@ class ActivityFeatureTest extends BusinessFeatureTestSupport {
     @Test
     @DisplayName("가입자가 없어도 코드에 정의된 활동을 조회할 수 있다")
     void activitiesRemainVisibleWithoutAnyRegisteredEmployees() throws Exception {
-        mockMvc.perform(get("/api/admin/activities").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/admin/activities").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name").value(org.hamcrest.Matchers.hasItem("나눔가게 활동")));
         assertThat(activityManagementService.getDetails("SHARING_SHOP").candidates()).isEmpty();

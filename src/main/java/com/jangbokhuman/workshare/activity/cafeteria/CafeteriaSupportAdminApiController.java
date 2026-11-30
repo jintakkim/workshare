@@ -19,7 +19,7 @@ import java.util.List;
 
 // The monthly support roster. Saving sends only the days the administrator changed, all in one transaction.
 @RestController
-@RequestMapping("/api/admin/cafeteria-support")
+@RequestMapping("/admin/cafeteria-support")
 @RequiredArgsConstructor
 public class CafeteriaSupportAdminApiController {
     private final CafeteriaSupportQueryService cafeteriaSupportQueryService;

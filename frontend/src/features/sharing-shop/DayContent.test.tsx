@@ -33,7 +33,7 @@ function givenDay(overrides: Partial<Day>) {
     excluded: [],
     ...overrides,
   };
-  server.use(http.get("*/api/sharing-shop/days/:date", () => HttpResponse.json(day)));
+  server.use(http.get("*/sharing-shop/days/:date", () => HttpResponse.json(day)));
 }
 
 describe("나눔가게 하루 내용", () => {
@@ -72,7 +72,7 @@ describe("나눔가게 하루 내용", () => {
 
   it("불러오지 못하면 서버 문구와 다시 확인 버튼을 보여준다", async () => {
     server.use(
-      http.get("*/api/sharing-shop/days/:date", () =>
+      http.get("*/sharing-shop/days/:date", () =>
         HttpResponse.json({ status: 500, detail: "잠시 후 다시 시도해 주세요." }, { status: 500 }),
       ),
     );

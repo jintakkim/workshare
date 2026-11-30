@@ -138,7 +138,7 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
         for (String name : List.of("홍길동", "김민수", "이서연", "박지훈")) register(name);
         for (String name : List.of("홍길동", "김민수", "이서연"))
             leaveRequestService.save(employeeId(name), TODAY, Attendance.AFTERNOON_HALF_DAY);
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.morningSlots").value(3))
                 .andExpect(jsonPath("$.eveningSlots").value(1));
         now("08:50");
@@ -195,7 +195,7 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopTimePreferenceService.save(employeeId("김민수"), Preference.EVENING);
 
         now("08:49");
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.morningSlots").value(2))
                 .andExpect(jsonPath("$.eveningSlots").value(2));
 
@@ -246,7 +246,7 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
         leaveRequestService.save(employeeId("홍길동"), TODAY, Attendance.AFTERNOON_HALF_DAY);
         leaveRequestService.save(employeeId("김민수"), TODAY, Attendance.AFTERNOON_HALF_DAY);
 
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.morningSlots").value(2))
                 .andExpect(jsonPath("$.eveningSlots").value(0));
 
@@ -280,10 +280,10 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
                                 .with(csrf()))
                 .andExpect(status().isOk());
         sharingShopTimePreferenceService.save(selfId, Preference.valueOf(unavailable.name()));
-        mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(attendance.name())));
-        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.morningHours").value("09:00~14:00"))
                 .andExpect(jsonPath("$.eveningHours").value("14:00~16:45"))
                 .andExpect(jsonPath("$.participants.length()").value(2))

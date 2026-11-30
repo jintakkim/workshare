@@ -19,7 +19,7 @@ import java.util.List;
 
 // Every change to an exchange answers with the whole exchange screen, so the app shows the new state in one step.
 @RestController
-@RequestMapping("/api/cafeteria-support")
+@RequestMapping("/cafeteria-support")
 @RequiredArgsConstructor
 public class CafeteriaSupportApiController {
     private final CafeteriaSupportQueryService cafeteriaSupportQueryService;

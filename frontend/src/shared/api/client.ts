@@ -11,15 +11,19 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const csrfMiddleware: Middleware = {
   onRequest({ request }) {
     if (SAFE_METHODS.has(request.method)) return request;
-    const token = readCookie("XSRF-TOKEN");
+    const token = readCookie("WORKSHARE-XSRF");
     if (token !== undefined) request.headers.set("X-XSRF-TOKEN", token);
     return request;
   },
 };
 
+// The Spring server has its own address (.env.production); tests fall back to this page's address.
+export const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN ?? window.location.origin;
+
 export const api = createClient<paths>({
-  baseUrl: window.location.origin,
-  credentials: "same-origin",
+  baseUrl: API_ORIGIN,
+  // The login cookie lives on the API's address, so every call carries it across.
+  credentials: "include",
   headers: { Accept: "application/json" },
   // Looked up on every call rather than captured once, so test doubles and service workers see each request.
   fetch: (request) => globalThis.fetch(request),

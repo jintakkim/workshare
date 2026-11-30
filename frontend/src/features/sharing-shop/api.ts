@@ -24,7 +24,7 @@ export const sharingShopKeys = {
 
 async function fetchDay(date: IsoDate): Promise<Day> {
   const requestedAt = Date.now();
-  const day = await unwrap(api.GET("/api/sharing-shop/days/{date}", { params: { path: { date } } }));
+  const day = await unwrap(api.GET("/sharing-shop/days/{date}", { params: { path: { date } } }));
   const receivedAt = Date.now();
   return { ...day, clockOffset: Date.parse(day.serverNow) - (requestedAt + receivedAt) / 2 };
 }
@@ -51,14 +51,14 @@ export const dayQueryOptions = (date: IsoDate) =>
 
 export const timePreferenceQueryOptions = queryOptions({
   queryKey: sharingShopKeys.timePreference(),
-  queryFn: () => unwrap(api.GET("/api/sharing-shop/time-preference")),
+  queryFn: () => unwrap(api.GET("/sharing-shop/time-preference")),
 });
 
 export function useSaveTimePreference() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (timePreference: TimePreference) =>
-      unwrap(api.PUT("/api/sharing-shop/time-preference", { body: { timePreference } })),
+      unwrap(api.PUT("/sharing-shop/time-preference", { body: { timePreference } })),
     onSuccess: (settings) => {
       queryClient.setQueryData(sharingShopKeys.timePreference(), settings);
     },

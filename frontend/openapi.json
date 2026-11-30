@@ -8,7 +8,7 @@
     "url" : "/"
   } ],
   "paths" : {
-    "/api/sharing-shop/time-preference" : {
+    "/sharing-shop/time-preference" : {
       "get" : {
         "tags" : [ "sharing-shop-api-controller" ],
         "operationId" : "getTimePreference",
@@ -52,7 +52,7 @@
         }
       }
     },
-    "/api/schedule/days/{date}" : {
+    "/schedule/days/{date}" : {
       "put" : {
         "tags" : [ "schedule-api-controller" ],
         "operationId" : "saveDay",
@@ -89,7 +89,7 @@
         }
       }
     },
-    "/api/pay/transport-fee" : {
+    "/pay/transport-fee" : {
       "put" : {
         "tags" : [ "pay-api-controller" ],
         "operationId" : "changeDailyTransportFee",
@@ -110,7 +110,7 @@
         }
       }
     },
-    "/api/employees/{id}/service-period" : {
+    "/employees/{id}/service-period" : {
       "put" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "changeServicePeriod",
@@ -147,7 +147,7 @@
         }
       }
     },
-    "/api/employees/{id}/photo" : {
+    "/employees/{id}/photo" : {
       "get" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "getPhoto",
@@ -224,7 +224,7 @@
         }
       }
     },
-    "/api/employees/{id}/password" : {
+    "/employees/{id}/password" : {
       "put" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "changePassword",
@@ -254,7 +254,7 @@
         }
       }
     },
-    "/api/employees/{id}/messages/{messageId}" : {
+    "/employees/{id}/messages/{messageId}" : {
       "put" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "changeMessage",
@@ -338,7 +338,7 @@
         }
       }
     },
-    "/api/admin/notifications/{type}" : {
+    "/admin/notifications/{type}" : {
       "put" : {
         "tags" : [ "notification-admin-api-controller" ],
         "operationId" : "changeSetting",
@@ -377,7 +377,7 @@
         }
       }
     },
-    "/api/admin/holidays/{date}" : {
+    "/admin/holidays/{date}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "saveHoliday",
@@ -425,7 +425,7 @@
         }
       }
     },
-    "/api/admin/employees/{id}/work-group" : {
+    "/admin/employees/{id}/work-group" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "changeWorkGroup",
@@ -462,7 +462,7 @@
         }
       }
     },
-    "/api/admin/employees/{employeeId}/leave/{date}" : {
+    "/admin/employees/{employeeId}/leave/{date}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "saveLeave",
@@ -507,7 +507,7 @@
         }
       }
     },
-    "/api/admin/cafeteria-support/{month}" : {
+    "/admin/cafeteria-support/{month}" : {
       "put" : {
         "tags" : [ "cafeteria-support-admin-api-controller" ],
         "operationId" : "saveRoster",
@@ -543,7 +543,7 @@
         }
       }
     },
-    "/api/admin/cafeteria-support/requirement" : {
+    "/admin/cafeteria-support/requirement" : {
       "put" : {
         "tags" : [ "cafeteria-support-admin-api-controller" ],
         "operationId" : "changeRequiredWorkers",
@@ -579,7 +579,7 @@
         }
       }
     },
-    "/api/admin/activities/{code}/members/{employeeId}" : {
+    "/admin/activities/{code}/members/{employeeId}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "addMember",
@@ -645,7 +645,7 @@
         }
       }
     },
-    "/api/session" : {
+    "/session" : {
       "get" : {
         "tags" : [ "session-api-controller" ],
         "operationId" : "getSession",
@@ -698,7 +698,7 @@
         }
       }
     },
-    "/api/push-subscriptions" : {
+    "/push-subscriptions" : {
       "post" : {
         "tags" : [ "push-subscription-api-controller" ],
         "operationId" : "create",
@@ -738,7 +738,7 @@
         }
       }
     },
-    "/api/facility-chores/{chore}/completions" : {
+    "/facility-chores/{chore}/completions" : {
       "post" : {
         "tags" : [ "facility-chore-api-controller" ],
         "operationId" : "complete",
@@ -764,7 +764,7 @@
         }
       }
     },
-    "/api/employees/{id}/messages" : {
+    "/employees/{id}/messages" : {
       "get" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "getMessages",
@@ -832,7 +832,7 @@
         }
       }
     },
-    "/api/cafeteria-support/exchange-requests" : {
+    "/cafeteria-support/exchange-requests" : {
       "post" : {
         "tags" : [ "cafeteria-support-api-controller" ],
         "operationId" : "requestExchange",
@@ -860,7 +860,7 @@
         }
       }
     },
-    "/api/cafeteria-support/exchange-requests/{id}/acceptance" : {
+    "/cafeteria-support/exchange-requests/{id}/acceptance" : {
       "post" : {
         "tags" : [ "cafeteria-support-api-controller" ],
         "operationId" : "acceptExchange",
@@ -887,7 +887,7 @@
         }
       }
     },
-    "/api/admin/employees" : {
+    "/admin/employees" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getEmployees",
@@ -931,7 +931,7 @@
         }
       }
     },
-    "/api/admin/employees/{id}/trainings" : {
+    "/admin/employees/{id}/trainings" : {
       "post" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "saveTrainingDays",
@@ -968,7 +968,7 @@
         }
       }
     },
-    "/api/admin/employees/{id}/retirement" : {
+    "/admin/employees/{id}/retirement" : {
       "post" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "retireEmployee",
@@ -995,7 +995,7 @@
         }
       }
     },
-    "/api/today" : {
+    "/today" : {
       "get" : {
         "tags" : [ "today-api-controller" ],
         "operationId" : "getToday",
@@ -1013,7 +1013,7 @@
         }
       }
     },
-    "/api/team-schedule" : {
+    "/team-schedule" : {
       "get" : {
         "tags" : [ "schedule-api-controller" ],
         "operationId" : "getTeamSchedule",
@@ -1040,7 +1040,7 @@
         }
       }
     },
-    "/api/sharing-shop/days/{date}" : {
+    "/sharing-shop/days/{date}" : {
       "get" : {
         "tags" : [ "sharing-shop-api-controller" ],
         "operationId" : "getDay",
@@ -1067,7 +1067,7 @@
         }
       }
     },
-    "/api/schedule" : {
+    "/schedule" : {
       "get" : {
         "tags" : [ "schedule-api-controller" ],
         "operationId" : "getSchedule",
@@ -1088,7 +1088,7 @@
         }
       }
     },
-    "/api/push-subscriptions/public-key" : {
+    "/push-subscriptions/public-key" : {
       "get" : {
         "tags" : [ "push-subscription-api-controller" ],
         "operationId" : "getPublicKey",
@@ -1106,7 +1106,7 @@
         }
       }
     },
-    "/api/pay" : {
+    "/pay" : {
       "get" : {
         "tags" : [ "pay-api-controller" ],
         "operationId" : "getPay",
@@ -1132,7 +1132,7 @@
         }
       }
     },
-    "/api/leave-history" : {
+    "/leave-history" : {
       "get" : {
         "tags" : [ "schedule-api-controller" ],
         "operationId" : "getLeaveHistory",
@@ -1150,7 +1150,7 @@
         }
       }
     },
-    "/api/facility-chores" : {
+    "/facility-chores" : {
       "get" : {
         "tags" : [ "facility-chore-api-controller" ],
         "operationId" : "getBoard",
@@ -1168,7 +1168,7 @@
         }
       }
     },
-    "/api/employees" : {
+    "/employees" : {
       "get" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "getEmployees_1",
@@ -1189,7 +1189,7 @@
         }
       }
     },
-    "/api/employees/{id}" : {
+    "/employees/{id}" : {
       "get" : {
         "tags" : [ "employee-api-controller" ],
         "operationId" : "getProfile",
@@ -1216,7 +1216,7 @@
         }
       }
     },
-    "/api/cafeteria-support/schedule" : {
+    "/cafeteria-support/schedule" : {
       "get" : {
         "tags" : [ "cafeteria-support-api-controller" ],
         "operationId" : "getSchedule_1",
@@ -1242,7 +1242,7 @@
         }
       }
     },
-    "/api/cafeteria-support/exchange" : {
+    "/cafeteria-support/exchange" : {
       "get" : {
         "tags" : [ "cafeteria-support-api-controller" ],
         "operationId" : "getExchange",
@@ -1269,7 +1269,7 @@
         }
       }
     },
-    "/api/admin/notifications" : {
+    "/admin/notifications" : {
       "get" : {
         "tags" : [ "notification-admin-api-controller" ],
         "operationId" : "getSettings",
@@ -1290,7 +1290,7 @@
         }
       }
     },
-    "/api/admin/leave" : {
+    "/admin/leave" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getLeave",
@@ -1325,7 +1325,7 @@
         }
       }
     },
-    "/api/admin/holidays" : {
+    "/admin/holidays" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getHolidays",
@@ -1352,7 +1352,7 @@
         }
       }
     },
-    "/api/admin/employees/{id}" : {
+    "/admin/employees/{id}" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getEmployee",
@@ -1379,7 +1379,7 @@
         }
       }
     },
-    "/api/admin/cafeteria-support" : {
+    "/admin/cafeteria-support" : {
       "get" : {
         "tags" : [ "cafeteria-support-admin-api-controller" ],
         "operationId" : "getRoster",
@@ -1405,7 +1405,7 @@
         }
       }
     },
-    "/api/admin/activities" : {
+    "/admin/activities" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getActivities",
@@ -1426,7 +1426,7 @@
         }
       }
     },
-    "/api/admin/activities/{code}" : {
+    "/admin/activities/{code}" : {
       "get" : {
         "tags" : [ "admin-api-controller" ],
         "operationId" : "getActivity",
@@ -1452,7 +1452,7 @@
         }
       }
     },
-    "/api/cafeteria-support/exchange-requests/{id}" : {
+    "/cafeteria-support/exchange-requests/{id}" : {
       "delete" : {
         "tags" : [ "cafeteria-support-api-controller" ],
         "operationId" : "dismissExchange",

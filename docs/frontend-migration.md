@@ -11,24 +11,23 @@ Thymeleaf 화면을 React + TypeScript 단일 페이지 앱으로 옮기고, Spr
 ## 운영 구조
 
 ```
-브라우저 ── 운영 도메인 (Cloudflare Pages)
-             ├─ 정적 파일: React 빌드 결과
-             └─ /api/*, 아직 안 옮긴 화면 → Pages Function 프록시 → Cloudflare Tunnel → 로컬 서버(Spring + MySQL, 지금 그대로)
+브라우저 ── jangbokhuman.app (Cloudflare Pages: React 빌드 결과만)
+        └── api.jangbokhuman.app → Cloudflare Tunnel → 로컬 서버(Spring + MySQL)
 ```
 
-- 프론트는 Cloudflare Pages에 올리고, Spring은 지금처럼 로컬 서버에서 Cloudflare Tunnel로 연다.
-- 브라우저는 운영 도메인 하나만 본다. Pages Function(`frontend/functions/[[path]].ts`, 로직은 `frontend/edge/proxy.ts`)이 화면 주소의 페이지 요청은 React 앱으로, 나머지(`/api/*`)는 Tunnel 주소로 넘긴다.
-  - 같은 주소라서 세션 쿠키, 자동 로그인, CSRF가 지금 방식 그대로 동작하고 CORS 설정이 필요 없다.
-  - 화면을 하나씩 옮기는 동안에도 사용자는 한 사이트로 쓴다. 옮긴 화면은 React가, 나머지는 Spring이 그린다.
-- 로컬 개발은 Vite 개발 서버가 같은 역할을 한다(`/api`와 안 옮긴 화면을 Spring으로 넘긴다).
+- 프론트는 Cloudflare Pages에 올리고, Spring은 로컬 서버에서 Cloudflare Tunnel로 연다. 둘은 주소가 다르고, 브라우저 안의 React 앱이 API 주소로 바로 요청한다.
+  - API 주소는 빌드할 때 정한다(`frontend/.env.production`의 `VITE_API_ORIGIN`). 로컬 개발은 `.env.development`의 `http://localhost:8080`을 쓴다.
+  - Spring Security가 CORS로 React 앱 주소(`APP_ALLOWED_ORIGINS`, 운영은 `https://jangbokhuman.app`)에서 쿠키를 실은 요청만 받는다.
+  - 두 주소는 같은 사이트(jangbokhuman.app)라서 세션·자동 로그인 쿠키가 그대로 오간다. CSRF 토큰 쿠키(`WORKSHARE-XSRF`)는 React 앱이 읽도록 상위 도메인(`APP_COOKIE_DOMAIN`, 운영은 `jangbokhuman.app`)에 둔다.
+- Pages에는 서버 코드가 없다. 화면 주소로 바로 들어오면 Pages가 `index.html`을 돌려주고 React 라우터가 화면을 고른다.
 
 ## 백엔드(API) 규칙
 
-- 모든 API는 `/api` 아래에 두고 JSON만 주고받는다. URL과 메서드 규칙은 AGENTS.md를 따른다(PUT 저장, DELETE 삭제, POST 생성·상태 전환).
+- API 서버는 화면을 그리지 않으므로 주소 앞에 `/api`를 붙이지 않는다(예: `GET api.jangbokhuman.app/schedule`). JSON만 주고받는다. URL과 메서드 규칙은 AGENTS.md를 따른다(PUT 저장, DELETE 삭제, POST 생성·상태 전환).
 - 업무 규칙 위반(`BusinessException`)은 `ProblemDetail`(`application/problem+json`)로 돌려준다. 본문에 `code`(ErrorCode)와 사용자에게 보여 줄 `detail`(요체)을 담는다. 잘못된 입력은 400, 권한 없음은 403, 로그인 필요는 401이다. 리다이렉트는 쓰지 않는다.
 - 저장이 성공했지만 함께 알려야 할 경고(예: 식당지원과 겹치는 휴가)는 응답 본문의 `warnings`에 담는다.
-- 로그인은 `POST /api/session`, 로그아웃은 `DELETE /api/session`, 현재 사용자는 `GET /api/session`이다. 세션 쿠키와 자동 로그인 쿠키는 지금 설정을 그대로 쓴다.
-- CSRF는 `CookieCsrfTokenRepository`로 바꾼다. 프론트는 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다.
+- 로그인은 `POST /session`, 로그아웃은 `DELETE /session`, 현재 사용자는 `GET /session`이다. 세션 쿠키와 자동 로그인 쿠키는 지금 설정을 그대로 쓴다.
+- CSRF는 `CookieCsrfTokenRepository`로 바꾼다. 프론트는 `WORKSHARE-XSRF` 쿠키 값을 `X-XSRF-TOKEN` 헤더로 보낸다.
 - springdoc-openapi로 API 명세를 만들고, 프론트는 그 명세에서 타입을 생성한다. 서버 응답 모양이 바뀌면 프론트 타입 검사에서 바로 깨진다.
 - 서비스와 도메인 계층은 건드리지 않는다. 화면 컨트롤러가 만들던 모델을 응답 DTO(`record`)로 옮기고, 화면 컨트롤러와 템플릿은 그 화면을 옮길 때 지운다.
 
@@ -54,7 +53,6 @@ Thymeleaf 화면을 React + TypeScript 단일 페이지 앱으로 옮기고, Spr
 
 ```
 frontend/
-  functions/            Pages Function 프록시
   src/
     app/                라우터, 공통 프로바이더, 레이아웃과 메뉴
     shared/api/         API 클라이언트, 생성된 타입, 오류 처리
@@ -86,6 +84,6 @@ frontend/
 
 ## 배포
 
-- 프론트: Cloudflare Pages. `main`에 들어간 커밋을 지금처럼 `workflow_dispatch`로 배포할 때 wrangler로 Pages에 올린다. Tunnel 주소는 Pages 환경 변수 `API_ORIGIN`으로 둔다.
+- 프론트: Cloudflare Pages가 GitHub 저장소에 연결돼 `main`에 들어온 커밋을 바로 빌드해 올린다(루트 `frontend`, 빌드 `pnpm build`, 결과 `dist`).
 - 백엔드: 지금 배포 작업 그대로(로컬 서버의 Docker Compose).
-- API를 먼저 배포하고 프론트를 나중에 배포한다. 프론트가 아직 안 쓰는 API가 먼저 올라가는 것은 괜찮지만, 반대는 화면이 깨진다.
+- 프론트는 `main`에 올리는 즉시 배포되므로, API를 바꾸는 변경은 백엔드를 먼저 배포한 뒤 프론트 변경을 올리거나, 둘을 올린 직후 백엔드를 바로 배포한다. 프론트가 아직 안 쓰는 API가 먼저 올라가는 것은 괜찮지만, 반대는 화면이 깨진다.

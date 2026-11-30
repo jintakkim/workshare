@@ -93,7 +93,7 @@ describe("메뉴", () => {
   it("로그아웃하면 세션을 지우고 로그인 화면으로 간다", async () => {
     let loggedOut = false;
     server.use(
-      http.delete("*/api/session", () => {
+      http.delete("*/session", () => {
         loggedOut = true;
         return new HttpResponse(null, { status: 204 });
       }),

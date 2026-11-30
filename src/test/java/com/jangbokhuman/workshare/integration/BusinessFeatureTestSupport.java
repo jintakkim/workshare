@@ -216,13 +216,13 @@ abstract class BusinessFeatureTestSupport {
         for (int i = 0; i + 1 < extraFields.length; i += 2) {
             body.append(", \"").append(extraFields[i]).append("\": \"").append(extraFields[i + 1]).append("\"");
         }
-        return put("/api/sharing-shop/time-preference")
+        return put("/sharing-shop/time-preference")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(body.append("}").toString());
     }
 
     protected MockHttpServletRequestBuilder scheduleRequest(Object date, String attendance) {
-        return put("/api/schedule/days/" + date)
+        return put("/schedule/days/" + date)
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content("{\"attendance\": \"" + attendance + "\"}");
     }
@@ -236,7 +236,7 @@ abstract class BusinessFeatureTestSupport {
     }
 
     protected MockHttpServletRequestBuilder adminLeaveRequest(Object employeeId, Object date, String attendance) {
-        return put("/api/admin/employees/" + employeeId + "/leave/" + date)
+        return put("/admin/employees/" + employeeId + "/leave/" + date)
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content("{\"attendance\": \"" + attendance + "\"}");
     }
@@ -246,14 +246,14 @@ abstract class BusinessFeatureTestSupport {
         String days = changes.entrySet().stream()
                 .map(change -> "{\"date\": \"" + change.getKey() + "\", \"employeeIds\": " + change.getValue() + "}")
                 .collect(java.util.stream.Collectors.joining(", "));
-        return put("/api/admin/cafeteria-support/" + YearMonth.from(first))
+        return put("/admin/cafeteria-support/" + YearMonth.from(first))
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content("{\"days\": [" + days + "]}");
     }
 
     protected MockHttpServletRequestBuilder loginRequest(String name, String password) {
         try {
-            return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/session")
+            return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/session")
                     .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                     .content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of("name", name, "password", password)));
         } catch (com.fasterxml.jackson.core.JsonProcessingException error) {

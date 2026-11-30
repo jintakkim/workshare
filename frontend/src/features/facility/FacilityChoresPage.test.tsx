@@ -26,8 +26,8 @@ const board = (completed: boolean) => ({
 describe("기계실 업무", () => {
   it("출근한 기계실 직원이 완료를 누르면 누가 언제 했는지 남는다", async () => {
     server.use(
-      http.get("*/api/facility-chores", () => HttpResponse.json(board(false))),
-      http.post("*/api/facility-chores/BOILER_ON/completions", () => HttpResponse.json(board(true))),
+      http.get("*/facility-chores", () => HttpResponse.json(board(false))),
+      http.post("*/facility-chores/BOILER_ON/completions", () => HttpResponse.json(board(true))),
     );
     const { user } = await renderWithProviders(<FacilityChoresPage />);
 

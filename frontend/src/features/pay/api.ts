@@ -7,14 +7,13 @@ export type PayView = components["schemas"]["PayView"];
 export const payQueryOptions = (month: string | undefined) =>
   queryOptions({
     queryKey: ["pay", month ?? "next"] as const,
-    queryFn: () => unwrap(api.GET("/api/pay", { params: { query: month ? { month } : {} } })),
+    queryFn: () => unwrap(api.GET("/pay", { params: { query: month ? { month } : {} } })),
   });
 
 export function useSaveTransportFee() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (dailyTransportFee: number) =>
-      unwrap(api.PUT("/api/pay/transport-fee", { body: { dailyTransportFee } })),
+    mutationFn: (dailyTransportFee: number) => unwrap(api.PUT("/pay/transport-fee", { body: { dailyTransportFee } })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pay"] }),
   });
 }

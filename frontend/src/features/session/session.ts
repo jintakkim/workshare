@@ -12,7 +12,7 @@ export const sessionQueryOptions = queryOptions({
   queryKey: sessionKey,
   queryFn: async (): Promise<Session | null> => {
     try {
-      return await unwrap(api.GET("/api/session"));
+      return await unwrap(api.GET("/session"));
     } catch (error) {
       if (error instanceof ApiError && error.isUnauthorized) return null;
       throw error;
@@ -28,7 +28,7 @@ export function getHomePath(session: Session): "/admin/leave" | "/sharing-shop" 
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (credentials: Credentials) => unwrap(api.POST("/api/session", { body: credentials })),
+    mutationFn: (credentials: Credentials) => unwrap(api.POST("/session", { body: credentials })),
     onSuccess: (session) => {
       queryClient.setQueryData(sessionKey, session);
     },
@@ -38,7 +38,7 @@ export function useLogin() {
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => unwrap(api.DELETE("/api/session")),
+    mutationFn: () => unwrap(api.DELETE("/session")),
     onSuccess: () => {
       queryClient.clear();
     },

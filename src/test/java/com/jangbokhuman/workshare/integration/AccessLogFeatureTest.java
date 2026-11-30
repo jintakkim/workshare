@@ -39,17 +39,17 @@ class AccessLogFeatureTest extends BusinessFeatureTestSupport {
 
         mockMvc.perform(loginRequest("홍길동", "wrong-password").with(csrf()));
         mockMvc.perform(loginRequest("홍길동", "staff-password").with(csrf()));
-        mockMvc.perform(get("/api/team-schedule?date=" + TODAY).with(testUser("홍길동", "STAFF")));
-        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN")));
+        mockMvc.perform(get("/team-schedule?date=" + TODAY).with(testUser("홍길동", "STAFF")));
+        mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN")));
         mockMvc.perform(get("/actuator/health"));
 
         assertThat(lines.list).extracting(ILoggingEvent::getFormattedMessage)
                 .hasSize(6)
                 .anySatisfy(line -> assertThat(line).isEqualTo("로그인 실패 · 입력한 이름 홍길동"))
-                .anySatisfy(line -> assertThat(line).matches("로그인 전 POST /api/session 401 \\d+ms"))
-                .anySatisfy(line -> assertThat(line).matches("직원 ID " + id + " POST /api/session 200 \\d+ms"))
+                .anySatisfy(line -> assertThat(line).matches("로그인 전 POST /session 401 \\d+ms"))
+                .anySatisfy(line -> assertThat(line).matches("직원 ID " + id + " POST /session 200 \\d+ms"))
                 .anySatisfy(line -> assertThat(line).isEqualTo("직원 ID " + id + " 로그인 성공"))
-                .anySatisfy(line -> assertThat(line).matches("직원 ID " + id + " GET /api/team-schedule\\?date=" + TODAY + " 200 \\d+ms"))
-                .anySatisfy(line -> assertThat(line).matches("관리자 GET /api/admin/leave 200 \\d+ms"));
+                .anySatisfy(line -> assertThat(line).matches("직원 ID " + id + " GET /team-schedule\\?date=" + TODAY + " 200 \\d+ms"))
+                .anySatisfy(line -> assertThat(line).matches("관리자 GET /admin/leave 200 \\d+ms"));
     }
 }

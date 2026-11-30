@@ -140,7 +140,7 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         MockHttpSession recipient = login("김민수", STAFF_PASSWORD);
         MockHttpSession outsider = login("이서연", STAFF_PASSWORD);
         mockMvc.perform(
-                        post("/api/cafeteria-support/exchange-requests")
+                        post("/cafeteria-support/exchange-requests")
                                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                                 .content("{\"sourceId\": " + source + ", \"targetId\": " + target + "}")
                                 .session(requester)
@@ -148,28 +148,28 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
                 .andExpect(status().is2xxSuccessful());
         assertExcluded(requester, TODAY, "홍길동");
         assertExcluded(requester, next, "김민수");
-        String inbox = mockMvc.perform(get("/api/cafeteria-support/exchange").session(recipient))
+        String inbox = mockMvc.perform(get("/cafeteria-support/exchange").session(recipient))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.incoming.length()").value(1))
                 .andReturn().getResponse().getContentAsString();
         Long requestId = ((Number) com.jayway.jsonpath.JsonPath.read(inbox, "$.incoming[0].id")).longValue();
         mockMvc.perform(
-                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(outsider)
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
         now("08:48:59.999999999");
         mockMvc.perform(
-                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(recipient)
                                 .with(csrf()))
                 .andExpect(status().is2xxSuccessful());
         assertExcluded(requester, TODAY, "김민수");
         assertExcluded(requester, next, "홍길동");
-        mockMvc.perform(get("/api/cafeteria-support/exchange").session(recipient))
+        mockMvc.perform(get("/cafeteria-support/exchange").session(recipient))
                 .andExpect(jsonPath("$.incoming").isEmpty());
         mockMvc.perform(
-                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(recipient)
                                 .with(csrf()))
                 .andExpect(status().is4xxClientError());
@@ -216,7 +216,7 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         LocalDate next = TODAY.plusDays(1);
         saveLeave(worker, next, Attendance.VACATION);
         mockMvc.perform(
-                        put("/api/admin/holidays/" + next)
+                        put("/admin/holidays/" + next)
                                 .session(admin)
                                 .with(csrf())
                                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
@@ -230,7 +230,7 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
                                 .with(csrf()))
                 .andExpect(status().is4xxClientError());
         mockMvc.perform(
-                        delete("/api/admin/holidays/" + next)
+                        delete("/admin/holidays/" + next)
                                 .session(admin)
                                 .with(csrf()))
                 .andExpect(status().isNoContent());
@@ -261,14 +261,14 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
 
     private void createEmployee(MockHttpSession admin, String name, String group) throws Exception {
         mockMvc.perform(
-                        post("/api/admin/employees")
+                        post("/admin/employees")
                                 .session(admin)
                                 .with(csrf())
                                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                                 .content("{\"name\": \"" + name + "\", \"password\": \"" + STAFF_PASSWORD + "\", \"workGroupCode\": \"" + group + "\"}"))
                 .andExpect(status().isCreated());
         if (group.equals("GENERAL")) {
-            mockMvc.perform(put("/api/admin/activities/SHARING_SHOP/members/{employeeId}", employeeId(name))
+            mockMvc.perform(put("/admin/activities/SHARING_SHOP/members/{employeeId}", employeeId(name))
                             .session(admin)
                             .with(csrf()))
                     .andExpect(status().isOk());
@@ -277,7 +277,7 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
 
     private void requireCafeteriaWorkers(MockHttpSession admin, int count) throws Exception {
         mockMvc.perform(
-                        put("/api/admin/cafeteria-support/requirement")
+                        put("/admin/cafeteria-support/requirement")
                                 .session(admin)
                                 .with(csrf())
                                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
@@ -327,6 +327,6 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
     }
 
     private String dayUrl(LocalDate date) {
-        return "/api/sharing-shop/days/" + date;
+        return "/sharing-shop/days/" + date;
     }
 }

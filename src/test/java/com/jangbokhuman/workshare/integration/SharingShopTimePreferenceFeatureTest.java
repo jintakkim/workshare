@@ -31,15 +31,15 @@ class SharingShopTimePreferenceFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         registerRestaurant("김민수");
 
-        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.timePreference").value("ANY"))
                 .andExpect(jsonPath("$.canChange").value(true));
 
-        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.canChange").value(false));
-        mockMvc.perform(put("/api/sharing-shop/time-preference")
+        mockMvc.perform(put("/sharing-shop/time-preference")
                         .with(testUser("김민수", "STAFF"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
