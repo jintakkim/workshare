@@ -10,6 +10,11 @@
 
 | 구분 | 내용 | 배경 | 변경 사항 |
 | --- | --- | --- | --- |
+
+## 2026-12-01 00:46
+
+| 구분 | 내용 | 배경 | 변경 사항 |
+| --- | --- | --- | --- |
 | 개선 | 화면과 API 주소 분리 | 화면(Cloudflare Pages)과 Spring 사이에 요청을 넘겨주는 중계 코드를 두고, Spring 주소 앞에 `/api`를 붙여 화면 주소와 구분하고 있었다. 중계 단계와 접두사가 구조만 복잡하게 했다 | React 앱(`jangbokhuman.app`)이 API 서버(`api.jangbokhuman.app`)를 바로 부른다. Spring 주소에서 `/api`를 뺐고(`/api/session` → `/session`), Spring Security CORS로 React 앱 주소에서 오는 요청만 쿠키와 함께 받는다. CSRF 토큰 쿠키는 `WORKSHARE-XSRF`라는 새 이름으로 상위 도메인에 둬 React 앱이 읽는다(예전 사이트의 `XSRF-TOKEN`이 남은 휴대폰과 섞이지 않게). Pages 중계 코드(`functions/`, `edge/`)를 지웠다 |
 
 ## 2026-12-01 00:21
