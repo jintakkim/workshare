@@ -46,7 +46,7 @@
 | 직원 본인 입력·관리자 대리 휴가·08:49 마감·미래 예약·취소·주말·휴일 | `LeaveFeatureTest`, `BusinessRulesAcceptanceTest` |
 | 식당 직군 금지·영구 활동 명부와 날짜별 제외 구분·나눔가게 전용 시간대 선호도 | `ActivityFeatureTest`, `AllocationFeatureTest`, `SupportFeatureTest` |
 | 0~5명 기본 배분·1명 겸임·정원 제한 없음·설정 배분·오전·오후 반차의 시간대 제한·선호도 추첨 | `AllocationFeatureTest`, `BusinessRulesAcceptanceTest`, 배분 정책 테스트 |
-| 월별 식당지원표·필요 인원 변경·지원 중복·지원 당일 08:49 마감 | `SupportFeatureTest`, `BusinessRulesAcceptanceTest` |
+| 월별 식당지원표·지원 중복·지원 당일 08:49 마감 | `SupportFeatureTest`, `BusinessRulesAcceptanceTest` |
 | 본인 요청·상대 수락·두 날짜 동시 교환·만료·관리자 수정·동시 수락·휴가 충돌·정리 | `SupportFeatureTest`, `BusinessRulesAcceptanceTest` |
 | 확정 결과 보존·중복 추첨 금지 | `AllocationFeatureTest`, `BusinessRulesAcceptanceTest` |
 | 관리자 URL 직접 접근·직원 403·일반 화면 관리자 메뉴 미노출 | `SecurityFeatureTest` |

@@ -56,8 +56,13 @@ public class FacilityChoreService {
                             chore.getDueTime(),
                             getCompletedBy(completion),
                             getCompletedTime(completion),
+                            chore.getOpenTime(),
                             overdue,
-                            workingDay && completion == null && viewerId != null && findOnDutyStaffIds(today, chore).contains(viewerId)
+                            workingDay
+                                    && completion == null
+                                    && !now.isBefore(chore.getOpenTime())
+                                    && viewerId != null
+                                    && findOnDutyStaffIds(today, chore).contains(viewerId)
                     );
                 })
                 .toList();
@@ -74,6 +79,10 @@ public class FacilityChoreService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "직원 계정을 확인하세요."));
         if (!findOnDutyStaffIds(today, chore).contains(employeeId)) {
             throw new BusinessException(ErrorCode.NOT_ALLOWED, "오늘 기계실에 있는 기계실 직원만 완료할 수 있어요.");
+        }
+        if (workTime.getNow().toLocalTime().isBefore(chore.getOpenTime())) {
+            throw new BusinessException(ErrorCode.NOT_ALLOWED, chore.getLabel() + "는 " + TIME_FORMAT.format(chore.getOpenTime())
+                    + "부터 완료할 수 있어요.");
         }
         Optional<FacilityChoreCompletion> done = Optional.ofNullable(getCompletions(today).get(chore));
         if (done.isPresent()) {
@@ -163,6 +172,7 @@ public class FacilityChoreService {
             LocalTime dueTime,
             @Nullable String completedBy,
             @Nullable String completedTime,
+            LocalTime openTime,
             boolean overdue,
             boolean completable
     ) {}

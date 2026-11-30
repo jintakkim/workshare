@@ -3,7 +3,6 @@ package com.jangbokhuman.workshare.activity.cafeteria;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import lombok.RequiredArgsConstructor;
@@ -42,12 +41,6 @@ public class CafeteriaSupportAdminApiController {
         return toRoster(cafeteriaSupportQueryService.getMonth(month));
     }
 
-    @PutMapping("/requirement")
-    public SupportRoster changeRequiredWorkers(@Valid @RequestBody Requirement request, @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month) {
-        cafeteriaSupportScheduleService.changeRequiredWorkers(request.requiredWorkers());
-        return getRoster(month);
-    }
-
     private SupportRoster toRoster(CafeteriaSupportQueryService.Month month) {
         return new SupportRoster(
                 month.month(),
@@ -57,15 +50,12 @@ public class CafeteriaSupportAdminApiController {
                                 day.date(),
                                 day.working(),
                                 day.editable(),
-                                day.required(),
                                 day.selected(),
                                 day.people().stream().map(person -> new SupportCandidate(person.id(), person.name())).toList(),
                                 day.onLeaveNames()
                         ))
                         .toList(),
-                month.cutoff(),
-                month.effectiveDate(),
-                month.required()
+                month.cutoff()
         );
     }
 
@@ -75,7 +65,6 @@ public class CafeteriaSupportAdminApiController {
             LocalDate date,
             boolean working,
             boolean editable,
-            int required,
             List<Long> selected,
             List<SupportCandidate> candidates,
             List<String> onLeaveNames
@@ -85,14 +74,10 @@ public class CafeteriaSupportAdminApiController {
             YearMonth month,
             LocalDate today,
             List<SupportRosterDay> days,
-            LocalTime cutoff,
-            LocalDate effectiveDate,
-            int required
+            LocalTime cutoff
     ) {}
 
     public record DayChange(@NotNull LocalDate date, @NotNull List<Long> employeeIds) {}
 
     public record RosterChanges(@NotNull List<@Valid DayChange> days) {}
-
-    public record Requirement(@Min(0) int requiredWorkers) {}
 }

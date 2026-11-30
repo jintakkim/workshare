@@ -11,7 +11,7 @@ import { Card } from "@/shared/ui/Card";
 import { notify } from "@/shared/ui/notify";
 import { PageHeading } from "@/shared/ui/PageHeading";
 
-import { supportRosterQueryOptions, useSaveSupportRequirement, useSaveSupportRoster, type SupportRoster } from "./api";
+import { supportRosterQueryOptions, useSaveSupportRoster, type SupportRoster } from "./api";
 import styles from "./Admin.module.css";
 
 function shiftMonth(month: string, step: number): string {
@@ -36,48 +36,11 @@ export function SupportRosterPage({
     <div className={styles.page}>
       <PageHeading title="식당지원표" />
       <p className={styles.lead}>
-        날짜마다 식당지원 담당을 골라 한 번에 저장해요. 그날 변경은 {formatClockTime(roster.cutoff)}에 마감돼요.
+        날짜마다 식당지원 갈 사람을 골라 한 번에 저장해요. 필요 없는 날은 아무도 고르지 않으면 돼요. 그날 변경은{" "}
+        {formatClockTime(roster.cutoff)}에 마감돼요.
       </p>
-      <RequirementCard roster={roster} />
       <RosterEditor key={roster.month} roster={roster} loading={isPlaceholderData} onMonthChange={onMonthChange} />
     </div>
-  );
-}
-
-function RequirementCard({ roster }: { roster: SupportRoster }) {
-  const save = useSaveSupportRequirement();
-  const [value, setValue] = useState(String(roster.required));
-  return (
-    <Card style={{ marginTop: 16 }}>
-      <form
-        className={styles.row}
-        style={{ alignItems: "end" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          save.mutate(Number(value), {
-            onSuccess: () => notify.success("지원 필요 인원을 저장했어요. 이미 짠 명단은 그대로예요."),
-            onError: (error) => notify.error(getErrorMessage(error)),
-          });
-        }}
-      >
-        <label className={styles.field}>
-          하루 지원 필요 인원
-          <input
-            type="number"
-            min={0}
-            max={10}
-            inputMode="numeric"
-            value={value}
-            onChange={(event) => {
-              setValue(event.target.value);
-            }}
-          />
-        </label>
-        <Button type="submit" variant="secondary" disabled={save.isPending || Number(value) === roster.required}>
-          저장
-        </Button>
-      </form>
-    </Card>
   );
 }
 
@@ -150,7 +113,6 @@ function RosterEditor({
       <ul className={styles.list} style={{ marginTop: 10 }}>
         {roster.days.map((day) => {
           const selected = edits[day.date] ?? day.selected;
-          const short = selected.length !== day.required;
           return (
             <li key={day.date} style={{ display: "grid", gap: 8, opacity: day.working ? 1 : 0.45 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
@@ -158,11 +120,7 @@ function RosterEditor({
                   {format(parseIsoDate(day.date), "M월 d일 (E)", { locale: ko })}
                   {day.date === roster.today && <span className={styles.muted}> · 오늘</span>}
                 </strong>
-                {day.working && (
-                  <span className={clsx(styles.muted, short && styles.danger)}>
-                    {selected.length}/{day.required}명
-                  </span>
-                )}
+                {day.working && <span className={styles.muted}>{selected.length}명</span>}
               </div>
               {!day.working ? (
                 <span className={styles.muted}>쉬는 날</span>

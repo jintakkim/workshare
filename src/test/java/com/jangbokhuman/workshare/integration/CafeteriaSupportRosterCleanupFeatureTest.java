@@ -29,7 +29,6 @@ class CafeteriaSupportRosterCleanupFeatureTest extends BusinessFeatureTestSuppor
     @DisplayName("식당 직군으로 바뀌면 변경 가능한 식당지원 일정을 지운다")
     void changingToRestaurantRemovesChangeableSupportAssignments() {
         register("홍길동");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TOMORROW, "홍길동");
 
@@ -43,7 +42,6 @@ class CafeteriaSupportRosterCleanupFeatureTest extends BusinessFeatureTestSuppor
     @DisplayName("마감 전 제외하면 당일부터 식당지원 일정을 지운다")
     void retiringBeforeCutoffRemovesSupportFromToday() {
         register("홍길동");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TOMORROW, "홍길동");
 
@@ -57,7 +55,6 @@ class CafeteriaSupportRosterCleanupFeatureTest extends BusinessFeatureTestSuppor
     @DisplayName("마감 후 제외하면 마감된 당일 식당지원은 유지하고 다음 날부터 지운다")
     void retiringAfterCutoffKeepsClosedSupport() {
         register("홍길동");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TOMORROW, "홍길동");
         now("09:00");
@@ -72,7 +69,6 @@ class CafeteriaSupportRosterCleanupFeatureTest extends BusinessFeatureTestSuppor
     @DisplayName("식당지원 명단의 휴가 겹침이나 인원 부족은 나눔가게 카드에 띄우지 않는다")
     void keepsCafeteriaWarningsOffTheSharingShopCard() {
         rosterService.registerEmployee("정하늘", "staff-password", "THIRD_FLOOR");
-        requireCafeteriaWorkers(2);
         supportOn(TOMORROW, "정하늘");
 
         leaveRequestService.save(employeeId("정하늘"), TOMORROW, Attendance.VACATION);
@@ -85,7 +81,6 @@ class CafeteriaSupportRosterCleanupFeatureTest extends BusinessFeatureTestSuppor
     @DisplayName("소집일을 미래로 잘못 넣으면 거절하고, 이미 잡힌 식당지원 일정은 그대로 둔다")
     void rejectsFutureServiceStartWithoutDroppingSupport() {
         register("홍길동");
-        requireCafeteriaWorkers(1);
         supportOn(TOMORROW, "홍길동");
 
         assertThatThrownBy(() -> employeeProfileService.changeServicePeriod(employeeId("홍길동"), LocalDate.of(2026, 12, 18), null))

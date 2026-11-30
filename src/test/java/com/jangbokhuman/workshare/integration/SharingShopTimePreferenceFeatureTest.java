@@ -103,7 +103,6 @@ class SharingShopTimePreferenceFeatureTest extends BusinessFeatureTestSupport {
     void timePreferenceIsIndependentOfDailyHolidaysAndRestaurantSupport() {
         register("홍길동");
         Long employeeId = employeeId("홍길동");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         holidayService.addHoliday(TODAY, "복지관 휴무");
         now("09:00");

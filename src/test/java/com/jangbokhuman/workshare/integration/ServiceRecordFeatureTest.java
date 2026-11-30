@@ -162,7 +162,6 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         for (String name : List.of("홍길동", "김민수", "이서연", "박지훈")) {
             registerServingSince(name, LocalDate.of(2025, 11, 16));
         }
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         now("08:49:05");
         assertThatThrownBy(() -> supportOn(TODAY, "김민수"))

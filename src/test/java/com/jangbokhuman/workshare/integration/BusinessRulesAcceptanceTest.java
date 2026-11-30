@@ -93,7 +93,6 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         MockHttpSession admin = login("admin", "test-admin-password-2026");
         for (String name : STAFF_NAMES) createEmployee(admin, name, "GENERAL");
         createEmployee(admin, "강수진", "RESTAURANT");
-        requireCafeteriaWorkers(admin, 2);
         saveSupport(admin, Map.of(TODAY, List.of(employeeId("홍길동"), employeeId("김민수"))));
         saveLeave(login("이서연", STAFF_PASSWORD), TODAY, Attendance.VACATION);
         saveLeave(login("박지훈", STAFF_PASSWORD), TODAY, Attendance.AFTERNOON_HALF_DAY);
@@ -129,7 +128,6 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
     void aRealRecipientAcceptsTheExchangeAndBothDailyCardsReflectIt() throws Exception {
         MockHttpSession admin = login("admin", "test-admin-password-2026");
         for (String name : List.of("홍길동", "김민수", "이서연")) createEmployee(admin, name, "GENERAL");
-        requireCafeteriaWorkers(admin, 1);
         LocalDate next = TODAY.plusDays(1);
         saveSupport(
                 admin,
@@ -183,7 +181,6 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         MockHttpSession admin = login("admin", "test-admin-password-2026");
         createEmployee(admin, "홍길동", "GENERAL");
         createEmployee(admin, "김민수", "GENERAL");
-        requireCafeteriaWorkers(admin, 1);
         saveSupport(admin, Map.of(TODAY, List.of(employeeId("홍길동"))));
         MockHttpSession worker = login("홍길동", STAFF_PASSWORD);
         now("08:48:59.999999999");
@@ -273,16 +270,6 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
                             .with(csrf()))
                     .andExpect(status().isOk());
         }
-    }
-
-    private void requireCafeteriaWorkers(MockHttpSession admin, int count) throws Exception {
-        mockMvc.perform(
-                        put("/admin/cafeteria-support/requirement")
-                                .session(admin)
-                                .with(csrf())
-                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                                .content("{\"requiredWorkers\": " + count + "}"))
-                .andExpect(status().isOk());
     }
 
     private MockHttpServletRequestBuilder supportForm(

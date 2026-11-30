@@ -1,0 +1,1 @@
+DROP TABLE cafeteria_support_requirement;

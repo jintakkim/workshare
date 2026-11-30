@@ -30,7 +30,6 @@ import com.jangbokhuman.workshare.attendance.LeaveRequestService;
 import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportAssignmentRepository;
 import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportExchangeRequestRepository;
 import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportExchangeService;
-import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportRequirementRepository;
 import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportQueryService;
 import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportScheduleService;
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTimePreferenceService;
@@ -104,7 +103,6 @@ abstract class BusinessFeatureTestSupport {
     @Autowired WorkTaskService workTaskService;
     @Autowired DailyAllocationService dailyAllocationService;
     @Autowired MockMvc mockMvc;
-    @Autowired CafeteriaSupportRequirementRepository cafeteriaSupportRequirementRepository;
     @Autowired CafeteriaSupportAssignmentRepository cafeteriaSupportAssignmentRepository;
     @Autowired CafeteriaSupportExchangeRequestRepository cafeteriaSupportExchangeRequestRepository;
     @Autowired CafeteriaSupportScheduleService cafeteriaSupportScheduleService;
@@ -141,7 +139,6 @@ abstract class BusinessFeatureTestSupport {
         testClock.set(TODAY.atTime(8, 30));
         cafeteriaSupportExchangeRequestRepository.deleteAll();
         cafeteriaSupportAssignmentRepository.deleteAll();
-        cafeteriaSupportRequirementRepository.deleteAll();
         activityRegistrationRepository.deleteAll();
         taskAssignmentRepository.deleteAllInBatch();
         workTaskRepository.deleteAll();
@@ -263,10 +260,6 @@ abstract class BusinessFeatureTestSupport {
 
     protected Long employeeId(String name) {
         return employeeRepository.findByName(name).orElseThrow().getId();
-    }
-
-    protected void requireCafeteriaWorkers(int count) {
-        cafeteriaSupportScheduleService.changeRequiredWorkers(count);
     }
 
     protected void supportOn(LocalDate date, String... names) {

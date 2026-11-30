@@ -196,22 +196,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/cafeteria-support/requirement": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["changeRequiredWorkers"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/activities/{code}/members/{employeeId}": {
         parameters: {
             query?: never;
@@ -848,25 +832,15 @@ export interface components {
             today: string;
             days: components["schemas"]["SupportRosterDay"][];
             cutoff: string;
-            /** Format: date */
-            effectiveDate: string;
-            /** Format: int32 */
-            required: number;
         };
         SupportRosterDay: {
             /** Format: date */
             date: string;
             working: boolean;
             editable: boolean;
-            /** Format: int32 */
-            required: number;
             selected: number[];
             candidates: components["schemas"]["SupportCandidate"][];
             onLeaveNames: string[];
-        };
-        Requirement: {
-            /** Format: int32 */
-            requiredWorkers: number;
         };
         Candidate: {
             /** Format: int64 */
@@ -914,6 +888,7 @@ export interface components {
             dueTime: string;
             completedBy: string | null;
             completedTime: string | null;
+            openTime: string;
             overdue: boolean;
             completable: boolean;
         };
@@ -1640,32 +1615,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RosterChanges"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupportRoster"];
-                };
-            };
-        };
-    };
-    changeRequiredWorkers: {
-        parameters: {
-            query?: {
-                month?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Requirement"];
             };
         };
         responses: {

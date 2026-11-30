@@ -114,8 +114,3 @@ export const useSaveSupportRoster = (month: string) =>
   useAdminMutation((days: { date: string; employeeIds: number[] }[]) =>
     unwrap(api.PUT("/admin/cafeteria-support/{month}", { params: { path: { month } }, body: { days } })),
   );
-
-export const useSaveSupportRequirement = () =>
-  useAdminMutation((requiredWorkers: number) =>
-    unwrap(api.PUT("/admin/cafeteria-support/requirement", { body: { requiredWorkers } })),
-  );

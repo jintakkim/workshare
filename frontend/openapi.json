@@ -543,42 +543,6 @@
         }
       }
     },
-    "/admin/cafeteria-support/requirement" : {
-      "put" : {
-        "tags" : [ "cafeteria-support-admin-api-controller" ],
-        "operationId" : "changeRequiredWorkers",
-        "parameters" : [ {
-          "name" : "month",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Requirement"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SupportRoster"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/admin/activities/{code}/members/{employeeId}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
@@ -1899,17 +1863,9 @@
           },
           "cutoff" : {
             "type" : "string"
-          },
-          "effectiveDate" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "required" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         },
-        "required" : [ "cutoff", "days", "effectiveDate", "month", "required", "today" ]
+        "required" : [ "cutoff", "days", "month", "today" ]
       },
       "SupportRosterDay" : {
         "type" : "object",
@@ -1923,10 +1879,6 @@
           },
           "editable" : {
             "type" : "boolean"
-          },
-          "required" : {
-            "type" : "integer",
-            "format" : "int32"
           },
           "selected" : {
             "type" : "array",
@@ -1948,18 +1900,7 @@
             }
           }
         },
-        "required" : [ "candidates", "date", "editable", "onLeaveNames", "required", "selected", "working" ]
-      },
-      "Requirement" : {
-        "type" : "object",
-        "properties" : {
-          "requiredWorkers" : {
-            "type" : "integer",
-            "format" : "int32",
-            "minimum" : 0
-          }
-        },
-        "required" : [ "requiredWorkers" ]
+        "required" : [ "candidates", "date", "editable", "onLeaveNames", "selected", "working" ]
       },
       "Candidate" : {
         "type" : "object",
@@ -2105,6 +2046,9 @@
           "completedTime" : {
             "type" : [ "string", "null" ]
           },
+          "openTime" : {
+            "type" : "string"
+          },
           "overdue" : {
             "type" : "boolean"
           },
@@ -2112,7 +2056,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "code", "completable", "completedBy", "completedTime", "dueTime", "label", "overdue" ]
+        "required" : [ "code", "completable", "completedBy", "completedTime", "dueTime", "label", "openTime", "overdue" ]
       },
       "HistoryDay" : {
         "type" : "object",

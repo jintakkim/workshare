@@ -34,7 +34,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("식당지원 날 오전에 쉬는 휴가를 저장하면 저장은 하고 직원과 관리자에게 겹친다고 알린다")
     void warnsWhenLeaveOverlapsCafeteriaSupport() throws Exception {
         register("홍길동");
-        requireCafeteriaWorkers(1);
         LocalDate supportDay = TODAY.plusDays(1);
         supportOn(supportDay, "홍길동");
         Long id = employeeId("홍길동");
@@ -57,7 +56,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         for (String name : List.of("홍길동", "김민수", "이서연", "박지훈", "최유진")) register(name);
         sharingShopTimePreferenceService.save(employeeId("박지훈"), Preference.EVENING);
         sharingShopTimePreferenceService.save(employeeId("최유진"), Preference.EVENING);
-        requireCafeteriaWorkers(2);
         supportOn(TODAY, "홍길동", "김민수");
         assertThat(sharingShopWorkers(TODAY))
                 .extracting(Worker::name)
@@ -95,7 +93,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         assertThat(sharingShopWorkers(TODAY))
                 .extracting(Worker::name)
@@ -104,8 +101,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         assertThat(cafeteriaSupportAssignmentRepository.count()).isEqualTo(1);
         leaveRequestService.save(employeeId("이서연"), TODAY, Attendance.VACATION);
         assertThatThrownBy(() -> supportOn(TODAY, "이서연")).hasMessageContaining("휴가");
-        assertThatThrownBy(() -> cafeteriaSupportScheduleService.changeRequiredWorkers(-1))
-                .hasMessageContaining("0명");
     }
 
     @Test
@@ -113,7 +108,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     void supportAndLeaveCloseAtEightFortyNine() {
         register("홍길동");
         register("김민수");
-        requireCafeteriaWorkers(1);
         now("08:48:59.999999999");
         supportOn(TODAY, "홍길동");
         now("08:49:00");
@@ -123,27 +117,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
                                         employeeId("홍길동"), TODAY, Attendance.VACATION))
                 .hasMessageContaining("마감");
         assertThatThrownBy(() -> supportOn(TODAY, "김민수")).hasMessageContaining("08:49");
-        cafeteriaSupportScheduleService.changeRequiredWorkers(2);
-        assertThat(
-                        cafeteriaSupportQueryService
-                                .getMonth(YearMonth.from(TODAY))
-                                .days()
-                                .stream()
-                                .filter(d -> d.date().equals(TODAY))
-                                .findFirst()
-                                .orElseThrow()
-                                .required())
-                .isEqualTo(1);
-        assertThat(
-                        cafeteriaSupportQueryService
-                                .getMonth(YearMonth.from(TODAY))
-                                .days()
-                                .stream()
-                                .filter(d -> d.date().equals(TODAY.plusDays(1)))
-                                .findFirst()
-                                .orElseThrow()
-                                .required())
-                .isEqualTo(2);
     }
 
     @Test
@@ -152,7 +125,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TODAY.plusDays(1), "김민수");
         Long source = supportEntry(TODAY, "홍길동"),
@@ -197,7 +169,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     void expiredExchangesCannotBeAcceptedAndDailyCleanupRetainsFutureRequests() {
         register("홍길동");
         register("김민수");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TODAY.plusDays(1), "김민수");
         supportOn(TODAY.plusDays(2), "홍길동");
@@ -227,7 +198,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TODAY.plusDays(1), "김민수");
         Long source = supportEntry(TODAY, "홍길동"),
@@ -273,7 +243,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     void exchangeAcceptanceRechecksNewLeaveAndOtherSupportConflictsAndCanBeRejected() {
         register("홍길동");
         register("김민수");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TODAY.plusDays(1), "김민수");
         Long source = supportEntry(TODAY, "홍길동"),
@@ -299,7 +268,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(2);
         supportOn(TODAY, "홍길동", "이서연");
         supportOn(TODAY.plusDays(1), "김민수", "이서연");
         CafeteriaSupportExchangeService.ExchangePage page =
@@ -335,7 +303,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         LocalDate today = LocalDate.of(2027, 2, 4);
         LocalDate lastDay = LocalDate.of(2027, 5, 4);
         testClock.set(today.atTime(8, 30));
-        requireCafeteriaWorkers(2);
         supportOn(today, "홍길동");
         supportOn(lastDay, "김민수");
         supportOn(lastDay.plusDays(1), "홍길동", "김민수");
@@ -382,7 +349,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동", "김민수");
         supportOn(LocalDate.of(2026, 12, 1), "이서연");
 
@@ -415,7 +381,6 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     void monthlySupportSaveIsTransactionalAndSupportPagesAreRoleProtected() throws Exception {
         register("홍길동");
         register("김민수");
-        requireCafeteriaWorkers(1);
         LinkedHashMap<LocalDate, List<Long>> changes = new LinkedHashMap<LocalDate, List<Long>>();
         leaveRequestService.save(employeeId("홍길동"), TODAY.plusDays(1), Attendance.VACATION);
         changes.put(TODAY, List.of(employeeId("홍길동")));

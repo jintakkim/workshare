@@ -35,7 +35,6 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class CafeteriaSupportQueryService {
     private final CafeteriaSupportAssignmentRepository cafeteriaSupportAssignmentRepository;
-    private final CafeteriaSupportRequirementRepository cafeteriaSupportRequirementRepository;
     private final EmployeeRepository employeeRepository;
     private final EmployeePhotoRepository employeePhotoRepository;
     private final ActivityRegistrationRepository activityRegistrationRepository;
@@ -54,7 +53,6 @@ public class CafeteriaSupportQueryService {
                         Collectors.mapping(CafeteriaSupportAssignment::getEmployeeId, Collectors.toSet())
                 ));
         Set<Long> registeredIds = activityRegistrationRepository.findEmployeeIdsByActivityCode(Activity.CAFETERIA_SUPPORT);
-        List<CafeteriaSupportRequirement> requirements = cafeteriaSupportRequirementRepository.findAllByOrderByEffectiveFromAsc();
         Set<LocalDate> workingDays = businessCalendar.findWorkingDays(month.atDay(1), month.atEndOfMonth());
         Map<LocalDate, Set<Long>> onLeaveIdsByDate = findOnLeaveIdsByDate(month);
         List<Day> days = Stream.iterate(month.atDay(1), date -> !date.isAfter(month.atEndOfMonth()), date -> date.plusDays(1))
@@ -64,18 +62,10 @@ public class CafeteriaSupportQueryService {
                         assignedIdsByDate.getOrDefault(date, Set.of()),
                         onLeaveIdsByDate.getOrDefault(date, Set.of()),
                         registeredIds,
-                        requirements,
                         workingDays.contains(date))
                 )
                 .toList();
-        LocalDate effectiveDate = cafeteriaSupportDeadline.getChangeEffectiveDate();
-        return new Month(
-                month,
-                days,
-                cafeteriaSupportDeadline.getCutoff(),
-                effectiveDate,
-                getRequiredWorkersOn(requirements, effectiveDate)
-        );
+        return new Month(month, days, cafeteriaSupportDeadline.getCutoff());
     }
 
     public List<ScheduleWeek> getScheduleWeeks(YearMonth month) {
@@ -150,7 +140,6 @@ public class CafeteriaSupportQueryService {
             Set<Long> assignedIds,
             Set<Long> onLeaveIds,
             Set<Long> registeredIds,
-            List<CafeteriaSupportRequirement> requirements,
             boolean working
     ) {
         List<Employee> assigned = staff.stream()
@@ -168,7 +157,6 @@ public class CafeteriaSupportQueryService {
                 date,
                 working,
                 working && cafeteriaSupportDeadline.canEditRoster(date),
-                getRequiredWorkersOn(requirements, date),
                 assigned.stream().map(Employee::getId).toList(),
                 selectable,
                 assigned.stream().map(Employee::getName).toList(),
@@ -183,21 +171,12 @@ public class CafeteriaSupportQueryService {
         return dailyActivityParticipationPolicy.evaluateEligibility(employee, date, registeredIds.contains(employee.getId())).allowed();
     }
 
-    private int getRequiredWorkersOn(List<CafeteriaSupportRequirement> requirementsByEffectiveFrom, LocalDate date) {
-        return requirementsByEffectiveFrom.stream()
-                .filter(requirement -> !requirement.getEffectiveFrom().isAfter(date))
-                .reduce((earlier, later) -> later)
-                .map(CafeteriaSupportRequirement::getRequiredWorkers)
-                .orElse(0);
-    }
-
     public record Person(Long id, String name, boolean selected) {}
 
     public record Day(
             LocalDate date,
             boolean working,
             boolean editable,
-            int required,
             List<Long> selected,
             List<Person> people,
             List<String> names,
@@ -207,9 +186,7 @@ public class CafeteriaSupportQueryService {
     public record Month(
             YearMonth month,
             List<Day> days,
-            LocalTime cutoff,
-            LocalDate effectiveDate,
-            int required
+            LocalTime cutoff
     ) {}
 
     public record SupportDay(LocalDate date, List<SupportPerson> people) {}

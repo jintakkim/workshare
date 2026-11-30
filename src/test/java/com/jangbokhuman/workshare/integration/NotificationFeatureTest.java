@@ -56,7 +56,6 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         register("박지훈");
         leaveRequestService.save(employeeId("김민수"), TODAY, Attendance.VACATION);
         leaveRequestService.save(employeeId("이서연"), TODAY, Attendance.MORNING_HALF_DAY);
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "최유진");
         subscribe("홍길동", "김민수", "이서연", "최유진", "박지훈");
 
@@ -104,6 +103,33 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
+    @DisplayName("보일러 켜기·2층 영상 틀기는 08:30부터, 보일러 끄기는 13:00부터 완료할 수 있다")
+    void facilityChoresOpenAtTheirTime() throws Exception {
+        registerFacility("홍길동");
+
+        now("08:29");
+        mockMvc.perform(get("/facility-chores").with(testUser("홍길동", "STAFF")))
+                .andExpect(jsonPath("$.chores[?(@.code == 'BOILER_ON')].openTime").value("08:30:00"))
+                .andExpect(jsonPath("$.chores[*].completable").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(false))));
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("보일러 켜기는 08:30부터 완료할 수 있어요."));
+
+        now("08:30");
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/facility-chores/BOILER_OFF/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("보일러 끄기는 13:00부터 완료할 수 있어요."));
+
+        now("13:00");
+        mockMvc.perform(post("/facility-chores/BOILER_OFF/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("관리자가 끈 알림은 보내지 않는다")
     void disabledNotificationTypesAreNotSent() throws Exception {
         registerFacility("홍길동");
@@ -130,7 +156,6 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "이서연");
         subscribe("홍길동", "김민수", "이서연");
         now("08:50");
@@ -219,7 +244,6 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     void exchangeNotificationsGoOnlyToTheOtherSide() {
         register("홍길동");
         register("김민수");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY.plusDays(1), "홍길동");
         supportOn(TODAY.plusDays(2), "김민수");
         subscribe("홍길동", "김민수");

@@ -126,7 +126,6 @@ class ConcurrencyFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         register("이서연");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
         supportOn(TODAY.plusDays(1), "김민수");
         supportOn(TODAY.plusDays(2), "이서연");

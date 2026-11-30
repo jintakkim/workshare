@@ -49,7 +49,9 @@ export function FacilityChoresPage() {
                         ? `${chore.completedTime ?? ""} · ${chore.completedBy ?? ""} 완료`
                         : chore.overdue
                           ? "아직 완료되지 않았어요"
-                          : `${hourMinute(chore.dueTime)}에 해요`}
+                          : chore.completable
+                            ? `${hourMinute(chore.dueTime)}에 해요`
+                            : `${hourMinute(chore.dueTime)}에 해요 · ${hourMinute(chore.openTime)}부터 완료할 수 있어요`}
                     </span>
                   </span>
                   {done && <span className={styles.check} aria-hidden="true" />}

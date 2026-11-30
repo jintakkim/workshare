@@ -169,7 +169,6 @@ class AllocationFeatureTest extends BusinessFeatureTestSupport {
         register("이서연");
         register("박지훈");
         registerForActivity(Activity.SHARING_SHOP, "이서연", "박지훈");
-        requireCafeteriaWorkers(1);
         supportOn(TODAY, "홍길동");
 
         now("08:50");

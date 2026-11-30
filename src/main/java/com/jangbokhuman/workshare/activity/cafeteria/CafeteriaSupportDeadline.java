@@ -46,11 +46,6 @@ public class CafeteriaSupportDeadline {
         validateChange(workDate);
     }
 
-    public LocalDate getChangeEffectiveDate() {
-        LocalDate today = workTime.getToday();
-        return canChange(today) ? today : today.plusDays(1);
-    }
-
     public Instant getDeadline(LocalDate workDate) {
         return workDate.atTime(getCutoff()).atZone(workSettings.zone()).toInstant();
     }

@@ -24,20 +24,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CafeteriaSupportScheduleService {
     private final CafeteriaSupportAssignmentRepository cafeteriaSupportAssignmentRepository;
-    private final CafeteriaSupportRequirementRepository cafeteriaSupportRequirementRepository;
     private final CafeteriaSupportExchangeRequestRepository cafeteriaSupportExchangeRequestRepository;
     private final EmployeeRepository employeeRepository;
     private final CafeteriaSupportAvailabilityChecker cafeteriaSupportAvailabilityChecker;
     private final CafeteriaSupportDeadline cafeteriaSupportDeadline;
     private final BusinessCalendar businessCalendar;
-
-    public void changeRequiredWorkers(int requiredWorkers) {
-        LocalDate effectiveFrom = cafeteriaSupportDeadline.getChangeEffectiveDate();
-        CafeteriaSupportRequirement requirement = cafeteriaSupportRequirementRepository.findByEffectiveFrom(effectiveFrom)
-                .orElseGet(() -> new CafeteriaSupportRequirement(effectiveFrom, requiredWorkers));
-        requirement.change(requiredWorkers);
-        cafeteriaSupportRequirementRepository.save(requirement);
-    }
 
     public void saveMonth(YearMonth month, Map<LocalDate, List<Long>> rosterByDate) {
         if (rosterByDate.isEmpty()) {
