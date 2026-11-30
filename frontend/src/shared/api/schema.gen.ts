@@ -776,8 +776,8 @@ export interface components {
             endEpochMilli: number;
             /** Format: double */
             progressPercent: number;
-            dayCountLabel: string;
             rankLabel: string;
+            dayCountLabel: string;
         };
         PasswordRequest: {
             currentPassword: string;
