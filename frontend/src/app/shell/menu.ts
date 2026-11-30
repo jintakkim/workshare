@@ -44,6 +44,7 @@ const staffMenu: MenuEntry[] = [
       { label: "식당지원 교환", href: "/cafeteria-support/exchange" },
     ],
   },
+  { label: "기계실 업무", href: "/facility-chores" },
   { label: "직원 프로필", href: "/employees" },
   { label: "내 프로필", href: "/employees/me" },
 ];
@@ -62,6 +63,8 @@ const adminMenu: MenuEntry[] = [
   },
   { label: "활동", href: "/admin/activities" },
   { label: "식당지원표", href: "/admin/cafeteria-support" },
+  { label: "기계실 업무", href: "/facility-chores" },
+  { label: "알림", href: "/admin/notifications" },
 ];
 
 export function getMenu(session: Session): MenuEntry[] {

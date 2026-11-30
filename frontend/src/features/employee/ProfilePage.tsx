@@ -4,6 +4,7 @@ import { useRef, type ChangeEvent, type ReactNode } from "react";
 import { getErrorMessage } from "@/shared/api";
 import { MAX_UPLOAD_BYTES, shrinkPhoto } from "@/shared/lib/image";
 import { useGoBack } from "@/shared/lib/useGoBack";
+import { PushSettings } from "@/features/notification/PushSettings";
 import { AppLink } from "@/shared/ui/AppLink";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Card } from "@/shared/ui/Card";
@@ -82,6 +83,7 @@ export function ProfilePage({ employeeId, backHref = "/employees", management }:
             </div>
           </Card>
           <Messages recipientId={employee.id} recipientName={employee.name} canWrite={profile.canWriteMessage} />
+          {profile.canChangePassword && <PushSettings />}
           {management}
         </div>
       </div>

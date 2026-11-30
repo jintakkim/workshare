@@ -1,0 +1,35 @@
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background-color 0.2s;
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #1728212e;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.on {
+  background: var(--color-green);
+}
+
+.on .thumb {
+  transform: translateX(20px);
+}
+
+.switch:disabled {
+  opacity: 0.55;
+}

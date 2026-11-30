@@ -338,6 +338,45 @@
         }
       }
     },
+    "/api/admin/notifications/{type}" : {
+      "put" : {
+        "tags" : [ "notification-admin-api-controller" ],
+        "operationId" : "changeSetting",
+        "parameters" : [ {
+          "name" : "type",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SettingView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/holidays/{date}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
@@ -655,6 +694,72 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/push-subscriptions" : {
+      "post" : {
+        "tags" : [ "push-subscription-api-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "push-subscription-api-controller" ],
+        "operationId" : "delete",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscriptionRemoval"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/facility-chores/{chore}/completions" : {
+      "post" : {
+        "tags" : [ "facility-chore-api-controller" ],
+        "operationId" : "complete",
+        "parameters" : [ {
+          "name" : "chore",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Board"
+                }
+              }
+            }
           }
         }
       }
@@ -983,6 +1088,24 @@
         }
       }
     },
+    "/api/push-subscriptions/public-key" : {
+      "get" : {
+        "tags" : [ "push-subscription-api-controller" ],
+        "operationId" : "getPublicKey",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/pay" : {
       "get" : {
         "tags" : [ "pay-api-controller" ],
@@ -1020,6 +1143,24 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/LeaveHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/facility-chores" : {
+      "get" : {
+        "tags" : [ "facility-chore-api-controller" ],
+        "operationId" : "getBoard",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Board"
                 }
               }
             }
@@ -1121,6 +1262,27 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ExchangePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/notifications" : {
+      "get" : {
+        "tags" : [ "notification-admin-api-controller" ],
+        "operationId" : "getSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SettingView"
+                  }
                 }
               }
             }
@@ -1600,6 +1762,33 @@
         },
         "required" : [ "anonymous", "authorId", "authorName", "authorPhotoVersion", "content", "deletable", "edited", "id", "mine", "writtenAt" ]
       },
+      "SettingChange" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enabled" ]
+      },
+      "SettingView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "description", "enabled", "label" ]
+      },
       "HolidayName" : {
         "type" : "object",
         "properties" : {
@@ -1845,6 +2034,116 @@
           }
         },
         "required" : [ "employeeId", "name", "role", "sharingShopMember" ]
+      },
+      "SubscriptionKeys" : {
+        "type" : "object",
+        "properties" : {
+          "p256dh" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "auth" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "auth", "p256dh" ]
+      },
+      "SubscriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "keys" : {
+            "$ref" : "#/components/schemas/SubscriptionKeys"
+          }
+        },
+        "required" : [ "endpoint", "keys" ]
+      },
+      "Board" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "workingDay" : {
+            "type" : "boolean"
+          },
+          "chores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChoreView"
+            }
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryDay"
+            }
+          }
+        },
+        "required" : [ "chores", "date", "history", "workingDay" ]
+      },
+      "ChoreView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "dueTime" : {
+            "type" : "string"
+          },
+          "completedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "completedTime" : {
+            "type" : [ "string", "null" ]
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "completable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "completable", "completedBy", "completedTime", "dueTime", "label", "overdue" ]
+      },
+      "HistoryDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryEntry"
+            }
+          }
+        },
+        "required" : [ "date", "entries" ]
+      },
+      "HistoryEntry" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "completedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "completedTime" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "completedBy", "completedTime", "label" ]
       },
       "ExchangeRequest" : {
         "type" : "object",
@@ -2215,6 +2514,15 @@
           }
         },
         "required" : [ "cells", "leadingBlanks", "month" ]
+      },
+      "PublicKey" : {
+        "type" : "object",
+        "properties" : {
+          "publicKey" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "publicKey" ]
       },
       "DayOff" : {
         "type" : "object",
@@ -2738,6 +3046,16 @@
           }
         },
         "required" : [ "code", "description", "members", "name" ]
+      },
+      "SubscriptionRemoval" : {
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "endpoint" ]
       }
     }
   }

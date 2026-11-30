@@ -10,6 +10,9 @@
 - 컬렉션과 이미지는 방어적 복사가 필요한 조회 메서드를 유지한다.
 - `ActivityRegistration`은 활동과 직원의 가입 한 건이다. `activity_registration`의 `UNIQUE(activity_code, employee_id)`와 직원 외래키로 중복 가입·잘못된 직원 참조를 막는다. 활동은 enum으로 제한한다. 가입·탈퇴는 즉시 반영하고 동일 가입을 반복 저장하면 기존 ID를 유지한다. 적용일·명단 Set·명단 이력 테이블을 두지 않는다. 당일 후보는 가입자를 기준으로 계산하고 확정 배정은 `WorkTask`·`TaskAssignment`에 보존한다.
 
+- 기계실 업무 완료는 `facility_chore_completion`에 `UNIQUE(work_date, chore)`로 하루 업무마다 한 건 저장한다. 업무 종류는 `FacilityChore` enum이고, 누른 직원 이름을 함께 보관한다.
+- 알림 구독은 `push_subscription`에 기기(endpoint)마다 한 건, 업무별 알림 켜기·끄기는 `notification_setting`에 종류마다 한 건 저장한다. 저장된 행이 없으면 켜진 것으로 본다. 서버의 VAPID 키는 처음 쓸 때 만들어 `vapid_key`에 보관하고 바꾸지 않는다(바꾸면 모든 구독이 끊긴다).
+
 ## 스키마 변경
 
 `V1__initial_schema.sql`이 첫 운영 배포 스키마다. 운영 DB에 적용된 뒤 스키마를 바꿀 때는 새 Flyway 버전을 추가하고 필요한 기존 데이터를 같은 버전에서 이관한다. 적용된 버전 파일은 수정하지 않는다. 같은 번호의 파일을 두 위치에 함께 추가한다.

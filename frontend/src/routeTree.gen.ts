@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAdminRouteRouteImport } from './routes/_app/admin/route'
+import { Route as AppFacilityChoresRouteImport } from './routes/_app/facility-chores'
 import { Route as AppPayRouteImport } from './routes/_app/pay'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminCafeteriaSupportRouteImport } from './routes/_app/admin/cafeteria-support'
 import { Route as AppAdminHolidaysRouteImport } from './routes/_app/admin/holidays'
 import { Route as AppAdminLeaveRouteImport } from './routes/_app/admin/leave'
+import { Route as AppAdminNotificationsRouteImport } from './routes/_app/admin/notifications'
 import { Route as AppAdminSharingShopRouteImport } from './routes/_app/admin/sharing-shop'
 import { Route as AppCafeteriaSupportIndexRouteImport } from './routes/_app/cafeteria-support/index'
 import { Route as AppCafeteriaSupportExchangeRouteImport } from './routes/_app/cafeteria-support/exchange'
@@ -55,6 +57,11 @@ const AppAdminRouteRoute = AppAdminRouteRouteImport.update({
   path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFacilityChoresRoute = AppFacilityChoresRouteImport.update({
+  id: '/facility-chores',
+  path: '/facility-chores',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPayRoute = AppPayRouteImport.update({
   id: '/pay',
   path: '/pay',
@@ -79,6 +86,11 @@ const AppAdminHolidaysRoute = AppAdminHolidaysRouteImport.update({
 const AppAdminLeaveRoute = AppAdminLeaveRouteImport.update({
   id: '/leave',
   path: '/leave',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminNotificationsRoute = AppAdminNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AppAdminRouteRoute,
 } as any)
 const AppAdminSharingShopRoute = AppAdminSharingShopRouteImport.update({
@@ -177,10 +189,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/admin': typeof AppAdminRouteRouteWithChildren
+  '/facility-chores': typeof AppFacilityChoresRoute
   '/pay': typeof AppPayRoute
   '/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
   '/admin/holidays': typeof AppAdminHolidaysRoute
   '/admin/leave': typeof AppAdminLeaveRoute
+  '/admin/notifications': typeof AppAdminNotificationsRoute
   '/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -203,10 +217,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/facility-chores': typeof AppFacilityChoresRoute
   '/pay': typeof AppPayRoute
   '/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
   '/admin/holidays': typeof AppAdminHolidaysRoute
   '/admin/leave': typeof AppAdminLeaveRoute
+  '/admin/notifications': typeof AppAdminNotificationsRoute
   '/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -232,10 +248,12 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/admin': typeof AppAdminRouteRouteWithChildren
+  '/_app/facility-chores': typeof AppFacilityChoresRoute
   '/_app/pay': typeof AppPayRoute
   '/_app/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
   '/_app/admin/holidays': typeof AppAdminHolidaysRoute
   '/_app/admin/leave': typeof AppAdminLeaveRoute
+  '/_app/admin/notifications': typeof AppAdminNotificationsRoute
   '/_app/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/_app/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/_app/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -261,10 +279,12 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/admin'
+    | '/facility-chores'
     | '/pay'
     | '/admin/cafeteria-support'
     | '/admin/holidays'
     | '/admin/leave'
+    | '/admin/notifications'
     | '/admin/sharing-shop'
     | '/cafeteria-support/exchange'
     | '/cafeteria-support/schedule'
@@ -287,10 +307,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/facility-chores'
     | '/pay'
     | '/admin/cafeteria-support'
     | '/admin/holidays'
     | '/admin/leave'
+    | '/admin/notifications'
     | '/admin/sharing-shop'
     | '/cafeteria-support/exchange'
     | '/cafeteria-support/schedule'
@@ -315,10 +337,12 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/admin'
+    | '/_app/facility-chores'
     | '/_app/pay'
     | '/_app/admin/cafeteria-support'
     | '/_app/admin/holidays'
     | '/_app/admin/leave'
+    | '/_app/admin/notifications'
     | '/_app/admin/sharing-shop'
     | '/_app/cafeteria-support/exchange'
     | '/_app/cafeteria-support/schedule'
@@ -375,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/facility-chores': {
+      id: '/_app/facility-chores'
+      path: '/facility-chores'
+      fullPath: '/facility-chores'
+      preLoaderRoute: typeof AppFacilityChoresRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/pay': {
       id: '/_app/pay'
       path: '/pay'
@@ -408,6 +439,13 @@ declare module '@tanstack/react-router' {
       path: '/leave'
       fullPath: '/admin/leave'
       preLoaderRoute: typeof AppAdminLeaveRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/notifications': {
+      id: '/_app/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AppAdminNotificationsRouteImport
       parentRoute: typeof AppAdminRouteRoute
     }
     '/_app/admin/sharing-shop': {
@@ -536,6 +574,7 @@ interface AppAdminRouteRouteChildren {
   AppAdminCafeteriaSupportRoute: typeof AppAdminCafeteriaSupportRoute
   AppAdminHolidaysRoute: typeof AppAdminHolidaysRoute
   AppAdminLeaveRoute: typeof AppAdminLeaveRoute
+  AppAdminNotificationsRoute: typeof AppAdminNotificationsRoute
   AppAdminSharingShopRoute: typeof AppAdminSharingShopRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppAdminActivitiesCodeRoute: typeof AppAdminActivitiesCodeRoute
@@ -548,6 +587,7 @@ const AppAdminRouteRouteChildren: AppAdminRouteRouteChildren = {
   AppAdminCafeteriaSupportRoute: AppAdminCafeteriaSupportRoute,
   AppAdminHolidaysRoute: AppAdminHolidaysRoute,
   AppAdminLeaveRoute: AppAdminLeaveRoute,
+  AppAdminNotificationsRoute: AppAdminNotificationsRoute,
   AppAdminSharingShopRoute: AppAdminSharingShopRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppAdminActivitiesCodeRoute: AppAdminActivitiesCodeRoute,
@@ -562,6 +602,7 @@ const AppAdminRouteRouteWithChildren = AppAdminRouteRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAdminRouteRoute: typeof AppAdminRouteRouteWithChildren
+  AppFacilityChoresRoute: typeof AppFacilityChoresRoute
   AppPayRoute: typeof AppPayRoute
   AppCafeteriaSupportExchangeRoute: typeof AppCafeteriaSupportExchangeRoute
   AppCafeteriaSupportScheduleRoute: typeof AppCafeteriaSupportScheduleRoute
@@ -579,6 +620,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRouteRoute: AppAdminRouteRouteWithChildren,
+  AppFacilityChoresRoute: AppFacilityChoresRoute,
   AppPayRoute: AppPayRoute,
   AppCafeteriaSupportExchangeRoute: AppCafeteriaSupportExchangeRoute,
   AppCafeteriaSupportScheduleRoute: AppCafeteriaSupportScheduleRoute,

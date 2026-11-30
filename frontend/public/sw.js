@@ -8,7 +8,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(message.title || "장복인간", {
       body: message.body || "",
       icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      badge: "/badge-96.png",
       tag: message.tag,
       data: { url: message.url || "/sharing-shop" },
     }),

@@ -1,0 +1,157 @@
+.page {
+  max-width: 560px;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.section {
+  margin-top: 30px;
+}
+
+.section h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.muted {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.chores {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chore {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 0;
+}
+
+.chore + .chore {
+  border-top: 1px solid var(--color-line);
+}
+
+.time {
+  flex-shrink: 0;
+  width: 52px;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.choreText {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.choreText strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.choreText span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.overdue .choreText span {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.done .time,
+.done .choreText strong {
+  color: var(--color-subtle);
+}
+
+.done .choreText span {
+  color: var(--color-green);
+  font-weight: 700;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-green);
+}
+
+.check::after {
+  content: "";
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border-bottom: 2.5px solid white;
+  border-left: 2.5px solid white;
+  transform: rotate(-45deg);
+}
+
+.completeButton {
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+.history {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history > li {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.history > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.historyDate {
+  flex-shrink: 0;
+  width: 92px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.entries {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.entries li span:last-child {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.missed span:last-child {
+  color: var(--color-danger);
+}

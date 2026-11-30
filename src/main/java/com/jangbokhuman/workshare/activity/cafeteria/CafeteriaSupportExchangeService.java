@@ -10,6 +10,7 @@ import com.jangbokhuman.workshare.employee.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ public class CafeteriaSupportExchangeService {
     private final CafeteriaSupportDeadline cafeteriaSupportDeadline;
     private final WorkTime workTime;
     private final WorkSettings workSettings;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public void request(Long employeeId, Long sourceId, Long targetId) {
         CafeteriaSupportExchange exchange = lockExchange(sourceId, targetId);
@@ -48,7 +50,14 @@ public class CafeteriaSupportExchangeService {
         if (cafeteriaSupportExchangeRequestRepository.existsBySourceIdAndTargetId(sourceId, targetId)) {
             throw new BusinessException(ErrorCode.DUPLICATE, "이미 보낸 교환 요청입니다.");
         }
-        cafeteriaSupportExchangeRequestRepository.save(CafeteriaSupportExchangeRequest.create(exchange, getExchangeDeadline(exchange)));
+        CafeteriaSupportExchangeRequest request = CafeteriaSupportExchangeRequest.create(exchange, getExchangeDeadline(exchange));
+        cafeteriaSupportExchangeRequestRepository.save(request);
+        applicationEventPublisher.publishEvent(new CafeteriaSupportExchangeRequested(
+                request.getRequesterId(),
+                request.getRecipientId(),
+                exchange.source().getWorkDate(),
+                exchange.target().getWorkDate()
+        ));
     }
 
     public void accept(Long employeeId, Long requestId) {
@@ -62,6 +71,12 @@ public class CafeteriaSupportExchangeService {
         validateSwappable(exchange);
         exchange.swap();
         deleteRequestsOf(exchange);
+        applicationEventPublisher.publishEvent(new CafeteriaSupportExchangeAccepted(
+                request.getRequesterId(),
+                request.getRecipientId(),
+                exchange.source().getWorkDate(),
+                exchange.target().getWorkDate()
+        ));
     }
 
     public void dismiss(Long employeeId, Long requestId) {

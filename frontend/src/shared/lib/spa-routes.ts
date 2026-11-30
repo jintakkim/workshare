@@ -7,6 +7,7 @@ export const SPA_PATHS = [
   "/leave",
   "/cafeteria-support",
   "/employees",
+  "/facility-chores",
   "/pay",
 ] as const;
 

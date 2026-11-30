@@ -95,7 +95,9 @@ public class SecurityConfiguration {
                                                 "/api/pay",
                                                 "/api/pay/**")
                                         .hasRole("STAFF")
-                                        .requestMatchers(HttpMethod.POST, "/api/employees/*/messages")
+                                        .requestMatchers(HttpMethod.POST, "/api/employees/*/messages", "/api/facility-chores/*/completions")
+                                        .hasRole("STAFF")
+                                        .requestMatchers("/api/push-subscriptions", "/api/push-subscriptions/**")
                                         .hasRole("STAFF")
                                         .requestMatchers(HttpMethod.PUT, "/api/employees/*/messages/*", "/api/employees/*/password", "/api/employees/*/service-period")
                                         .hasRole("STAFF")

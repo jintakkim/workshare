@@ -1,0 +1,64 @@
+.page {
+  max-width: 560px;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.settings {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings .row + .row {
+  border-top: 1px solid var(--color-line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowText strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rowText span {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notice {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-fill);
+  font-size: 15px;
+  line-height: 1.6;
+}

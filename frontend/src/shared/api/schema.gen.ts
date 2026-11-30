@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/notifications/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeSetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/holidays/{date}": {
         parameters: {
             query?: never;
@@ -223,6 +239,38 @@ export interface paths {
         put?: never;
         post: operations["createSession"];
         delete: operations["deleteSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create"];
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/facility-chores/{chore}/completions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -388,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/push-subscriptions/public-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pay": {
         parameters: {
             query?: never;
@@ -412,6 +476,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getLeaveHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/facility-chores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBoard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -476,6 +556,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getExchange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSettings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -680,8 +776,8 @@ export interface components {
             endEpochMilli: number;
             /** Format: double */
             progressPercent: number;
-            rankLabel: string;
             dayCountLabel: string;
+            rankLabel: string;
         };
         PasswordRequest: {
             currentPassword: string;
@@ -707,6 +803,15 @@ export interface components {
             edited: boolean;
             mine: boolean;
             deletable: boolean;
+        };
+        SettingChange: {
+            enabled: boolean;
+        };
+        SettingView: {
+            code: string;
+            label: string;
+            description: string;
+            enabled: boolean;
         };
         HolidayName: {
             name: string | null;
@@ -787,6 +892,40 @@ export interface components {
             /** @enum {string} */
             role: "ADMIN" | "STAFF";
             sharingShopMember: boolean;
+        };
+        SubscriptionKeys: {
+            p256dh: string;
+            auth: string;
+        };
+        SubscriptionRequest: {
+            endpoint: string;
+            keys: components["schemas"]["SubscriptionKeys"];
+        };
+        Board: {
+            /** Format: date */
+            date: string;
+            workingDay: boolean;
+            chores: components["schemas"]["ChoreView"][];
+            history: components["schemas"]["HistoryDay"][];
+        };
+        ChoreView: {
+            code: string;
+            label: string;
+            dueTime: string;
+            completedBy: string | null;
+            completedTime: string | null;
+            overdue: boolean;
+            completable: boolean;
+        };
+        HistoryDay: {
+            /** Format: date */
+            date: string;
+            entries: components["schemas"]["HistoryEntry"][];
+        };
+        HistoryEntry: {
+            label: string;
+            completedBy: string | null;
+            completedTime: string | null;
         };
         ExchangeRequest: {
             /** Format: int64 */
@@ -917,6 +1056,9 @@ export interface components {
             /** Format: int32 */
             leadingBlanks: number;
             cells: components["schemas"]["DayCell"][];
+        };
+        PublicKey: {
+            publicKey: string;
         };
         DayOff: {
             /** Format: date */
@@ -1105,6 +1247,9 @@ export interface components {
             description: string;
             /** Format: int64 */
             members: number;
+        };
+        SubscriptionRemoval: {
+            endpoint: string;
         };
     };
     responses: never;
@@ -1356,6 +1501,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    changeSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingView"][];
                 };
             };
         };
@@ -1614,6 +1785,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionRemoval"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chore: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"];
+                };
             };
         };
     };
@@ -1887,6 +2124,26 @@ export interface operations {
             };
         };
     };
+    getPublicKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicKey"];
+                };
+            };
+        };
+    };
     getPay: {
         parameters: {
             query?: {
@@ -1925,6 +2182,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeaveHistory"];
+                };
+            };
+        };
+    };
+    getBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Board"];
                 };
             };
         };
@@ -2011,6 +2288,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExchangePage"];
+                };
+            };
+        };
+    };
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingView"][];
                 };
             };
         };

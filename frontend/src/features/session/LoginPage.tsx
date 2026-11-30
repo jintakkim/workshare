@@ -21,7 +21,7 @@ const credentialsSchema = z.object({
 });
 type CredentialsForm = z.infer<typeof credentialsSchema>;
 
-export function LoginPage() {
+export function LoginPage({ returnPath }: { returnPath?: string | undefined }) {
   const login = useLogin();
   const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
@@ -38,7 +38,8 @@ export function LoginPage() {
     (credentials) => {
       login.mutate(credentials, {
         onSuccess: (session) => {
-          void navigate({ to: getHomePath(session), replace: true });
+          if (returnPath) void navigate({ href: returnPath, replace: true });
+          else void navigate({ to: getHomePath(session), replace: true });
         },
         onError: (error) => {
           setFailed(true);

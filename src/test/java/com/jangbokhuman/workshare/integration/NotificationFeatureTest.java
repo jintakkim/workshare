@@ -1,0 +1,374 @@
+package com.jangbokhuman.workshare.integration;
+
+import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportDayAnnouncer;
+import com.jangbokhuman.workshare.activity.facility.FacilityChoreService;
+import com.jangbokhuman.workshare.activity.sharingshop.SharingShopShiftAnnouncer;
+import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTaskReader;
+import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.calendar.Holiday;
+import com.jangbokhuman.workshare.calendar.WorkPeriod;
+import com.jangbokhuman.workshare.employee.ProfileMessageService;
+import com.jangbokhuman.workshare.notification.PushMessage;
+import com.jangbokhuman.workshare.notification.PushSubscription;
+import com.jangbokhuman.workshare.notification.PushSubscriptionService;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+
+import java.math.BigInteger;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.ECPublicKey;
+import java.security.spec.ECGenParameterSpec;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@DisplayName("업무 알림")
+class NotificationFeatureTest extends BusinessFeatureTestSupport {
+    private static final long WAIT_MILLIS = 3000;
+
+    @Autowired PushSubscriptionService pushSubscriptionService;
+    @Autowired FacilityChoreService facilityChoreService;
+    @Autowired SharingShopShiftAnnouncer sharingShopShiftAnnouncer;
+    @Autowired CafeteriaSupportDayAnnouncer cafeteriaSupportDayAnnouncer;
+    @Autowired ProfileMessageService profileMessageService;
+
+    @BeforeEach
+    void acceptEveryPush() {
+        clearInvocations(pushSender);
+        when(pushSender.send(any(), any())).thenReturn(true);
+    }
+
+    @Test
+    @DisplayName("기계실 업무는 정한 시각 5분 뒤부터 완료 전까지 휴가·식당지원이 아닌 기계실 직원에게만 알린다")
+    void overdueFacilityChoresRemindOnlyFacilityStaffAtWork() throws Exception {
+        registerFacility("홍길동", "김민수", "이서연", "최유진");
+        register("박지훈");
+        leaveRequestService.save(employeeId("김민수"), TODAY, Attendance.VACATION);
+        leaveRequestService.save(employeeId("이서연"), TODAY, Attendance.MORNING_HALF_DAY);
+        requireCafeteriaWorkers(1);
+        supportOn(TODAY, "최유진");
+        subscribe("홍길동", "김민수", "이서연", "최유진", "박지훈");
+
+        now("09:04");
+        facilityChoreService.remindOverdueChores();
+        now("09:05");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(2)).extracting(Sent::name).containsOnly("홍길동");
+        assertThat(sentMessages()).extracting(sent -> sent.message().title())
+                .containsExactlyInAnyOrder("보일러 켜기 확인해주세요", "2층 영상 틀기 확인해주세요");
+
+        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("박지훈", "STAFF")).with(csrf()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
+        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("최유진", "STAFF")).with(csrf()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
+        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.chores[?(@.code == 'BOILER_ON')].completedBy").value("홍길동"));
+        mockMvc.perform(post("/api/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("홍길동 님이 09:05에 이미 완료했어요."));
+
+        acceptEveryPush();
+        now("09:10");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(1)).extracting(sent -> sent.message().title()).containsExactly("2층 영상 틀기 확인해주세요");
+
+        acceptEveryPush();
+        mockMvc.perform(post("/api/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()));
+        now("13:35");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
+            assertThat(sent.name()).isEqualTo("홍길동");
+            assertThat(sent.message().title()).isEqualTo("보일러 끄기 확인해주세요");
+        });
+
+        testClock.set(TODAY.plusDays(1).atTime(8, 0));
+        mockMvc.perform(get("/api/facility-chores").with(testUser("박지훈", "STAFF")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.history[0].entries[?(@.label == '보일러 켜기')].completedTime").value("09:05"))
+                .andExpect(jsonPath("$.history[0].entries[?(@.label == '보일러 켜기')].completedBy").value("홍길동"))
+                .andExpect(jsonPath("$.chores[*].completable").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(false))));
+    }
+
+    @Test
+    @DisplayName("관리자가 끈 알림은 보내지 않는다")
+    void disabledNotificationTypesAreNotSent() throws Exception {
+        registerFacility("홍길동");
+        subscribe("홍길동");
+        mockMvc.perform(put("/api/admin/notifications/BOILER_ON_OVERDUE").with(testUser("admin", "ADMIN")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.code == 'BOILER_ON_OVERDUE')].enabled").value(false));
+        mockMvc.perform(put("/api/admin/notifications/BOILER_ON_OVERDUE").with(testUser("홍길동", "STAFF")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/notifications").with(testUser("admin", "ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].label").value(org.hamcrest.Matchers.hasItem("2층 영상 틀기")));
+
+        now("09:05");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(1)).extracting(sent -> sent.message().title()).containsExactly("2층 영상 틀기 확인해주세요");
+    }
+
+    @Test
+    @DisplayName("08:50에 나눔가게 담당자에게 맡은 근무를, 08:55에 식당지원 담당자에게 지원일을 알린다")
+    void morningNoticesGoToTodaysAssignees() {
+        register("홍길동");
+        register("김민수");
+        register("이서연");
+        requireCafeteriaWorkers(1);
+        supportOn(TODAY, "이서연");
+        subscribe("홍길동", "김민수", "이서연");
+        now("08:50");
+        dailyAllocationService.allocateTodayIfDue();
+
+        sharingShopShiftAnnouncer.announceToday();
+        List<Sent> shopMessages = waitForMessages(2);
+        assertThat(shopMessages).extracting(Sent::name).containsExactlyInAnyOrder("홍길동", "김민수");
+        assertThat(shopMessages).extracting(sent -> sent.message().title()).containsOnly("나눔가게 배정 완료");
+        assertThat(shopMessages).extracting(sent -> sent.message().body()).containsOnly("오늘 나눔가게 종일(09:00~16:45) 근무로 배정되었어요.");
+
+        acceptEveryPush();
+        now("08:55");
+        cafeteriaSupportDayAnnouncer.announceToday();
+        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
+            assertThat(sent.name()).isEqualTo("이서연");
+            assertThat(sent.message().body()).isEqualTo("오늘은 식당지원 날이에요.");
+        });
+    }
+
+    @Test
+    @DisplayName("나눔가게 배정 알림은 맡은 근무를, 08:59 알림은 오전 담당자에게만, 16:43 알림은 오후 담당자에게만 보낸다")
+    void sharingShopRemindersGoOnlyToThatShift() {
+        register("홍길동");
+        register("김민수");
+        register("이서연");
+        register("박지훈");
+        leaveRequestService.save(employeeId("홍길동"), TODAY, Attendance.AFTERNOON_HALF_DAY);
+        leaveRequestService.save(employeeId("김민수"), TODAY, Attendance.MORNING_HALF_DAY);
+        subscribe("홍길동", "김민수", "이서연", "박지훈");
+
+        now("08:59");
+        sharingShopShiftAnnouncer.remindMorningStart();
+        verify(pushSender, after(500).never()).send(any(), any());
+
+        now("08:50");
+        dailyAllocationService.allocateTodayIfDue();
+        Set<String> morning = assigneeNames(WorkPeriod.MORNING);
+        Set<String> evening = assigneeNames(WorkPeriod.EVENING);
+        assertThat(morning).contains("홍길동").doesNotContain("김민수");
+        assertThat(evening).contains("김민수").doesNotContain("홍길동");
+
+        sharingShopShiftAnnouncer.announceToday();
+        Set<String> assigned = new HashSet<>(morning);
+        assigned.addAll(evening);
+        assertThat(waitForMessages(assigned.size())).allSatisfy(sent -> assertThat(sent.message().body()).isEqualTo(
+                "오늘 나눔가게 " + describeShift(morning.contains(sent.name()), evening.contains(sent.name())) + " 근무로 배정되었어요."
+        ));
+
+        acceptEveryPush();
+        now("08:59");
+        sharingShopShiftAnnouncer.remindMorningStart();
+        List<Sent> morningMessages = waitForMessages(morning.size());
+        assertThat(morningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(morning);
+        assertThat(morningMessages).extracting(sent -> sent.message().body()).containsOnly("곧 09:00에 나눔가게 오전 근무가 시작돼요.");
+
+        acceptEveryPush();
+        now("16:43");
+        sharingShopShiftAnnouncer.remindEveningEnd();
+        List<Sent> eveningMessages = waitForMessages(evening.size());
+        assertThat(eveningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(evening);
+        assertThat(eveningMessages).extracting(sent -> sent.message().body()).containsOnly("곧 16:45에 나눔가게 오후 근무가 끝나요.");
+    }
+
+    @Test
+    @DisplayName("근무일이 아니면 나눔가게 알림을 보내지 않는다")
+    void sharingShopNoticesSkipNonWorkingDays() {
+        register("홍길동");
+        register("김민수");
+        subscribe("홍길동", "김민수");
+        now("08:50");
+        dailyAllocationService.allocateTodayIfDue();
+        assertThat(assigneeNames(WorkPeriod.MORNING)).isNotEmpty();
+        holidayRepository.save(new Holiday(TODAY, "임시 휴무"));
+
+        sharingShopShiftAnnouncer.announceToday();
+        now("08:59");
+        sharingShopShiftAnnouncer.remindMorningStart();
+        now("16:43");
+        sharingShopShiftAnnouncer.remindEveningEnd();
+        verify(pushSender, after(500).never()).send(any(), any());
+    }
+
+    @Test
+    @DisplayName("식당지원 교환 요청은 받은 사람에게, 수락은 요청한 사람에게만 알린다")
+    void exchangeNotificationsGoOnlyToTheOtherSide() {
+        register("홍길동");
+        register("김민수");
+        requireCafeteriaWorkers(1);
+        supportOn(TODAY.plusDays(1), "홍길동");
+        supportOn(TODAY.plusDays(2), "김민수");
+        subscribe("홍길동", "김민수");
+
+        cafeteriaSupportExchangeService.request(
+                employeeId("홍길동"),
+                supportEntry(TODAY.plusDays(1), "홍길동"),
+                supportEntry(TODAY.plusDays(2), "김민수"));
+        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
+            assertThat(sent.name()).isEqualTo("김민수");
+            assertThat(sent.message().body()).isEqualTo("홍길동 님이 11월 6일 (금) 내 지원일과 11월 5일 (목) 지원일을 바꾸자고 요청했어요.");
+        });
+
+        acceptEveryPush();
+        cafeteriaSupportExchangeService.accept(employeeId("김민수"), cafeteriaSupportExchangeRequestRepository.findAll().getFirst().getId());
+        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
+            assertThat(sent.name()).isEqualTo("홍길동");
+            assertThat(sent.message().body()).isEqualTo("김민수 님이 교환을 수락했어요. 이제 11월 6일 (금)에 식당지원을 가요.");
+        });
+    }
+
+    @Test
+    @DisplayName("프로필 한마디가 달리면 받은 사람에게 알리고 익명이면 이름을 숨긴다")
+    void profileMessagesNotifyTheRecipient() {
+        register("홍길동");
+        register("김민수");
+        subscribe("홍길동", "김민수");
+
+        profileMessageService.create(employeeId("홍길동"), employeeId("김민수"), "고마워요", true);
+        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
+            assertThat(sent.name()).isEqualTo("홍길동");
+            assertThat(sent.message().body()).isEqualTo("누군가 내 프로필에 한마디를 남겼어요.");
+        });
+    }
+
+    @Test
+    @DisplayName("직원은 푸시 서비스 주소로만 알림을 구독하고 해지할 수 있다")
+    void staffSubscribeOnlyWithPushServiceEndpoints() throws Exception {
+        register("홍길동");
+        Keys keys = createKeys();
+        String body = "{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/abc\",\"keys\":{\"p256dh\":\"" + keys.p256dh() + "\",\"auth\":\"" + keys.auth() + "\"}}";
+        mockMvc.perform(post("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body.replace("fcm.googleapis.com", "example.com")))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/push-subscriptions").with(testUser("admin", "ADMIN")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        assertThat(pushSubscriptionRepository.findAll()).singleElement()
+                .satisfies(subscription -> assertThat(subscription.getEmployeeId()).isEqualTo(employeeId("홍길동")));
+
+        mockMvc.perform(get("/api/push-subscriptions/public-key").with(testUser("홍길동", "STAFF")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publicKey").isNotEmpty());
+        mockMvc.perform(delete("/api/push-subscriptions").with(testUser("홍길동", "STAFF")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/abc\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(pushSubscriptionRepository.findAll()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("푸시 서비스가 없어진 구독이라고 하면 구독을 지운다")
+    void goneSubscriptionsAreRemoved() {
+        registerFacility("홍길동");
+        subscribe("홍길동");
+        clearInvocations(pushSender);
+        when(pushSender.send(any(), any())).thenReturn(false);
+        now("13:35");
+        facilityChoreService.remindOverdueChores();
+        verify(pushSender, timeout(WAIT_MILLIS).atLeastOnce()).send(any(), any());
+        long deadline = System.currentTimeMillis() + WAIT_MILLIS;
+        while (pushSubscriptionRepository.count() > 0 && System.currentTimeMillis() < deadline) {
+            Thread.onSpinWait();
+        }
+        assertThat(pushSubscriptionRepository.count()).isZero();
+    }
+
+    private Set<String> assigneeNames(WorkPeriod period) {
+        return sharingShopTasks(TODAY).stream()
+                .filter(task -> task.period() == period)
+                .flatMap(task -> task.assignees().stream())
+                .map(SharingShopTaskReader.AssigneeView::name)
+                .collect(Collectors.toSet());
+    }
+
+    private static String describeShift(boolean morning, boolean evening) {
+        if (morning && evening) {
+            return "종일(09:00~16:45)";
+        }
+        return morning ? "오전(09:00~14:00)" : "오후(14:00~16:45)";
+    }
+
+    private void registerFacility(String... names) {
+        for (String name : names) {
+            rosterService.registerEmployee(name, "staff-password", "FACILITY_SUPPORT");
+        }
+    }
+
+    private void subscribe(String... names) {
+        for (String name : names) {
+            Keys keys = createKeys();
+            pushSubscriptionService.save(employeeId(name), "https://fcm.googleapis.com/fcm/send/" + name, keys.p256dh(), keys.auth());
+        }
+    }
+
+    private List<Sent> waitForMessages(int count) {
+        verify(pushSender, timeout(WAIT_MILLIS).times(count)).send(any(), any());
+        return sentMessages();
+    }
+
+    private List<Sent> sentMessages() {
+        ArgumentCaptor<PushSubscription> subscriptions = ArgumentCaptor.forClass(PushSubscription.class);
+        ArgumentCaptor<PushMessage> messages = ArgumentCaptor.forClass(PushMessage.class);
+        verify(pushSender, atLeast(0)).send(subscriptions.capture(), messages.capture());
+        List<Sent> sent = new ArrayList<>();
+        for (int i = 0; i < subscriptions.getAllValues().size(); i++) {
+            Long employeeId = subscriptions.getAllValues().get(i).getEmployeeId();
+            sent.add(new Sent(employeeRepository.findById(employeeId).orElseThrow().getName(), messages.getAllValues().get(i)));
+        }
+        return sent;
+    }
+
+    private static Keys createKeys() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+            generator.initialize(new ECGenParameterSpec("secp256r1"));
+            ECPublicKey key = (ECPublicKey) generator.generateKeyPair().getPublic();
+            byte[] point = new byte[65];
+            point[0] = 4;
+            copy(key.getW().getAffineX(), point, 1);
+            copy(key.getW().getAffineY(), point, 33);
+            byte[] auth = new byte[16];
+            new Random().nextBytes(auth);
+            Base64.Encoder encoder = Base64.getUrlEncoder().withoutPadding();
+            return new Keys(encoder.encodeToString(point), encoder.encodeToString(auth));
+        } catch (Exception error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private static void copy(BigInteger value, byte[] target, int offset) {
+        byte[] bytes = value.toByteArray();
+        int length = Math.min(bytes.length, 32);
+        System.arraycopy(bytes, bytes.length - length, target, offset + 32 - length, length);
+    }
+
+    private record Keys(String p256dh, String auth) {}
+
+    private record Sent(String name, PushMessage message) {}
+}

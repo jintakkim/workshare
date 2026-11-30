@@ -6,6 +6,7 @@ import com.jangbokhuman.workshare.common.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class ProfileMessageService {
     private final EmployeeRepository employeeRepository;
     private final EmployeePhotoRepository employeePhotoRepository;
     private final WorkTime workTime;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public List<MessageView> getMessages(Long recipientId, Long viewerId, boolean admin) {
@@ -42,6 +44,8 @@ public class ProfileMessageService {
         }
         ProfileMessage message = new ProfileMessage(recipientId, authorId, validateContent(content), anonymous, workTime.getInstant());
         profileMessageRepository.save(message);
+        String authorName = anonymous ? null : employeeRepository.findById(authorId).map(Employee::getName).orElse(null);
+        applicationEventPublisher.publishEvent(new ProfileMessageCreated(recipientId, authorName));
     }
 
     @Transactional

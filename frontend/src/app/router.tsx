@@ -11,7 +11,10 @@ export function createQueryClient() {
     // A session that ran out while the app was open sends the person back to sign in.
     queryCache: new QueryCache({
       onError: (error, query) => {
-        if (error instanceof ApiError && error.isUnauthorized && query.queryKey[0] !== "session") leaveTo("/login");
+        if (error instanceof ApiError && error.isUnauthorized && query.queryKey[0] !== "session") {
+          const here = window.location.pathname + window.location.search;
+          leaveTo(here === "/" ? "/login" : `/login?redirect=${encodeURIComponent(here)}`);
+        }
       },
     }),
     defaultOptions: {
