@@ -68,6 +68,14 @@ describe("메뉴", () => {
     expect(within(menu).queryByRole("link", { name: "선호 시간대" })).not.toBeInTheDocument();
   });
 
+  it("나눔가게 담당이 아닌 직원에게는 선호 시간대를 보여 주지 않는다", async () => {
+    const { user, menu } = await renderMenu({ ...staffSession, sharingShopMember: false }, "/pay");
+
+    await user.click(within(menu).getByRole("button", { name: "나눔가게 활동" }));
+    expect(within(menu).getByRole("link", { name: "배정" })).toHaveAttribute("href", "/sharing-shop");
+    expect(within(menu).queryByRole("link", { name: "선호 시간대" })).not.toBeInTheDocument();
+  });
+
   it("닫기 버튼과 Esc로 닫힌다", async () => {
     const { user } = await renderMenu(staffSession, "/pay");
 

@@ -1,0 +1,193 @@
+.page {
+  max-width: 560px;
+}
+
+.weekRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-top: 16px;
+}
+
+.weekTitle {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.arrow {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.arrow:first-child {
+  margin-left: -10px;
+}
+
+.thisWeek {
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-soft);
+  color: var(--color-green);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.week {
+  margin-top: 10px;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loading {
+  opacity: 0.6;
+}
+
+.entering {
+  animation: slide-next 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.entering[data-direction="prev"] {
+  animation-name: slide-prev;
+}
+
+.day {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.day + .day {
+  border-top: 1px solid var(--color-line);
+}
+
+/* The second week starts after a wider gap, so the two weeks read apart. */
+.day.weekStart:not(:first-child) {
+  margin-top: 18px;
+  border-top: 2px solid var(--color-ink);
+}
+
+.date {
+  display: grid;
+  justify-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  padding-top: 2px;
+}
+
+.weekday {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.isToday .number {
+  background: var(--color-ink);
+  color: white;
+}
+
+.isPast .number,
+.isPast .weekday {
+  color: var(--color-subtle);
+}
+
+.empty {
+  padding-top: 16px;
+  color: var(--color-subtle);
+  font-size: 15px;
+}
+
+.people {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.person:hover {
+  background: #f7f6f5;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  font-size: 16px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.meTag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-green);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mineLink {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--color-green);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@keyframes slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}

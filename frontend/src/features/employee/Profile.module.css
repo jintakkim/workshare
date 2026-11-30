@@ -1,0 +1,342 @@
+.page {
+  max-width: 980px;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-right: 48px;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.layout {
+  display: grid;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+@media (min-width: 840px) {
+  .layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .summary {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+.summary {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.largeAvatar {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 8px;
+  border-radius: 34px;
+  font-size: 42px;
+}
+
+.summary h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.group {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-green);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.avatarFrame {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.avatarFrame .largeAvatar {
+  margin-bottom: 0;
+}
+
+.photoButton {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 3px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-green);
+  color: white;
+}
+
+.photoButton:disabled {
+  opacity: 0.6;
+}
+
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.content {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardHeading h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.dday {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.percent {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.percent strong {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 10px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--color-soft);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--color-green);
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form label small {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.composer {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.composer textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.composerBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.anonymousToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.counter {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.composerSubmit {
+  min-height: 40px;
+}
+
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  padding: 14px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.message:first-child {
+  border-top: 0;
+}
+
+.messageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.messageAvatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
+.anonymous {
+  background: var(--color-soft);
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.content {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.mine .content {
+  color: var(--color-ink);
+}
+
+.messageActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* The profile reads as one sheet of facts, so its sections sit apart by space alone. */
+.layout .summary,
+.layout .card {
+  border-bottom: 0;
+}

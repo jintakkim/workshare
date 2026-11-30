@@ -9,9 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppAdminRouteRouteImport } from './routes/_app/admin/route'
+import { Route as AppPayRouteImport } from './routes/_app/pay'
+import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
+import { Route as AppAdminCafeteriaSupportRouteImport } from './routes/_app/admin/cafeteria-support'
+import { Route as AppAdminHolidaysRouteImport } from './routes/_app/admin/holidays'
+import { Route as AppAdminLeaveRouteImport } from './routes/_app/admin/leave'
+import { Route as AppAdminSharingShopRouteImport } from './routes/_app/admin/sharing-shop'
+import { Route as AppCafeteriaSupportIndexRouteImport } from './routes/_app/cafeteria-support/index'
+import { Route as AppCafeteriaSupportExchangeRouteImport } from './routes/_app/cafeteria-support/exchange'
+import { Route as AppCafeteriaSupportScheduleRouteImport } from './routes/_app/cafeteria-support/schedule'
+import { Route as AppEmployeesIndexRouteImport } from './routes/_app/employees/index'
+import { Route as AppEmployeesEmployeeIdRouteImport } from './routes/_app/employees/$employeeId'
+import { Route as AppEmployeesMeRouteImport } from './routes/_app/employees/me'
+import { Route as AppLeaveIndexRouteImport } from './routes/_app/leave/index'
+import { Route as AppLeaveHistoryRouteImport } from './routes/_app/leave/history'
+import { Route as AppLeaveTeamRouteImport } from './routes/_app/leave/team'
+import { Route as AppSharingShopIndexRouteImport } from './routes/_app/sharing-shop/index'
+import { Route as AppSharingShopAllocationRulesRouteImport } from './routes/_app/sharing-shop/allocation-rules'
+import { Route as AppSharingShopTimePreferenceRouteImport } from './routes/_app/sharing-shop/time-preference'
+import { Route as AppAdminActivitiesIndexRouteImport } from './routes/_app/admin/activities/index'
+import { Route as AppAdminActivitiesCodeRouteImport } from './routes/_app/admin/activities/$code'
+import { Route as AppAdminEmployeesIndexRouteImport } from './routes/_app/admin/employees/index'
+import { Route as AppAdminEmployeesEmployeeIdRouteImport } from './routes/_app/admin/employees/$employeeId'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -21,35 +50,310 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAdminRouteRoute = AppAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPayRoute = AppPayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminCafeteriaSupportRoute =
+  AppAdminCafeteriaSupportRouteImport.update({
+    id: '/cafeteria-support',
+    path: '/cafeteria-support',
+    getParentRoute: () => AppAdminRouteRoute,
+  } as any)
+const AppAdminHolidaysRoute = AppAdminHolidaysRouteImport.update({
+  id: '/holidays',
+  path: '/holidays',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminLeaveRoute = AppAdminLeaveRouteImport.update({
+  id: '/leave',
+  path: '/leave',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminSharingShopRoute = AppAdminSharingShopRouteImport.update({
+  id: '/sharing-shop',
+  path: '/sharing-shop',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppCafeteriaSupportIndexRoute =
+  AppCafeteriaSupportIndexRouteImport.update({
+    id: '/cafeteria-support/',
+    path: '/cafeteria-support/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCafeteriaSupportExchangeRoute =
+  AppCafeteriaSupportExchangeRouteImport.update({
+    id: '/cafeteria-support/exchange',
+    path: '/cafeteria-support/exchange',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCafeteriaSupportScheduleRoute =
+  AppCafeteriaSupportScheduleRouteImport.update({
+    id: '/cafeteria-support/schedule',
+    path: '/cafeteria-support/schedule',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppEmployeesIndexRoute = AppEmployeesIndexRouteImport.update({
+  id: '/employees/',
+  path: '/employees/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesEmployeeIdRoute = AppEmployeesEmployeeIdRouteImport.update({
+  id: '/employees/$employeeId',
+  path: '/employees/$employeeId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmployeesMeRoute = AppEmployeesMeRouteImport.update({
+  id: '/employees/me',
+  path: '/employees/me',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeaveIndexRoute = AppLeaveIndexRouteImport.update({
+  id: '/leave/',
+  path: '/leave/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeaveHistoryRoute = AppLeaveHistoryRouteImport.update({
+  id: '/leave/history',
+  path: '/leave/history',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeaveTeamRoute = AppLeaveTeamRouteImport.update({
+  id: '/leave/team',
+  path: '/leave/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSharingShopIndexRoute = AppSharingShopIndexRouteImport.update({
+  id: '/sharing-shop/',
+  path: '/sharing-shop/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSharingShopAllocationRulesRoute =
+  AppSharingShopAllocationRulesRouteImport.update({
+    id: '/sharing-shop/allocation-rules',
+    path: '/sharing-shop/allocation-rules',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSharingShopTimePreferenceRoute =
+  AppSharingShopTimePreferenceRouteImport.update({
+    id: '/sharing-shop/time-preference',
+    path: '/sharing-shop/time-preference',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAdminActivitiesIndexRoute = AppAdminActivitiesIndexRouteImport.update({
+  id: '/activities/',
+  path: '/activities/',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminActivitiesCodeRoute = AppAdminActivitiesCodeRouteImport.update({
+  id: '/activities/$code',
+  path: '/activities/$code',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminEmployeesIndexRoute = AppAdminEmployeesIndexRouteImport.update({
+  id: '/employees/',
+  path: '/employees/',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminEmployeesEmployeeIdRoute =
+  AppAdminEmployeesEmployeeIdRouteImport.update({
+    id: '/employees/$employeeId',
+    path: '/employees/$employeeId',
+    getParentRoute: () => AppAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/admin': typeof AppAdminRouteRouteWithChildren
+  '/pay': typeof AppPayRoute
+  '/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
+  '/admin/holidays': typeof AppAdminHolidaysRoute
+  '/admin/leave': typeof AppAdminLeaveRoute
+  '/admin/sharing-shop': typeof AppAdminSharingShopRoute
+  '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
+  '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/employees/me': typeof AppEmployeesMeRoute
+  '/leave/history': typeof AppLeaveHistoryRoute
+  '/leave/team': typeof AppLeaveTeamRoute
+  '/sharing-shop/allocation-rules': typeof AppSharingShopAllocationRulesRoute
+  '/sharing-shop/time-preference': typeof AppSharingShopTimePreferenceRoute
+  '/admin/': typeof AppAdminIndexRoute
+  '/cafeteria-support/': typeof AppCafeteriaSupportIndexRoute
+  '/employees/': typeof AppEmployeesIndexRoute
+  '/leave/': typeof AppLeaveIndexRoute
+  '/sharing-shop/': typeof AppSharingShopIndexRoute
+  '/admin/activities/$code': typeof AppAdminActivitiesCodeRoute
+  '/admin/employees/$employeeId': typeof AppAdminEmployeesEmployeeIdRoute
+  '/admin/activities/': typeof AppAdminActivitiesIndexRoute
+  '/admin/employees/': typeof AppAdminEmployeesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AppRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/pay': typeof AppPayRoute
+  '/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
+  '/admin/holidays': typeof AppAdminHolidaysRoute
+  '/admin/leave': typeof AppAdminLeaveRoute
+  '/admin/sharing-shop': typeof AppAdminSharingShopRoute
+  '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
+  '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/employees/me': typeof AppEmployeesMeRoute
+  '/leave/history': typeof AppLeaveHistoryRoute
+  '/leave/team': typeof AppLeaveTeamRoute
+  '/sharing-shop/allocation-rules': typeof AppSharingShopAllocationRulesRoute
+  '/sharing-shop/time-preference': typeof AppSharingShopTimePreferenceRoute
+  '/admin': typeof AppAdminIndexRoute
+  '/cafeteria-support': typeof AppCafeteriaSupportIndexRoute
+  '/employees': typeof AppEmployeesIndexRoute
+  '/leave': typeof AppLeaveIndexRoute
+  '/sharing-shop': typeof AppSharingShopIndexRoute
+  '/admin/activities/$code': typeof AppAdminActivitiesCodeRoute
+  '/admin/employees/$employeeId': typeof AppAdminEmployeesEmployeeIdRoute
+  '/admin/activities': typeof AppAdminActivitiesIndexRoute
+  '/admin/employees': typeof AppAdminEmployeesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_app': typeof AppRoute
+  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/admin': typeof AppAdminRouteRouteWithChildren
+  '/_app/pay': typeof AppPayRoute
+  '/_app/admin/cafeteria-support': typeof AppAdminCafeteriaSupportRoute
+  '/_app/admin/holidays': typeof AppAdminHolidaysRoute
+  '/_app/admin/leave': typeof AppAdminLeaveRoute
+  '/_app/admin/sharing-shop': typeof AppAdminSharingShopRoute
+  '/_app/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
+  '/_app/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
+  '/_app/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
+  '/_app/employees/me': typeof AppEmployeesMeRoute
+  '/_app/leave/history': typeof AppLeaveHistoryRoute
+  '/_app/leave/team': typeof AppLeaveTeamRoute
+  '/_app/sharing-shop/allocation-rules': typeof AppSharingShopAllocationRulesRoute
+  '/_app/sharing-shop/time-preference': typeof AppSharingShopTimePreferenceRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
+  '/_app/cafeteria-support/': typeof AppCafeteriaSupportIndexRoute
+  '/_app/employees/': typeof AppEmployeesIndexRoute
+  '/_app/leave/': typeof AppLeaveIndexRoute
+  '/_app/sharing-shop/': typeof AppSharingShopIndexRoute
+  '/_app/admin/activities/$code': typeof AppAdminActivitiesCodeRoute
+  '/_app/admin/employees/$employeeId': typeof AppAdminEmployeesEmployeeIdRoute
+  '/_app/admin/activities/': typeof AppAdminActivitiesIndexRoute
+  '/_app/admin/employees/': typeof AppAdminEmployeesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/admin'
+    | '/pay'
+    | '/admin/cafeteria-support'
+    | '/admin/holidays'
+    | '/admin/leave'
+    | '/admin/sharing-shop'
+    | '/cafeteria-support/exchange'
+    | '/cafeteria-support/schedule'
+    | '/employees/$employeeId'
+    | '/employees/me'
+    | '/leave/history'
+    | '/leave/team'
+    | '/sharing-shop/allocation-rules'
+    | '/sharing-shop/time-preference'
+    | '/admin/'
+    | '/cafeteria-support/'
+    | '/employees/'
+    | '/leave/'
+    | '/sharing-shop/'
+    | '/admin/activities/$code'
+    | '/admin/employees/$employeeId'
+    | '/admin/activities/'
+    | '/admin/employees/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/_app' | '/login'
+  to:
+    | '/'
+    | '/login'
+    | '/pay'
+    | '/admin/cafeteria-support'
+    | '/admin/holidays'
+    | '/admin/leave'
+    | '/admin/sharing-shop'
+    | '/cafeteria-support/exchange'
+    | '/cafeteria-support/schedule'
+    | '/employees/$employeeId'
+    | '/employees/me'
+    | '/leave/history'
+    | '/leave/team'
+    | '/sharing-shop/allocation-rules'
+    | '/sharing-shop/time-preference'
+    | '/admin'
+    | '/cafeteria-support'
+    | '/employees'
+    | '/leave'
+    | '/sharing-shop'
+    | '/admin/activities/$code'
+    | '/admin/employees/$employeeId'
+    | '/admin/activities'
+    | '/admin/employees'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/_app/admin'
+    | '/_app/pay'
+    | '/_app/admin/cafeteria-support'
+    | '/_app/admin/holidays'
+    | '/_app/admin/leave'
+    | '/_app/admin/sharing-shop'
+    | '/_app/cafeteria-support/exchange'
+    | '/_app/cafeteria-support/schedule'
+    | '/_app/employees/$employeeId'
+    | '/_app/employees/me'
+    | '/_app/leave/history'
+    | '/_app/leave/team'
+    | '/_app/sharing-shop/allocation-rules'
+    | '/_app/sharing-shop/time-preference'
+    | '/_app/admin/'
+    | '/_app/cafeteria-support/'
+    | '/_app/employees/'
+    | '/_app/leave/'
+    | '/_app/sharing-shop/'
+    | '/_app/admin/activities/$code'
+    | '/_app/admin/employees/$employeeId'
+    | '/_app/admin/activities/'
+    | '/_app/admin/employees/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AppRoute: typeof AppRoute
+  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -64,11 +368,237 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pay': {
+      id: '/_app/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof AppPayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/cafeteria-support': {
+      id: '/_app/admin/cafeteria-support'
+      path: '/cafeteria-support'
+      fullPath: '/admin/cafeteria-support'
+      preLoaderRoute: typeof AppAdminCafeteriaSupportRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/holidays': {
+      id: '/_app/admin/holidays'
+      path: '/holidays'
+      fullPath: '/admin/holidays'
+      preLoaderRoute: typeof AppAdminHolidaysRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/leave': {
+      id: '/_app/admin/leave'
+      path: '/leave'
+      fullPath: '/admin/leave'
+      preLoaderRoute: typeof AppAdminLeaveRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/sharing-shop': {
+      id: '/_app/admin/sharing-shop'
+      path: '/sharing-shop'
+      fullPath: '/admin/sharing-shop'
+      preLoaderRoute: typeof AppAdminSharingShopRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/cafeteria-support/': {
+      id: '/_app/cafeteria-support/'
+      path: '/cafeteria-support'
+      fullPath: '/cafeteria-support/'
+      preLoaderRoute: typeof AppCafeteriaSupportIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cafeteria-support/exchange': {
+      id: '/_app/cafeteria-support/exchange'
+      path: '/cafeteria-support/exchange'
+      fullPath: '/cafeteria-support/exchange'
+      preLoaderRoute: typeof AppCafeteriaSupportExchangeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cafeteria-support/schedule': {
+      id: '/_app/cafeteria-support/schedule'
+      path: '/cafeteria-support/schedule'
+      fullPath: '/cafeteria-support/schedule'
+      preLoaderRoute: typeof AppCafeteriaSupportScheduleRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/': {
+      id: '/_app/employees/'
+      path: '/employees'
+      fullPath: '/employees/'
+      preLoaderRoute: typeof AppEmployeesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/$employeeId': {
+      id: '/_app/employees/$employeeId'
+      path: '/employees/$employeeId'
+      fullPath: '/employees/$employeeId'
+      preLoaderRoute: typeof AppEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/employees/me': {
+      id: '/_app/employees/me'
+      path: '/employees/me'
+      fullPath: '/employees/me'
+      preLoaderRoute: typeof AppEmployeesMeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/leave/': {
+      id: '/_app/leave/'
+      path: '/leave'
+      fullPath: '/leave/'
+      preLoaderRoute: typeof AppLeaveIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/leave/history': {
+      id: '/_app/leave/history'
+      path: '/leave/history'
+      fullPath: '/leave/history'
+      preLoaderRoute: typeof AppLeaveHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/leave/team': {
+      id: '/_app/leave/team'
+      path: '/leave/team'
+      fullPath: '/leave/team'
+      preLoaderRoute: typeof AppLeaveTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sharing-shop/': {
+      id: '/_app/sharing-shop/'
+      path: '/sharing-shop'
+      fullPath: '/sharing-shop/'
+      preLoaderRoute: typeof AppSharingShopIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sharing-shop/allocation-rules': {
+      id: '/_app/sharing-shop/allocation-rules'
+      path: '/sharing-shop/allocation-rules'
+      fullPath: '/sharing-shop/allocation-rules'
+      preLoaderRoute: typeof AppSharingShopAllocationRulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sharing-shop/time-preference': {
+      id: '/_app/sharing-shop/time-preference'
+      path: '/sharing-shop/time-preference'
+      fullPath: '/sharing-shop/time-preference'
+      preLoaderRoute: typeof AppSharingShopTimePreferenceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/activities/': {
+      id: '/_app/admin/activities/'
+      path: '/activities'
+      fullPath: '/admin/activities/'
+      preLoaderRoute: typeof AppAdminActivitiesIndexRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/activities/$code': {
+      id: '/_app/admin/activities/$code'
+      path: '/activities/$code'
+      fullPath: '/admin/activities/$code'
+      preLoaderRoute: typeof AppAdminActivitiesCodeRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/employees/': {
+      id: '/_app/admin/employees/'
+      path: '/employees'
+      fullPath: '/admin/employees/'
+      preLoaderRoute: typeof AppAdminEmployeesIndexRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/employees/$employeeId': {
+      id: '/_app/admin/employees/$employeeId'
+      path: '/employees/$employeeId'
+      fullPath: '/admin/employees/$employeeId'
+      preLoaderRoute: typeof AppAdminEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
   }
 }
 
+interface AppAdminRouteRouteChildren {
+  AppAdminCafeteriaSupportRoute: typeof AppAdminCafeteriaSupportRoute
+  AppAdminHolidaysRoute: typeof AppAdminHolidaysRoute
+  AppAdminLeaveRoute: typeof AppAdminLeaveRoute
+  AppAdminSharingShopRoute: typeof AppAdminSharingShopRoute
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
+  AppAdminActivitiesCodeRoute: typeof AppAdminActivitiesCodeRoute
+  AppAdminEmployeesEmployeeIdRoute: typeof AppAdminEmployeesEmployeeIdRoute
+  AppAdminActivitiesIndexRoute: typeof AppAdminActivitiesIndexRoute
+  AppAdminEmployeesIndexRoute: typeof AppAdminEmployeesIndexRoute
+}
+
+const AppAdminRouteRouteChildren: AppAdminRouteRouteChildren = {
+  AppAdminCafeteriaSupportRoute: AppAdminCafeteriaSupportRoute,
+  AppAdminHolidaysRoute: AppAdminHolidaysRoute,
+  AppAdminLeaveRoute: AppAdminLeaveRoute,
+  AppAdminSharingShopRoute: AppAdminSharingShopRoute,
+  AppAdminIndexRoute: AppAdminIndexRoute,
+  AppAdminActivitiesCodeRoute: AppAdminActivitiesCodeRoute,
+  AppAdminEmployeesEmployeeIdRoute: AppAdminEmployeesEmployeeIdRoute,
+  AppAdminActivitiesIndexRoute: AppAdminActivitiesIndexRoute,
+  AppAdminEmployeesIndexRoute: AppAdminEmployeesIndexRoute,
+}
+
+const AppAdminRouteRouteWithChildren = AppAdminRouteRoute._addFileChildren(
+  AppAdminRouteRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAdminRouteRoute: typeof AppAdminRouteRouteWithChildren
+  AppPayRoute: typeof AppPayRoute
+  AppCafeteriaSupportExchangeRoute: typeof AppCafeteriaSupportExchangeRoute
+  AppCafeteriaSupportScheduleRoute: typeof AppCafeteriaSupportScheduleRoute
+  AppEmployeesEmployeeIdRoute: typeof AppEmployeesEmployeeIdRoute
+  AppEmployeesMeRoute: typeof AppEmployeesMeRoute
+  AppLeaveHistoryRoute: typeof AppLeaveHistoryRoute
+  AppLeaveTeamRoute: typeof AppLeaveTeamRoute
+  AppSharingShopAllocationRulesRoute: typeof AppSharingShopAllocationRulesRoute
+  AppSharingShopTimePreferenceRoute: typeof AppSharingShopTimePreferenceRoute
+  AppCafeteriaSupportIndexRoute: typeof AppCafeteriaSupportIndexRoute
+  AppEmployeesIndexRoute: typeof AppEmployeesIndexRoute
+  AppLeaveIndexRoute: typeof AppLeaveIndexRoute
+  AppSharingShopIndexRoute: typeof AppSharingShopIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAdminRouteRoute: AppAdminRouteRouteWithChildren,
+  AppPayRoute: AppPayRoute,
+  AppCafeteriaSupportExchangeRoute: AppCafeteriaSupportExchangeRoute,
+  AppCafeteriaSupportScheduleRoute: AppCafeteriaSupportScheduleRoute,
+  AppEmployeesEmployeeIdRoute: AppEmployeesEmployeeIdRoute,
+  AppEmployeesMeRoute: AppEmployeesMeRoute,
+  AppLeaveHistoryRoute: AppLeaveHistoryRoute,
+  AppLeaveTeamRoute: AppLeaveTeamRoute,
+  AppSharingShopAllocationRulesRoute: AppSharingShopAllocationRulesRoute,
+  AppSharingShopTimePreferenceRoute: AppSharingShopTimePreferenceRoute,
+  AppCafeteriaSupportIndexRoute: AppCafeteriaSupportIndexRoute,
+  AppEmployeesIndexRoute: AppEmployeesIndexRoute,
+  AppLeaveIndexRoute: AppLeaveIndexRoute,
+  AppSharingShopIndexRoute: AppSharingShopIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  AppRoute: AppRoute,
+  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

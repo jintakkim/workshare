@@ -11,6 +11,7 @@ import com.jangbokhuman.workshare.employee.EmployeeProfileService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -96,14 +97,14 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         Long senior = registerServingSince("홍길동", LocalDate.of(2025, 9, 1));
         registerServingSince("김민수", LocalDate.of(2026, 10, 1));
 
-        mockMvc.perform(get("/employees/" + senior).with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/api/employees/" + senior).with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("병장 1호봉")))
-                .andExpect(content().string(Matchers.containsString("data-service-progress")));
-        mockMvc.perform(get("/pay").with(testUser("김민수", "STAFF")))
+                .andExpect(jsonPath("$.employee.serviceStatus.rankLabel").value("병장 1호봉"))
+                .andExpect(jsonPath("$.employee.serviceStatus.progressPercent").isNumber());
+        mockMvc.perform(get("/api/pay").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("예상 수령액")));
-        mockMvc.perform(get("/pay").with(testUser("admin", "ADMIN")))
+                .andExpect(jsonPath("$.payslip.total").isNumber());
+        mockMvc.perform(get("/api/pay").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
         assertThat(rosterService.getEmployeeViews())
                 .extracting(view -> view.name())

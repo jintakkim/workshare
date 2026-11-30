@@ -22,7 +22,7 @@ export default tseslint.config(
       // TanStack Router's redirect() and notFound() are thrown on purpose.
       "@typescript-eslint/only-throw-error": [
         "error",
-        { allow: [{ from: "package", package: "@tanstack/router-core", name: "Redirect" }] },
+        { allow: [{ from: "package", package: "@tanstack/router-core", name: ["Redirect", "NotFoundError"] }] },
       ],
     },
   },

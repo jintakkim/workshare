@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -148,7 +149,7 @@ public class RosterService {
             String workGroupCode,
             String workGroupName,
             List<String> activityNames,
-            Long photoVersion,
+            @Nullable Long photoVersion,
             ServiceStatus serviceStatus
     ) {
         public boolean hasPhoto() {

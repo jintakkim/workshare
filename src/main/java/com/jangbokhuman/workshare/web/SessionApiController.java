@@ -1,6 +1,9 @@
 package com.jangbokhuman.workshare.web;
 
+import com.jangbokhuman.workshare.activity.Activity;
+import com.jangbokhuman.workshare.activity.ActivityRegistrationRepository;
 import com.jangbokhuman.workshare.config.AuthenticatedUser;
+import com.jangbokhuman.workshare.config.SpaCsrfTokenRequestHandler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -47,6 +50,7 @@ public class SessionApiController {
     private final AuthenticationManager authenticationManager;
     private final RememberMeServices rememberMeServices;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final ActivityRegistrationRepository activityRegistrationRepository;
     private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
     private final LogoutHandler logoutHandler;
     private final SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
@@ -59,14 +63,20 @@ public class SessionApiController {
             AuthenticationManager authenticationManager,
             RememberMeServices rememberMeServices,
             CsrfTokenRepository csrfTokenRepository,
-            ApplicationEventPublisher applicationEventPublisher
+            ApplicationEventPublisher applicationEventPublisher,
+            ActivityRegistrationRepository activityRegistrationRepository
     ) {
         this.authenticationManager = authenticationManager;
         this.rememberMeServices = rememberMeServices;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.activityRegistrationRepository = activityRegistrationRepository;
+        // Login replaces the CSRF token; loading the new one right away puts it in this response's cookie,
+        // so the app's first change after signing in already carries a valid token.
+        CsrfAuthenticationStrategy csrfAuthenticationStrategy = new CsrfAuthenticationStrategy(csrfTokenRepository);
+        csrfAuthenticationStrategy.setRequestHandler(new SpaCsrfTokenRequestHandler());
         this.sessionAuthenticationStrategy = new CompositeSessionAuthenticationStrategy(List.of(
                 new ChangeSessionIdAuthenticationStrategy(),
-                new CsrfAuthenticationStrategy(csrfTokenRepository)
+                csrfAuthenticationStrategy
         ));
         this.logoutHandler = new CompositeLogoutHandler(
                 (LogoutHandler) rememberMeServices,
@@ -77,7 +87,7 @@ public class SessionApiController {
 
     @GetMapping
     public SessionResponse getSession(@AuthenticationPrincipal AuthenticatedUser principal) {
-        return SessionResponse.from(principal);
+        return getSessionResponse(principal);
     }
 
     @PostMapping
@@ -96,13 +106,25 @@ public class SessionApiController {
         securityContextRepository.saveContext(securityContext, request, response);
         rememberMeServices.loginSuccess(request, response, authentication);
         applicationEventPublisher.publishEvent(new InteractiveAuthenticationSuccessEvent(authentication, getClass()));
-        return SessionResponse.from((AuthenticatedUser) authentication.getPrincipal());
+        return getSessionResponse((AuthenticatedUser) authentication.getPrincipal());
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSession(HttpServletRequest request, HttpServletResponse response) {
         logoutHandler.logout(request, response, securityContextHolderStrategy.getContext().getAuthentication());
+    }
+
+    // The menu shows sharing shop screens only a member can use, such as the time preference, to members alone.
+    private SessionResponse getSessionResponse(AuthenticatedUser user) {
+        boolean sharingShopMember = user.getEmployeeId() != null
+                && activityRegistrationRepository.existsByActivityCodeAndEmployeeId(Activity.SHARING_SHOP, user.getEmployeeId());
+        return new SessionResponse(
+                user.getEmployeeId(),
+                user.getUsername(),
+                user.isAdmin() ? Role.ADMIN : Role.STAFF,
+                sharingShopMember
+        );
     }
 
     @ExceptionHandler(AuthenticationException.class)
@@ -118,9 +140,5 @@ public class SessionApiController {
         STAFF
     }
 
-    public record SessionResponse(@Nullable Long employeeId, String name, Role role) {
-        static SessionResponse from(AuthenticatedUser user) {
-            return new SessionResponse(user.getEmployeeId(), user.getUsername(), user.isAdmin() ? Role.ADMIN : Role.STAFF);
-        }
-    }
+    public record SessionResponse(@Nullable Long employeeId, String name, Role role, boolean sharingShopMember) {}
 }

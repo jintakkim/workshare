@@ -12,6 +12,7 @@ import com.jangbokhuman.workshare.employee.ServiceStatus;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -141,7 +142,7 @@ public class ServicePayService {
             YearMonth firstPayMonth,
             YearMonth lastPayMonth,
             boolean inService,
-            String rankLabel,
+            @Nullable String rankLabel,
             int monthlyPay,
             int servedDays,
             int daysInMonth,

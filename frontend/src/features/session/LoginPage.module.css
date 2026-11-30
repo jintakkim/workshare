@@ -1,5 +1,5 @@
 .page {
-  --login-bg: #fbfaf4;
+  --login-bg: var(--color-bg);
   --login-ink: #283a2c;
   --login-green: #355846;
   --login-muted: #5c6a5b;
@@ -17,7 +17,7 @@
 }
 
 :global(body):has(.page) {
-  background: #fbfaf4;
+  background: var(--color-bg);
 }
 
 .wordmark {
@@ -75,7 +75,7 @@
 .formPanel h2 {
   margin-bottom: 22px;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.8px;
   line-height: 1.35;
 }

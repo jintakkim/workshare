@@ -21,8 +21,8 @@ export const sessionQueryOptions = queryOptions({
   staleTime: "static",
 });
 
-export function getHomePath(session: Session): string {
-  return session.role === "ADMIN" ? "/admin" : "/sharing-shop";
+export function getHomePath(session: Session): "/admin/leave" | "/sharing-shop" {
+  return session.role === "ADMIN" ? "/admin/leave" : "/sharing-shop";
 }
 
 export function useLogin() {

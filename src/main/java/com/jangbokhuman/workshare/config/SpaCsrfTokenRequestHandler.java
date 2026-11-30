@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 // The React app sends the raw XSRF-TOKEN cookie value in a header, while Thymeleaf forms still post the
 // XOR-masked token, so the header is read as-is and the form field is unmasked.
-final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
+public final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
     private final CsrfTokenRequestHandler plainHandler = new CsrfTokenRequestAttributeHandler();
     private final CsrfTokenRequestHandler xorHandler = new XorCsrfTokenRequestAttributeHandler();
 

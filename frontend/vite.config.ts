@@ -20,9 +20,11 @@ export default defineConfig({
       // Everything except Vite's own modules goes to Spring, unless the React app draws that path.
       "^/(?!@|src/|node_modules/)": {
         target: apiOrigin,
+        // Only page loads are the app's; a form or API call to the same address still goes to Spring.
         bypass: (request) => {
           const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-          return isSpaPath(pathname) ? "/index.html" : undefined;
+          const pageLoad = request.method === "GET" || request.method === "HEAD";
+          return pageLoad && isSpaPath(pathname) ? "/index.html" : undefined;
         },
       },
     },

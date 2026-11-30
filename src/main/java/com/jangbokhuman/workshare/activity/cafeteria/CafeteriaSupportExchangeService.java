@@ -11,6 +11,7 @@ import com.jangbokhuman.workshare.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -134,7 +135,7 @@ public class CafeteriaSupportExchangeService {
     }
 
     @Transactional(readOnly = true)
-    public Page getExchangePage(Long employeeId, Long sourceId) {
+    public ExchangePage getExchangePage(Long employeeId, Long sourceId) {
         LocalDate today = workTime.getToday();
         LocalDate lastDate = today.plusMonths(EXCHANGE_PAGE_MONTHS);
         List<CafeteriaSupportAssignment> assignments = cafeteriaSupportAssignmentRepository.findByWorkDateBetweenOrderByWorkDateAsc(today, lastDate);
@@ -149,7 +150,7 @@ public class CafeteriaSupportExchangeService {
                 .map(selected -> findCandidates(assignments, selected, cafeteriaSupportAvailabilityChecker.loadAvailability(employees, today, lastDate), names))
                 .orElse(List.of());
         RequestViews requestViews = getRequestViews(employeeId, assignments, names);
-        return new Page(
+        return new ExchangePage(
                 findMySlots(assignments, employeeId, names),
                 source.map(CafeteriaSupportAssignment::getId).orElse(null),
                 candidates,
@@ -277,9 +278,9 @@ public class CafeteriaSupportExchangeService {
 
     public record RequestView(Long id, Slot source, Slot target, LocalDateTime expiresAt) {}
 
-    public record Page(
+    public record ExchangePage(
             List<Slot> mine,
-            Long sourceId,
+            @Nullable Long sourceId,
             List<Slot> candidates,
             List<RequestView> incoming,
             List<RequestView> outgoing

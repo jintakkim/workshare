@@ -99,13 +99,10 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         saveLeave(login("박지훈", STAFF_PASSWORD), TODAY, Attendance.AFTERNOON_HALF_DAY);
         for (String name : List.of("최유진", "정하늘")) {
             mockMvc.perform(
-                            put("/sharing-shop/time-preference")
+                            preferenceRequest("EVENING")
                                     .session(login(name, STAFF_PASSWORD))
-                                    .with(csrf())
-                                    .param("date", TODAY.toString())
-                                    .param("activityCode", Activity.SHARING_SHOP.getCode())
-                                    .param("timePreference", "EVENING"))
-                    .andExpect(flash().attributeExists("success"));
+                                    .with(csrf()))
+                    .andExpect(status().isOk());
         }
         MockHttpSession worker = login("박지훈", STAFF_PASSWORD);
         mockMvc.perform(get(dayUrl(TODAY)).session(worker))
@@ -143,43 +140,39 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         MockHttpSession recipient = login("김민수", STAFF_PASSWORD);
         MockHttpSession outsider = login("이서연", STAFF_PASSWORD);
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests")
+                        post("/api/cafeteria-support/exchange-requests")
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"sourceId\": " + source + ", \"targetId\": " + target + "}")
                                 .session(requester)
-                                .with(csrf())
-                                .param("sourceId", String.valueOf(source))
-                                .param("targetId", String.valueOf(target)))
-                .andExpect(flash().attributeExists("success"));
+                                .with(csrf()))
+                .andExpect(status().is2xxSuccessful());
         assertExcluded(requester, TODAY, "홍길동");
         assertExcluded(requester, next, "김민수");
-        MvcResult incoming =
-                mockMvc.perform(get("/cafeteria-support").session(recipient))
-                        .andExpect(status().isOk())
-                        .andReturn();
-        CafeteriaSupportExchangeService.Page inbox =
-                (CafeteriaSupportExchangeService.Page) incoming.getModelAndView().getModel().get("view");
-        assertThat(inbox.incoming()).hasSize(1);
-        Long requestId = inbox.incoming().getFirst().id();
+        String inbox = mockMvc.perform(get("/api/cafeteria-support/exchange").session(recipient))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incoming.length()").value(1))
+                .andReturn().getResponse().getContentAsString();
+        Long requestId = ((Number) com.jayway.jsonpath.JsonPath.read(inbox, "$.incoming[0].id")).longValue();
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(outsider)
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
         now("08:48:59.999999999");
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(recipient)
                                 .with(csrf()))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(status().is2xxSuccessful());
         assertExcluded(requester, TODAY, "김민수");
         assertExcluded(requester, next, "홍길동");
-        mockMvc.perform(get("/cafeteria-support").session(recipient))
-                .andExpect(model().attributeExists("view"))
-                .andExpect(content().string(containsString("받은 요청이 없습니다.")));
+        mockMvc.perform(get("/api/cafeteria-support/exchange").session(recipient))
+                .andExpect(jsonPath("$.incoming").isEmpty());
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
+                        post("/api/cafeteria-support/exchange-requests/" + requestId + "/acceptance")
                                 .session(recipient)
                                 .with(csrf()))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(status().is4xxClientError());
         assertExcluded(requester, TODAY, "김민수");
         assertExcluded(requester, next, "홍길동");
     }
@@ -198,21 +191,17 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         saveSupport(admin, Map.of(TODAY, List.of(employeeId("김민수"))));
         now("08:49:00");
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "WORK")
                                 .session(worker)
-                                .with(csrf())
-                                .param("attendance", "WORK"))
-                .andExpect(flash().attributeExists("error"));
+                                .with(csrf()))
+                .andExpect(status().is4xxClientError());
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
+                        preferenceRequest("EVENING")
                                 .session(worker)
-                                .with(csrf())
-                                .param("date", TODAY.toString())
-                                .param("activityCode", Activity.SHARING_SHOP.getCode())
-                                .param("timePreference", "EVENING"))
-                .andExpect(flash().attributeExists("success"));
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(supportForm(admin, Map.of(TODAY, List.of())))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(status().is4xxClientError());
         mockMvc.perform(get(dayUrl(TODAY)).session(worker))
                 .andExpect(jsonPath("$.excluded[*].name").value(containsInAnyOrder("김민수")))
                 .andExpect(jsonPath("$.leaves[*].name").value(containsInAnyOrder("홍길동")));
@@ -227,24 +216,24 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
         LocalDate next = TODAY.plusDays(1);
         saveLeave(worker, next, Attendance.VACATION);
         mockMvc.perform(
-                        put("/admin/holidays/" + next.toString())
+                        put("/api/admin/holidays/" + next)
                                 .session(admin)
                                 .with(csrf())
-                                .param("name", ""))
-                .andExpect(flash().attributeExists("success"));
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"name\": \"\"}"))
+                .andExpect(status().isNoContent());
         mockMvc.perform(get(dayUrl(next)).session(worker))
                 .andExpect(jsonPath("$.phase").value("OFF"));
         mockMvc.perform(
-                        put("/leave/" + next.toString())
+                        scheduleRequest(next, "WORK")
                                 .session(worker)
-                                .with(csrf())
-                                .param("attendance", "WORK"))
-                .andExpect(flash().attributeExists("error"));
+                                .with(csrf()))
+                .andExpect(status().is4xxClientError());
         mockMvc.perform(
-                        delete("/admin/holidays/" + next.toString())
+                        delete("/api/admin/holidays/" + next)
                                 .session(admin)
                                 .with(csrf()))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(status().isNoContent());
         mockMvc.perform(get(dayUrl(next)).session(worker))
                 .andExpect(jsonPath("$.leaves[*].name").value(containsInAnyOrder("홍길동")));
         saveLeave(worker, next, Attendance.WORK);
@@ -263,74 +252,59 @@ class BusinessRulesAcceptanceTest extends BusinessFeatureTestSupport {
     private MockHttpSession login(String name, String password) throws Exception {
         MvcResult result =
                 mockMvc.perform(
-                                post("/login")
-                                        .with(csrf())
-                                        .param("name", name)
-                                        .param("password", String.valueOf(password)))
-                        .andExpect(redirectedUrl("/sharing-shop"))
+                                loginRequest(name, String.valueOf(password))
+                                        .with(csrf()))
+                        .andExpect(status().isOk())
                         .andReturn();
         return (MockHttpSession) result.getRequest().getSession(false);
     }
 
     private void createEmployee(MockHttpSession admin, String name, String group) throws Exception {
         mockMvc.perform(
-                        post("/admin/employees")
+                        post("/api/admin/employees")
                                 .session(admin)
                                 .with(csrf())
-                                .param("name", name)
-                                .param("password", STAFF_PASSWORD)
-                                .param("workGroupCode", group))
-                .andExpect(flash().attributeExists("success"));
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"name\": \"" + name + "\", \"password\": \"" + STAFF_PASSWORD + "\", \"workGroupCode\": \"" + group + "\"}"))
+                .andExpect(status().isCreated());
         if (group.equals("GENERAL")) {
-            mockMvc.perform(put("/admin/activities/SHARING_SHOP/members/{employeeId}", employeeId(name))
+            mockMvc.perform(put("/api/admin/activities/SHARING_SHOP/members/{employeeId}", employeeId(name))
                             .session(admin)
                             .with(csrf()))
-                    .andExpect(flash().attributeExists("success"));
+                    .andExpect(status().isOk());
         }
     }
 
     private void requireCafeteriaWorkers(MockHttpSession admin, int count) throws Exception {
         mockMvc.perform(
-                        put("/admin/cafeteria-support/requirement")
+                        put("/api/admin/cafeteria-support/requirement")
                                 .session(admin)
                                 .with(csrf())
-                                .param("requiredWorkers", Integer.toString(count)))
-                .andExpect(flash().attributeExists("success"));
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"requiredWorkers\": " + count + "}"))
+                .andExpect(status().isOk());
     }
 
     private MockHttpServletRequestBuilder supportForm(
             MockHttpSession admin,
             Map<LocalDate, List<Long>> changes
     ) {
-        LocalDate first = changes.keySet().iterator().next();
-        MockHttpServletRequestBuilder form =
-                put("/admin/cafeteria-support/" + YearMonth.from(first).toString())
-                        .session(admin)
-                        .with(csrf());
-        for (Map.Entry<LocalDate, List<Long>> change : changes.entrySet()) {
-            form.param("editedDates", change.getKey().toString());
-            if (!change.getValue().isEmpty())
-                form.param(
-                        "day_" + change.getKey(),
-                        change.getValue().stream().map(String::valueOf).toArray(String[]::new));
-        }
-        return form;
+        return supportRosterRequest(changes).session(admin).with(csrf());
     }
 
     private void saveSupport(MockHttpSession admin, Map<LocalDate, List<Long>> changes)
             throws Exception {
         mockMvc.perform(supportForm(admin, changes))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(status().isOk());
     }
 
     private void saveLeave(MockHttpSession worker, LocalDate date, Attendance attendance)
             throws Exception {
         mockMvc.perform(
-                        put("/leave/" + date.toString())
+                        scheduleRequest(date, attendance.name())
                                 .session(worker)
-                                .with(csrf())
-                                .param("attendance", attendance.name()))
-                .andExpect(flash().attributeExists("success"));
+                                .with(csrf()))
+                .andExpect(status().isOk());
     }
 
     private void runAllocationAt(String time) {

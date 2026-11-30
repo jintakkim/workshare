@@ -50,7 +50,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.*;
@@ -178,6 +181,57 @@ abstract class BusinessFeatureTestSupport {
                         ? null
                         : employeeRepository.findByName(name).map(Employee::getId).orElse(-1L);
         return user(new AuthenticatedUser(id, name, "unused-password", true, role));
+    }
+
+    // Extra fields such as another employee's ID are sent on purpose: the server must ignore them.
+    protected MockHttpServletRequestBuilder preferenceRequest(String timePreference, String... extraFields) {
+        StringBuilder body = new StringBuilder("{\"timePreference\": \"" + timePreference + "\"");
+        for (int i = 0; i + 1 < extraFields.length; i += 2) {
+            body.append(", \"").append(extraFields[i]).append("\": \"").append(extraFields[i + 1]).append("\"");
+        }
+        return put("/api/sharing-shop/time-preference")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(body.append("}").toString());
+    }
+
+    protected MockHttpServletRequestBuilder scheduleRequest(Object date, String attendance) {
+        return put("/api/schedule/days/" + date)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"attendance\": \"" + attendance + "\"}");
+    }
+
+    protected MockHttpServletRequestBuilder periodRequest(String url, String serviceStartDate, String serviceEndDate) {
+        String start = serviceStartDate == null ? "null" : "\"" + serviceStartDate + "\"";
+        String end = serviceEndDate == null ? "null" : "\"" + serviceEndDate + "\"";
+        return put(url)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"serviceStartDate\": " + start + ", \"serviceEndDate\": " + end + "}");
+    }
+
+    protected MockHttpServletRequestBuilder adminLeaveRequest(Object employeeId, Object date, String attendance) {
+        return put("/api/admin/employees/" + employeeId + "/leave/" + date)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"attendance\": \"" + attendance + "\"}");
+    }
+
+    protected MockHttpServletRequestBuilder supportRosterRequest(Map<LocalDate, List<Long>> changes) {
+        LocalDate first = changes.keySet().iterator().next();
+        String days = changes.entrySet().stream()
+                .map(change -> "{\"date\": \"" + change.getKey() + "\", \"employeeIds\": " + change.getValue() + "}")
+                .collect(java.util.stream.Collectors.joining(", "));
+        return put("/api/admin/cafeteria-support/" + YearMonth.from(first))
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"days\": [" + days + "]}");
+    }
+
+    protected MockHttpServletRequestBuilder loginRequest(String name, String password) {
+        try {
+            return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/session")
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of("name", name, "password", password)));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     protected Long employeeId(String name) {

@@ -20,7 +20,7 @@
 | 로그인·권한·본인 확인 | [SecurityFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SecurityFeatureTest.java) | 9 |
 | enum 활동·가입·참여 제한 | [ActivityFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/ActivityFeatureTest.java) | 7 |
 | 활동 전용 배정기가 없는 활동의 업무 미생성 | [ActivityAllocatorFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/ActivityAllocatorFeatureTest.java) | 1 |
-| 메뉴·전체 휴가 일정·휴일 달력·결과 공개·공통 오류 화면 | [NavigationFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/NavigationFeatureTest.java) | 6 |
+| 관리자 API·전체 휴가 일정·휴일 달력·결과 공개·공통 오류 문구 | [NavigationFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/NavigationFeatureTest.java) | 6 |
 | 출근 상태별 오전·오후 배정과 근무 시간 | [AttendanceTest](../src/test/java/com/jangbokhuman/workshare/attendance/AttendanceTest.java) | 5 |
 | 인원 배분·선호도 정책 | [PreferenceShiftAllocationPolicyTest](../src/test/java/com/jangbokhuman/workshare/activity/sharingshop/PreferenceShiftAllocationPolicyTest.java) | 19 |
 | 활동 가입 자격 정책 | [ActivityRegistrationPolicyTest](../src/test/java/com/jangbokhuman/workshare/activity/ActivityRegistrationPolicyTest.java) | 3 |
@@ -192,10 +192,10 @@
 - 로그인한 직원과 관리자가 선택한 날짜의 직원별 휴가 종류를 조회한다. `teamLeaveCalendarShowsOnlyLeaveForTheSelectedDate`
 
 - 관리자 메뉴는 선택한 기능만 보여주고 직원이 없어도 열 수 있다: `adminMenuRendersOnlyTheSelectedFeatureIncludingEmptyEmployeeState`
-- 직원 햄버거 메뉴에서 날짜 카드·본인 휴가·프로필로 이동한다: `staffMenuOpensSharingCardsAndOwnLeaveCalendarAcrossStaffPages`
+- 직원과 관리자 모두 서버 기준 오늘 날짜와 마감 시각을 받는다: `todayAndDeadlinesComeFromTheServerClock`
 - 08:50 전에는 예정 인원만 보여주고 이후 저장된 배정 결과를 공개한다: `sharingApiPreviewsCountsAndRevealsPersistedAssignmentsAtEightFifty`
 - 배정 지연은 준비 중으로 표시하고 토·일·사유 없는 휴일에는 배정하지 않는다: `sharingApiHandlesDelayedSchedulerWeekendsAndBlankHolidayReasons`
-- 예상하지 못한 서버 오류는 원인을 짐작하지 않고 공통 오류 화면으로 안내한다: `unexpectedServerErrorsShowTheCommonRetryPage`
+- 예상하지 못한 서버 오류는 원인을 짐작하지 않고 공통 문구로 안내한다: `unexpectedServerErrorsShowTheCommonRetryMessage`
 
 ## 동시 저장·행 잠금 기능 검증
 

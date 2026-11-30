@@ -87,13 +87,13 @@ React 화면(`frontend/`)은 서버 배포가 끝난 뒤 Cloudflare Pages에 올
 | 저장소 시크릿 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Pages 편집 권한이 있는 API 토큰과 계정 ID |
 | Pages 환경 변수 | `API_ORIGIN` | Cloudflare Tunnel로 연 Spring 서버 주소(예: `https://api.example.com`) |
 
-운영 도메인은 Pages 프로젝트에 연결합니다. Pages가 React 화면을 보여주고, 나머지 주소(`/api/*`와 아직 옮기지 않은 화면)는 `API_ORIGIN`으로 넘깁니다. 구조는 [프론트 분리 계획](docs/frontend-migration.md)에 있습니다.
+운영 도메인은 Pages 프로젝트에 연결합니다. Pages가 React 화면을 보여주고, `/api/*`는 `API_ORIGIN`으로 넘깁니다. Spring 서버는 API만 답하므로 운영 도메인을 Pages로 옮긴 뒤에 이 버전을 배포해야 합니다. 구조는 [프론트 분리 계획](docs/frontend-migration.md)에 있습니다.
 
 ### 개발
 
 DB만 `docker compose up -d mysql`로 띄우고 `./mvnw spring-boot:run`으로 실행합니다. 테스트는 H2를 씁니다.
 
-React 화면은 Node 22와 pnpm으로 띄웁니다. 개발 서버(http://localhost:5173)가 React 화면은 직접 보여주고 나머지는 Spring(기본 8080, `WORKSHARE_API_ORIGIN`으로 변경)으로 넘깁니다.
+화면은 Node 22와 pnpm으로 띄웁니다. 개발 서버(http://localhost:5173)가 화면을 보여주고 `/api`는 Spring(기본 8080, `WORKSHARE_API_ORIGIN`으로 변경)으로 넘깁니다.
 
 ```bash
 cd frontend && pnpm install && pnpm dev

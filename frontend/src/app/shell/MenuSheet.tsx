@@ -8,7 +8,9 @@ import { getErrorMessage } from "@/shared/api";
 import { AppLink } from "@/shared/ui/AppLink";
 import { notify } from "@/shared/ui/notify";
 
+import { InstallGuideDialog } from "./InstallGuideDialog";
 import { getMenu, isCurrent, isMenuGroup, type MenuLink } from "./menu";
+import { useInstall } from "./useInstall";
 import styles from "./MenuSheet.module.css";
 
 interface MenuSheetProps {
@@ -18,6 +20,8 @@ interface MenuSheetProps {
 
 export function MenuSheet({ session, pathname }: MenuSheetProps) {
   const [open, setOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const installer = useInstall();
   const logout = useLogout();
   const navigate = useNavigate();
   const menu = getMenu(session);
@@ -91,6 +95,20 @@ export function MenuSheet({ session, pathname }: MenuSheetProps) {
                 ),
               )}
             </Accordion.Root>
+            {installer.available && (
+              <button
+                type="button"
+                className={styles.item}
+                onClick={() => {
+                  close();
+                  void installer.install().then((prompted) => {
+                    if (!prompted) setGuideOpen(true);
+                  });
+                }}
+              >
+                홈 화면에 추가
+              </button>
+            )}
           </nav>
           <div className={styles.footer}>
             {session.role === "ADMIN" && (
@@ -118,6 +136,7 @@ export function MenuSheet({ session, pathname }: MenuSheetProps) {
           </div>
         </Dialog.Content>
       </Dialog.Portal>
+      <InstallGuideDialog open={guideOpen} guide={installer.guide} ios={installer.ios} onOpenChange={setGuideOpen} />
     </Dialog.Root>
   );
 }

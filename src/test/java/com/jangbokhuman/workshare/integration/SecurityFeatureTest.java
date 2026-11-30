@@ -36,24 +36,22 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("직원 로그인은 세션이 없어도 유지되고 로그아웃과 비밀번호 변경을 반영한다")
     void staffLoginSurvivesSessionExpiry() throws Exception {
         register("홍길동");
-        MvcResult login = mockMvc.perform(post("/login").with(csrf())
-                        .param("name", "홍길동")
-                        .param("password", "staff-password"))
-                .andExpect(redirectedUrl("/sharing-shop"))
+        MvcResult login = mockMvc.perform(loginRequest("홍길동", "staff-password").with(csrf()))
+                .andExpect(status().isOk())
                 .andExpect(cookie().maxAge("remember-me", (int) Duration.ofDays(90).toSeconds()))
                 .andExpect(cookie().httpOnly("remember-me", true))
                 .andReturn();
         Cookie rememberMe = login.getResponse().getCookie("remember-me");
 
-        mockMvc.perform(get("/employees/me").cookie(rememberMe))
-                .andExpect(redirectedUrl("/employees/" + employeeId("홍길동")));
-        mockMvc.perform(post("/logout").cookie(rememberMe).with(csrf()))
-                .andExpect(redirectedUrl("/login?logout"))
+        mockMvc.perform(get("/api/session").cookie(rememberMe))
+                .andExpect(jsonPath("$.employeeId").value(employeeId("홍길동")));
+        mockMvc.perform(delete("/api/session").cookie(rememberMe).with(csrf()))
+                .andExpect(status().isNoContent())
                 .andExpect(cookie().maxAge("remember-me", 0));
 
         rosterService.changePassword(employeeId("홍길동"), "staff-password", "Changed2!", "Changed2!");
-        mockMvc.perform(get("/employees/me").cookie(rememberMe))
-                .andExpect(redirectedUrl("http://localhost/login"));
+        mockMvc.perform(get("/api/session").cookie(rememberMe))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -61,30 +59,24 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     void authenticatedTemplatesAndRoleRestrictionsAndCsrfAndOwnRequests() throws Exception {
         register("홍길동");
         register("김민수");
-        mockMvc.perform(get("/")).andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/login")).andExpect(status().isOk());
-        mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("내 일정")));
-        mockMvc.perform(get("/admin").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/schedule")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/schedule").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("휴가 일정")));
+        mockMvc.perform(get("/api/admin/leave").with(testUser("홍길동", "STAFF")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN")))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
-                                .with(testUser("홍길동", "STAFF"))
-                                .param("attendance", "VACATION")
-                                .param("timePreference", "ANY"))
+                        scheduleRequest(TODAY, "VACATION")
+                                .with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "VACATION")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("attendance", "VACATION")
-                                .param("timePreference", "EVENING")
-                                .param("name", "김민수"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("홍길동")).attendance())
                 .isEqualTo(Attendance.VACATION);
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
@@ -94,9 +86,9 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         assertThat(sharingShopTasks(TODAY))
                 .extracting(SharingShopTaskReader.TaskView::code)
                 .containsExactlyInAnyOrder("MORNING", "EVENING");
-        mockMvc.perform(get("/sharing-shop").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/sharing-shop/days/" + TODAY).with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("shop-week")));
+                .andExpect(jsonPath("$.phase").value("READY"));
     }
 
     @Test
@@ -104,23 +96,17 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     void realFormLoginsAlwaysOpenTheGeneralSharingPage() throws Exception {
         register("홍길동");
         mockMvc.perform(
-                        post("/login")
-                                .with(csrf())
-                                .param("name", "홍길동")
-                                .param("password", "staff-password"))
-                .andExpect(redirectedUrl("/sharing-shop"));
+                        loginRequest("홍길동", "staff-password")
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        post("/login")
-                                .with(csrf())
-                                .param("name", "admin")
-                                .param("password", "test-admin-password-2026"))
-                .andExpect(redirectedUrl("/sharing-shop"));
+                        loginRequest("admin", "test-admin-password-2026")
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        post("/login")
-                                .with(csrf())
-                                .param("name", "홍길동")
-                                .param("password", "wrong-password"))
-                .andExpect(redirectedUrl("/login?error"));
+                        loginRequest("홍길동", "wrong-password")
+                                .with(csrf()))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -129,31 +115,21 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
             throws Exception {
         registerRestaurant("강수진");
         mockMvc.perform(
-                        post("/login")
-                                .with(csrf())
-                                .param("name", "강수진")
-                                .param("password", "staff-password"))
-                .andExpect(redirectedUrl("/sharing-shop"));
-        mockMvc.perform(get("/sharing-shop").with(testUser("강수진", "STAFF")))
+                        loginRequest("강수진", "staff-password")
+                                .with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("강수진", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.not(
-                                                org.hamcrest.Matchers.containsString("시간대 선호도"))));
+                .andExpect(jsonPath("$.canChange").value(false));
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "AFTERNOON_HALF_DAY")
                                 .with(testUser("강수진", "STAFF"))
-                                .with(csrf())
-                                .param("attendance", "AFTERNOON_HALF_DAY"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
+                        preferenceRequest("MORNING")
                                 .with(testUser("강수진", "STAFF"))
-                                .with(csrf())
-                                .param("activityCode", Activity.SHARING_SHOP.getCode())
-                                .param("date", TODAY.toString())
-                                .param("timePreference", "MORNING"))
+                                .with(csrf()))
                 .andExpect(status().isForbidden());
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("강수진")).attendance())
                 .isEqualTo(Attendance.AFTERNOON_HALF_DAY);
@@ -196,57 +172,27 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         register("김민수");
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
-                                .with(testUser("홍길동", "STAFF"))
-                                .param("activityCode", "PROGRAM")
-                                .param("date", TODAY.toString())
-                                .param("timePreference", "EVENING"))
+                        preferenceRequest("EVENING")
+                                .with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
+                        preferenceRequest("EVENING", "name", "김민수")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("activityCode", "PROGRAM")
-                                .param("date", TODAY.toString())
-                                .param("timePreference", "EVENING")
-                                .param("name", "김민수"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         assertThat(sharingShopTimePreferenceService.getTimePreference(employeeId("홍길동")))
                 .isEqualTo(Preference.EVENING);
         assertThat(sharingShopTimePreferenceService.getTimePreference(employeeId("김민수")))
                 .isEqualTo(Preference.ANY);
-        mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.not(
-                                                org.hamcrest.Matchers.containsString(
-                                                        "name=\"timePreference\""))));
-        mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("선호 시간대")))
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.containsString(
-                                                "name=\"timePreference\"")))
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.not(
-                                                org.hamcrest.Matchers.containsString(
-                                                        "name=\"date\""))));
+                .andExpect(jsonPath("$.timePreference").value("EVENING"));
+        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("admin", "ADMIN")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/activities").with(testUser("admin", "ADMIN")))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        get("/admin/activities")
-                                
-                                .param("activityCode", "PROGRAM")
-                                .with(testUser("admin", "ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content().string(org.hamcrest.Matchers.containsString("activity-album")));
-        mockMvc.perform(
-                        post("/admin/activities/PROGRAM/permissions")
+                        post("/api/admin/activities/PROGRAM/permissions")
                                 .with(testUser("홍길동", "STAFF"))
                                 .with(csrf())
                                 .param("workGroupCode", "GENERAL")
@@ -259,51 +205,10 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
     void generalPagesNeverExposeAdminNavigationEvenForAdminAccounts() throws Exception {
         register("홍길동");
         Long id = employeeRepository.findByName("홍길동").orElseThrow().getId();
-        for (org.springframework.test.web.servlet.request.RequestPostProcessor account :
-                List.of(testUser("홍길동", "STAFF"), testUser("admin", "ADMIN"))) {
-            for (String path :
-                    List.of("/leave", "/sharing-shop", "/employees", "/employees/" + id)) {
-                String html =
-                        mockMvc.perform(get(path).param("management", "true").with(account))
-                                .andExpect(status().isOk())
-                                .andReturn()
-                                .getResponse()
-                                .getContentAsString();
-                assertThat(html)
-                        .contains("id=\"staff-menu\"", "aria-label=\"메뉴 열기\"")
-                        .doesNotContain(
-                                "href=\"/admin",
-                                "action=\"/admin",
-                                "id=\"admin-menu\"",
-                                "class=\"admin-role\"",
-                                "관리 메뉴 열기");
-            }
+        for (String path : List.of("/api/admin/leave", "/api/admin/employees/" + id, "/api/admin/activities/SHARING_SHOP")) {
+            mockMvc.perform(get(path).with(testUser("홍길동", "STAFF"))).andExpect(status().isForbidden());
+            mockMvc.perform(get(path).with(testUser("admin", "ADMIN"))).andExpect(status().isOk());
         }
-        for (String path :
-                List.of(
-                        "/admin/leave",
-                        "/admin/sharing-shop",
-                        "/admin/employees/" + id,
-                        "/admin/activities/SHARING_SHOP")) {
-            mockMvc.perform(get(path).with(testUser("홍길동", "STAFF")))
-                    .andExpect(status().isForbidden());
-            String html =
-                    mockMvc.perform(get(path).with(testUser("admin", "ADMIN")))
-                            .andExpect(status().isOk())
-                            .andReturn()
-                            .getResponse()
-                            .getContentAsString();
-            assertThat(html)
-                    .contains("id=\"admin-menu\"")
-                    .doesNotContain("id=\"staff-menu\"", "class=\"admin-role\"");
-        }
-        mockMvc.perform(get("/admin/sharing-shop").with(testUser("admin", "ADMIN")))
-                .andExpect(model().attribute("management", true));
-        mockMvc.perform(
-                        get("/sharing-shop")
-                                .param("management", "true")
-                                .with(testUser("admin", "ADMIN")))
-                .andExpect(model().attribute("management", false));
     }
 
     @Test
@@ -312,44 +217,32 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
             throws Exception {
         register("홍길동");
         MockHttpServletRequest anonymousRequest =
-                mockMvc.perform(get("/admin"))
-                        .andExpect(redirectedUrl("http://localhost/login"))
+                mockMvc.perform(get("/api/admin/leave"))
+                        .andExpect(status().isUnauthorized())
                         .andReturn()
                         .getRequest();
         MockHttpSession session =
                 (org.springframework.mock.web.MockHttpSession) anonymousRequest.getSession(false);
         mockMvc.perform(
-                        post("/login")
+                        loginRequest("admin", "test-admin-password-2026")
                                 .session(session)
-                                .with(csrf())
-                                .param("name", "admin")
-                                .param("password", "test-admin-password-2026"))
-                .andExpect(redirectedUrl("/sharing-shop"));
-        mockMvc.perform(get("/admin/leave").session(session)).andExpect(status().isOk());
-        mockMvc.perform(get("/sharing-shop").session(session))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.not(
-                                                org.hamcrest.Matchers.containsString(
-                                                        "id=\"admin-menu\""))));
+                                .with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/leave").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/session").session(session))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
         MvcResult staffLogin =
                 mockMvc.perform(
-                                post("/login")
-                                        .with(csrf())
-                                        .param("name", "홍길동")
-                                        .param("password", "staff-password"))
-                        .andExpect(redirectedUrl("/sharing-shop"))
+                                loginRequest("홍길동", "staff-password")
+                                        .with(csrf()))
+                        .andExpect(status().isOk())
                         .andReturn();
         MockHttpSession staffSession =
                 (org.springframework.mock.web.MockHttpSession)
                         staffLogin.getRequest().getSession(false);
-        mockMvc.perform(get("/admin").session(staffSession)).andExpect(status().isForbidden());
-        mockMvc.perform(get("/admin/sharing-shop").session(staffSession))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/leave").session(staffSession)).andExpect(status().isForbidden());
         mockMvc.perform(
-                        post("/admin/employees")
+                        post("/api/admin/employees")
                                 .session(staffSession)
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
@@ -364,11 +257,9 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         Long otherId = employeeId("김민수");
         MvcResult login =
                 mockMvc.perform(
-                                post("/login")
-                                        .with(csrf())
-                                        .param("name", "홍길동")
-                                        .param("password", "staff-password"))
-                        .andExpect(redirectedUrl("/sharing-shop"))
+                                loginRequest("홍길동", "staff-password")
+                                        .with(csrf()))
+                        .andExpect(status().isOk())
                         .andReturn();
         MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
         SecurityContext securityContext =
@@ -384,28 +275,20 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
         assertThat(authenticatedUser.getPassword()).isNull();
 
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "AFTERNOON_HALF_DAY")
                                 .session(session)
-                                .with(csrf())
-                                .param("attendance", "AFTERNOON_HALF_DAY")
-                                .param("employeeId", String.valueOf(otherId))
-                                .param("name", "김민수"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
+                        preferenceRequest("MORNING", "employeeId", String.valueOf(otherId), "name", "김민수")
                                 .session(session)
-                                .with(csrf())
-                                .param("date", TODAY.toString())
-                                .param("activityCode", Activity.SHARING_SHOP.getCode())
-                                .param("timePreference", "MORNING")
-                                .param("employeeId", String.valueOf(otherId))
-                                .param("name", "김민수"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         mockMvc.perform(
-                        get("/employees/me")
+                        get("/api/session")
                                 .session(session)
                                 .param("employeeId", String.valueOf(otherId)))
-                .andExpect(redirectedUrl("/employees/" + selfId));
+                .andExpect(jsonPath("$.employeeId").value(selfId));
 
         assertThat(
                         leaveRequestRepository

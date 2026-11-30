@@ -14,6 +14,7 @@ import com.jangbokhuman.workshare.employee.EmployeePhotoRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -243,7 +244,7 @@ public class SharingShopQueryService {
         }
     }
 
-    public record Member(Long id, String name, String attendance, Long photoVersion) {}
+    public record Member(Long id, String name, String attendance, @Nullable Long photoVersion) {}
 
     public record Day(
             LocalDate date,

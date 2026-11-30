@@ -1,0 +1,106 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  /* Fills the screen below the shell's padding so the empty space under a short list can still be dragged. */
+  min-height: calc(100dvh - 66px - var(--safe-top) - var(--safe-bottom));
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin-top: 18px;
+}
+
+.dateTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dateTitle h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.today {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-soft);
+  color: var(--color-green);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.today::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Looking at a day before today, the arrow points ahead to it. */
+.todayAhead {
+  flex-direction: row;
+}
+
+.today:not(.todayAhead) {
+  flex-direction: row-reverse;
+  padding: 0 14px 0 12px;
+}
+
+.today:not(.todayAhead)::after {
+  transform: rotate(-135deg);
+}
+
+.content {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 14px;
+  margin-top: 14px;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.25s;
+}
+
+.dragging {
+  transition: none;
+}
+
+.entering {
+  animation: slide-next 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.entering[data-direction="prev"] {
+  animation-name: slide-prev;
+}
+
+@keyframes slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}

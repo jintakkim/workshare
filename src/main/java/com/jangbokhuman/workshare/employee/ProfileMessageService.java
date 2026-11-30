@@ -6,6 +6,7 @@ import com.jangbokhuman.workshare.common.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -117,9 +118,9 @@ public class ProfileMessageService {
             Long id,
             String content,
             boolean anonymous,
-            Long authorId,
-            String authorName,
-            Long authorPhotoVersion,
+            @Nullable Long authorId,
+            @Nullable String authorName,
+            @Nullable Long authorPhotoVersion,
             LocalDateTime writtenAt,
             boolean edited,
             boolean mine,

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "@tanstack/react-router";
 import { clsx } from "clsx";
 import { useState, type SyntheticEvent } from "react";
 import { useForm } from "react-hook-form";
@@ -6,7 +7,6 @@ import { z } from "zod";
 
 import welfareCenter from "@/assets/images/welfare-center.webp";
 import { getErrorMessage } from "@/shared/api";
-import { leaveTo } from "@/shared/lib/browser";
 import { PasswordInput } from "@/shared/ui/PasswordInput";
 import { notify } from "@/shared/ui/notify";
 
@@ -23,6 +23,7 @@ type CredentialsForm = z.infer<typeof credentialsSchema>;
 
 export function LoginPage() {
   const login = useLogin();
+  const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
   const [artReady, setArtReady] = useState(false);
   const { register, handleSubmit } = useForm<CredentialsForm>({
@@ -30,14 +31,14 @@ export function LoginPage() {
     shouldFocusError: true,
   });
 
-  // The next screen is still a Spring page, so the loading line stays up until the browser leaves.
+  // The loading line stays up until the first screen has loaded and replaced this one.
   const signingIn = login.isPending || login.isSuccess;
 
   const submit = handleSubmit(
     (credentials) => {
       login.mutate(credentials, {
         onSuccess: (session) => {
-          leaveTo(getHomePath(session));
+          void navigate({ to: getHomePath(session), replace: true });
         },
         onError: (error) => {
           setFailed(true);

@@ -47,6 +47,23 @@ describe("Pages 프록시", () => {
     expect(await proxied?.text()).toBe(JSON.stringify({ name: "홍길동" }));
   });
 
+  it("React 화면 주소라도 페이지 요청이 아니면 Spring으로 넘긴다", async () => {
+    const { env, assets } = createEnv();
+    const origin = vi.fn<(request: Request) => Promise<Response>>(() =>
+      Promise.resolve(new Response(null, { status: 302 })),
+    );
+
+    await handleRequest(new Request("https://work.example.test/logout", { method: "POST" }), env, origin);
+    await handleRequest(
+      new Request("https://work.example.test/login", { method: "POST", body: "name=a" }),
+      env,
+      origin,
+    );
+
+    expect(assets).not.toHaveBeenCalled();
+    expect(origin).toHaveBeenCalledTimes(2);
+  });
+
   it("Spring의 리다이렉트는 따라가지 않고 브라우저에 그대로 돌려준다", async () => {
     const { env } = createEnv();
     const origin = vi.fn(() =>
@@ -55,7 +72,7 @@ describe("Pages 프록시", () => {
       ),
     );
 
-    const response = await handleRequest(new Request("https://work.example.test/pay"), env, origin);
+    const response = await handleRequest(new Request("https://work.example.test/api/session"), env, origin);
 
     expect(response.status).toBe(302);
     expect(response.headers.get("Location")).toBe("/login");

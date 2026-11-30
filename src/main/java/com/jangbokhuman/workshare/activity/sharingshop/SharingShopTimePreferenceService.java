@@ -10,6 +10,7 @@ import com.jangbokhuman.workshare.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.event.EventListener;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,5 +62,5 @@ public class SharingShopTimePreferenceService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "등록된 직원이 없습니다."));
     }
 
-    public record Settings(Preference timePreference, boolean canChange, String reason) {}
+    public record Settings(Preference timePreference, boolean canChange, @Nullable String reason) {}
 }

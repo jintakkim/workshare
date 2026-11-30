@@ -1,0 +1,69 @@
+.viewport {
+  margin: 8px -16px 0;
+  padding: 8px 0 12px;
+  overflow: hidden;
+  perspective: 800px;
+  cursor: grab;
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  touch-action: pan-y pinch-zoom;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.container {
+  display: flex;
+  transform-style: preserve-3d;
+}
+
+.slide {
+  flex: 0 0 80px;
+  min-width: 0;
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.day:focus,
+.day:focus-visible {
+  outline: none;
+}
+
+.day span {
+  color: var(--color-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.day strong {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekend strong {
+  color: #9aa69c;
+}
+
+.day[aria-pressed="true"] span,
+.day[aria-pressed="true"] strong {
+  color: var(--color-ink);
+}
+
+.day[aria-pressed="true"] strong {
+  font-size: 42px;
+}

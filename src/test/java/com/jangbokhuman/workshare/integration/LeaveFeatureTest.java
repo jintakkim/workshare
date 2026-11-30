@@ -23,6 +23,8 @@ import java.util.concurrent.*;
 
 @DisplayName("휴가·근무일·입력 마감")
 class LeaveFeatureTest extends BusinessFeatureTestSupport {
+    private static final String TODAY_ATTENDANCE = "$[*].cells[?(@.date == '2026-11-04')].attendance";
+
     @Test
     @DisplayName("휴가는 당일 08:49부터 마감하며 나눔가게 시간대 선호도는 날짜와 무관하게 유지한다")
     void exactCutoffAndFutureBookingsAndCancellation() {
@@ -86,15 +88,15 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
         register("홍길동");
         YearMonth serviceStart = YearMonth.from(employeeRepository.findById(employeeId("홍길동")).orElseThrow().getActiveFrom());
 
-        String calendar = mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
+        String calendar = mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(calendar)
-                .contains("data-month=\"" + serviceStart + "\"", "data-month=\"2026-11\"", "data-month=\"2027-02\"")
-                .doesNotContain("data-month=\"" + serviceStart.minusMonths(1) + "\"", "data-month=\"2027-03\"");
+                .contains("\"month\":\"" + serviceStart + "\"", "\"month\":\"2026-11\"", "\"month\":\"2027-02\"")
+                .doesNotContain("\"month\":\"" + serviceStart.minusMonths(1) + "\"", "\"month\":\"2027-03\"");
 
-        mockMvc.perform(put("/leave/2027-03-01").with(testUser("홍길동", "STAFF")).with(csrf()).param("attendance", "VACATION"))
-                .andExpect(flash().attribute("error", "내 일정은 3개월 뒤 달까지만 미리 넣을 수 있어요."));
+        mockMvc.perform(scheduleRequest("2027-03-01", "VACATION").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(jsonPath("$.detail").value("내 일정은 3개월 뒤 달까지만 미리 넣을 수 있어요."));
         assertThat(leaveCalendarService.getCalendar(LocalDate.parse("2027-03-01"), employeeId("홍길동")).attendance())
                 .isEqualTo(Attendance.WORK);
     }
@@ -103,29 +105,17 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
     @DisplayName("브라우저 언어와 무관하게 선택한 날짜에 신청을 저장한다")
     void datesInFormsAndRedirectsStayIsoAcrossBrowserLocales() throws Exception {
         register("홍길동");
-        mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")).locale(Locale.KOREAN))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.containsString(
-                                                "action=\"/leave/2026-11-04\"")));
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "WORK")
                                 .with(testUser("홍길동", "STAFF"))
                                 .with(csrf())
-                                .locale(Locale.US)
-                                .param("attendance", "WORK"))
-                .andExpect(
-                        redirectedUrl(
-                                "/leave?date=2026-11-04#day-details"));
+                                .locale(Locale.US))
+                .andExpect(jsonPath("$.day.date").value("2026-11-04"));
         mockMvc.perform(
-                        put("/sharing-shop/time-preference")
+                        preferenceRequest("MORNING")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .locale(Locale.KOREAN)
-                                .param("timePreference", "MORNING"))
-                .andExpect(redirectedUrl("/sharing-shop/time-preference"));
+                                .with(csrf()))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -142,42 +132,37 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                         Attendance.AFTERNOON_HALF_DAY,
                         Attendance.WORK)) {
             mockMvc.perform(
-                            put("/admin/employees/" + String.valueOf(target) + "/leave/" + TODAY.toString())
+                            adminLeaveRequest(target, TODAY, attendance.name())
                                     .with(testUser("admin", "ADMIN"))
-                                    .with(csrf())
-                                    .param("attendance", attendance.name()))
-                    .andExpect(status().is3xxRedirection());
+                                    .with(csrf()))
+                    .andExpect(status().isOk());
             assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
                     .isEqualTo(attendance);
         }
         mockMvc.perform(
-                        put("/admin/employees/" + String.valueOf(target) + "/leave/" + TODAY.toString())
+                        adminLeaveRequest(target, TODAY, "SICK_LEAVE")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("attendance", "SICK_LEAVE"))
+                                .with(csrf()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(
-                        put("/admin/employees/" + String.valueOf(target) + "/leave/" + TODAY.toString())
-                                .with(testUser("admin", "ADMIN"))
-                                .param("attendance", "SICK_LEAVE"))
+                        adminLeaveRequest(target, TODAY, "SICK_LEAVE")
+                                .with(testUser("admin", "ADMIN")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "SICK_LEAVE")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("employeeId", String.valueOf(target))
-                                .param("attendance", "SICK_LEAVE"))
-                .andExpect(status().is3xxRedirection());
+                                .with(csrf()))
+                .andExpect(status().isOk());
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("홍길동")).attendance())
                 .isEqualTo(Attendance.SICK_LEAVE);
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
                 .isEqualTo(Attendance.WORK);
         mockMvc.perform(
-                        get("/admin/leave")
+                        get("/api/admin/leave")
                                 .param("employeeId", String.valueOf(target))
                                 .with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("selectedEmployeeId", target));
+                .andExpect(jsonPath("$.selectedEmployeeId").value(target));
     }
 
     @Test
@@ -204,9 +189,9 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
                                 assertThat(t.assignees())
                                         .extracting(SharingShopTaskReader.AssigneeView::name)
                                         .doesNotContain("김민수"));
-        mockMvc.perform(get("/leave").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/api/schedule").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("병가")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("SICK_LEAVE")));
         LocalDate future = TODAY.plusDays(1);
         holidayService.addHoliday(future, "휴무");
         assertThatThrownBy(() -> leaveRequestService.save(target, future, Attendance.VACATION))
@@ -221,64 +206,35 @@ class LeaveFeatureTest extends BusinessFeatureTestSupport {
         Long id = employeeRepository.findByName("홍길동").orElseThrow().getId();
         Long otherId = employeeRepository.findByName("김민수").orElseThrow().getId();
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "VACATION")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("attendance", "VACATION")
-                                .param("employeeId", String.valueOf(otherId)))
-                .andExpect(
-                        redirectedUrl(
-                                "/leave?date=2026-11-04#day-details"));
-        LeaveCalendarService.LeaveCalendar view =
-                (LeaveCalendarService.LeaveCalendar)
-                        mockMvc.perform(
-                                        get("/leave")
-                                                .param("employeeId", String.valueOf(otherId))
-                                                .with(testUser("홍길동", "STAFF")))
-                                .andExpect(status().isOk())
-                                .andReturn()
-                                .getModelAndView()
-                                .getModel()
-                                .get("view");
-        assertThat(view.myId()).isEqualTo(id);
-        assertThat(view.attendance()).isEqualTo(Attendance.VACATION);
+                                .with(csrf()))
+                .andExpect(jsonPath("$.day.attendance").value("VACATION"));
+        mockMvc.perform(get("/api/schedule").param("employeeId", String.valueOf(otherId)).with(testUser("홍길동", "STAFF")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("VACATION")));
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("김민수")).attendance())
                 .isEqualTo(Attendance.WORK);
         mockMvc.perform(
-                        put("/admin/employees/" + String.valueOf(id) + "/leave/" + TODAY.toString())
+                        adminLeaveRequest(id, TODAY, "SICK_LEAVE")
                                 .with(testUser("admin", "ADMIN"))
-                                .with(csrf())
-                                .param("attendance", "SICK_LEAVE"))
-                .andExpect(status().is3xxRedirection());
-        String adminPage = mockMvc.perform(get("/admin/leave").with(testUser("admin", "ADMIN"))
+                                .with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/leave").with(testUser("admin", "ADMIN"))
                         .param("employeeId", String.valueOf(id)).param("date", TODAY.toString()))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(adminPage).containsPattern("value=\"SICK_LEAVE\" class=\"choice-button is-current\" aria-pressed=\"true\"")
-                .contains("data-submit-on-change")
-                .doesNotContain("근무 상태 저장", "일정 보기</button>", "badge working");
-        mockMvc.perform(get("/leave").with(testUser("홍길동", "STAFF")))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.containsString(
-                                                "data-attendance=\"SICK_LEAVE\"")));
-        mockMvc.perform(get("/leave").with(testUser("김민수", "STAFF")))
-                .andExpect(status().isOk())
-                .andExpect(
-                        content()
-                                .string(
-                                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(
-                                                "data-attendance=\"SICK_LEAVE\""))));
+                .andExpect(jsonPath("$.attendance").value("SICK_LEAVE"))
+                .andExpect(jsonPath("$.editable").value(true));
+        mockMvc.perform(get("/api/schedule").with(testUser("홍길동", "STAFF")))
+                .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("SICK_LEAVE")));
+        mockMvc.perform(get("/api/schedule").with(testUser("김민수", "STAFF")))
+                .andExpect(jsonPath(TODAY_ATTENDANCE).value(org.hamcrest.Matchers.contains("WORK")));
         now("08:49");
         mockMvc.perform(
-                        put("/leave/" + TODAY.toString())
+                        scheduleRequest(TODAY, "WORK")
                                 .with(testUser("홍길동", "STAFF"))
-                                .with(csrf())
-                                .param("attendance", "WORK"))
-                .andExpect(redirectedUrl("/leave?date=2026-11-04#day-details"))
-                .andExpect(flash().attributeExists("error"));
+                                .with(csrf()))
+                .andExpect(status().is4xxClientError());
         assertThat(leaveCalendarService.getCalendar(TODAY, employeeId("홍길동")).attendance())
                 .isEqualTo(Attendance.SICK_LEAVE);
     }

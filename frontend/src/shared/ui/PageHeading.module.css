@@ -1,0 +1,22 @@
+/* Only the title line leaves room for the menu button; rows below it, like the date row, reach the edge. */
+.heading h1 {
+  padding-right: 48px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+
+.heading small {
+  margin-left: 10px;
+  color: var(--color-muted);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+@media (min-width: 840px) {
+  .heading h1 {
+    font-size: 40px;
+  }
+}

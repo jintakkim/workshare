@@ -1,0 +1,102 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #1d1d1bb3;
+}
+
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 51;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 40px - var(--safe-top));
+  padding: 10px 22px calc(24px + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
+  background: var(--color-bg);
+  transform: translateX(-50%);
+}
+
+.grip {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.close {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.overlay[data-state="open"] {
+  animation: fade-in 0.28s ease;
+}
+
+.overlay[data-state="closed"] {
+  animation: fade-out 0.22s ease forwards;
+}
+
+.sheet[data-state="open"] {
+  animation: rise 0.32s var(--ease-out);
+}
+
+.sheet[data-state="closed"] {
+  animation: sink 0.22s var(--ease-in) forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translate(-50%, 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay[data-state],
+  .sheet[data-state] {
+    animation-duration: 0.01s;
+  }
+}

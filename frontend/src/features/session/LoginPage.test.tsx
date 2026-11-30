@@ -2,17 +2,11 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { leaveTo } from "@/shared/lib/browser";
 import { givenSession, renderApp, staffSession } from "@/test/render";
 import { server } from "@/test/server";
 
-vi.mock("@/shared/lib/browser", () => ({ leaveTo: vi.fn() }));
-
 describe("로그인", () => {
-  const assign = vi.mocked(leaveTo);
-
   beforeEach(() => {
-    assign.mockClear();
     givenSession(null);
   });
 
@@ -26,16 +20,25 @@ describe("로그인", () => {
         csrfHeader = request.headers.get("X-XSRF-TOKEN");
         return HttpResponse.json(staffSession);
       }),
+      http.get("*/api/today", () =>
+        HttpResponse.json({
+          date: "2026-11-04",
+          serverNow: new Date().toISOString(),
+          leaveCutoff: "08:49:00",
+          cafeteriaSupportCutoff: "08:49:00",
+          allocationResultTime: "08:50:00",
+        }),
+      ),
+      http.get("*/api/sharing-shop/days/:date", () => new HttpResponse(null, { status: 500 })),
     );
-    const { user } = await renderApp("/login");
+    const { user, router } = await renderApp("/login");
 
     await user.type(screen.getByLabelText("이름"), "홍길동");
     await user.type(screen.getByLabelText("비밀번호"), "staff-password");
     await user.click(screen.getByRole("button", { name: "로그인" }));
 
-    expect(await screen.findByText("업무 일정을 불러오는 중…")).toBeInTheDocument();
     await waitFor(() => {
-      expect(assign).toHaveBeenCalledWith("/sharing-shop");
+      expect(router.state.location.pathname).toBe("/sharing-shop");
     });
     expect(received).toEqual({ name: "홍길동", password: "staff-password" });
     expect(csrfHeader).toBe("token-from-cookie");
@@ -55,7 +58,6 @@ describe("로그인", () => {
 
     expect(await screen.findByText("이름 또는 비밀번호를 확인해주세요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "로그인" })).toBeEnabled();
-    expect(assign).not.toHaveBeenCalled();
   });
 
   it("빈 칸이 있으면 보내지 않고 빈 칸으로 커서를 옮긴다", async () => {

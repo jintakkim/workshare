@@ -16,12 +16,14 @@ export function isMenuGroup(entry: MenuEntry): entry is MenuGroup {
   return "items" in entry;
 }
 
+const TIME_PREFERENCE_HREF = "/sharing-shop/time-preference";
+
 const staffMenu: MenuEntry[] = [
   {
     label: "나눔가게 활동",
     items: [
       { label: "배정", href: "/sharing-shop" },
-      { label: "선호 시간대", href: "/sharing-shop/time-preference" },
+      { label: "선호 시간대", href: TIME_PREFERENCE_HREF },
       { label: "선정 기준", href: "/sharing-shop/allocation-rules" },
     ],
   },
@@ -34,8 +36,14 @@ const staffMenu: MenuEntry[] = [
   },
   { label: "내 월급 조회", href: "/pay" },
   { label: "전체 일정", href: "/leave/team" },
-  { label: "내 식당지원 일정", href: "/cafeteria-support" },
-  { label: "식당지원표", href: "/cafeteria-support/schedule" },
+  {
+    label: "식당지원",
+    items: [
+      { label: "식당지원표", href: "/cafeteria-support/schedule" },
+      { label: "내 식당지원 일정", href: "/cafeteria-support" },
+      { label: "식당지원 교환", href: "/cafeteria-support/exchange" },
+    ],
+  },
   { label: "직원 프로필", href: "/employees" },
   { label: "내 프로필", href: "/employees/me" },
 ];
@@ -57,7 +65,12 @@ const adminMenu: MenuEntry[] = [
 ];
 
 export function getMenu(session: Session): MenuEntry[] {
-  return session.role === "ADMIN" ? adminMenu : staffMenu;
+  if (session.role === "ADMIN") return adminMenu;
+  if (session.sharingShopMember) return staffMenu;
+  // Only sharing shop members pick a preferred shift, so the others do not see the screen in the menu.
+  return staffMenu.map((entry) =>
+    isMenuGroup(entry) ? { ...entry, items: entry.items.filter((item) => item.href !== TIME_PREFERENCE_HREF) } : entry,
+  );
 }
 
 export function isCurrent(link: MenuLink, pathname: string): boolean {

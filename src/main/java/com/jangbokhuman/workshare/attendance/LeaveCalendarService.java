@@ -13,6 +13,7 @@ import com.jangbokhuman.workshare.employee.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -106,6 +107,13 @@ public class LeaveCalendarService {
         return months;
     }
 
+    public Optional<DayCell> findScheduleDay(Long employeeId, LocalDate date) {
+        return getScheduleMonths(employeeId).stream()
+                .flatMap(month -> month.cells().stream())
+                .filter(cell -> cell.date().equals(date))
+                .findFirst();
+    }
+
     private Map<LocalDate, String> findHolidayNames(CalendarMonth calendarMonth) {
         return holidayRepository.findByDateBetweenOrderByDate(calendarMonth.getGridStart(), calendarMonth.getGridEnd()).stream()
                 .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
@@ -121,7 +129,7 @@ public class LeaveCalendarService {
                 && employee.map(found -> found.isActiveOn(date)).orElse(false);
     }
 
-    public record DayCell(LocalDate date, boolean today, boolean off, String holiday, Attendance attendance, boolean editable) {}
+    public record DayCell(LocalDate date, boolean today, boolean off, @Nullable String holiday, Attendance attendance, boolean editable) {}
 
     public record ScheduleMonth(YearMonth month, int leadingBlanks, List<DayCell> cells) {}
 

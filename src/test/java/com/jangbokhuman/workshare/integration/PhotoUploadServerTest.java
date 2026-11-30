@@ -64,37 +64,36 @@ class PhotoUploadServerTest {
                 .cookieHandler(new CookieManager())
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
-        String loginForm = "name=" + URLEncoder.encode(name, StandardCharsets.UTF_8)
-                + "&password=" + STAFF_PASSWORD
-                + "&_csrf=" + findCsrf(get("/login").body());
+        get("/api/session");
         client.send(
-                HttpRequest.newBuilder(uri("/login"))
-                        .header("Content-Type", "application/x-www-form-urlencoded")
-                        .POST(HttpRequest.BodyPublishers.ofString(loginForm))
+                HttpRequest.newBuilder(uri("/api/session"))
+                        .header("Content-Type", "application/json")
+                        .header("X-XSRF-TOKEN", findXsrfCookie())
+                        .POST(HttpRequest.BodyPublishers.ofString("{\"name\": \"" + name + "\", \"password\": \"" + STAFF_PASSWORD + "\"}"))
                         .build(),
                 HttpResponse.BodyHandlers.discarding()
         );
     }
 
     @Test
-    @DisplayName("2MB가 넘는 휴대폰 사진도 저장하고 프로필로 돌아간다")
+    @DisplayName("2MB가 넘는 휴대폰 사진도 저장한다")
     void savesPhotosLargerThanTwoMegabytes() throws Exception {
         byte[] photo = createNoisePng(1200, 1000);
         assertThat(photo.length).isGreaterThan(3 * 1024 * 1024);
 
         HttpResponse<String> upload = uploadPhoto(photo, "photo.png", "image/png");
 
-        assertThat(upload.headers().firstValue("Location")).hasValue("/employees/" + employeeId);
+        assertThat(upload.statusCode()).isEqualTo(200);
         assertThat(employeePhotoRepository.existsById(employeeId)).isTrue();
     }
 
     @Test
-    @DisplayName("업로드 한도를 넘으면 일정 화면이 아니라 프로필로 돌아가 이유를 보여준다")
+    @DisplayName("업로드 한도를 넘으면 413과 이유를 돌려준다")
     void returnsToTheProfileWhenThePhotoIsTooLarge() throws Exception {
         HttpResponse<String> upload = uploadPhoto(new byte[17 * 1024 * 1024], "huge.jpg", "image/jpeg");
 
-        assertThat(upload.headers().firstValue("Location")).hasValue("/employees/" + employeeId);
-        assertThat(get("/employees/" + employeeId).body()).contains("사진은 15MB 이하");
+        assertThat(upload.statusCode()).isEqualTo(413);
+        assertThat(upload.body()).contains("사진은 15MB 이하");
         assertThat(employeePhotoRepository.existsById(employeeId)).isFalse();
     }
 
@@ -105,46 +104,24 @@ class PhotoUploadServerTest {
 
         uploadPhoto(sideways, "sideways.jpg", "image/jpeg");
 
-        BufferedImage saved = ImageIO.read(new ByteArrayInputStream(get("/employees/" + employeeId + "/photo").bodyAsBytes()));
+        BufferedImage saved = ImageIO.read(new ByteArrayInputStream(get("/api/employees/" + employeeId + "/photo").bodyAsBytes()));
         assertThat(saved.getWidth()).isEqualTo(200);
         assertThat(saved.getHeight()).isEqualTo(400);
     }
 
-    @Test
-    @DisplayName("저장 뒤 돌아가는 주소는 상대 경로라 https 화면에서 한 번만 저장된다")
-    void redirectsWithARelativeLocationSoHttpsPagesDoNotPostTwice() throws Exception {
-        String recipientName = "직원" + NAME_SUFFIXES.charAt(NEXT_NAME.getAndIncrement());
-        rosterService.registerEmployee(recipientName, STAFF_PASSWORD, "GENERAL");
-        Long recipientId = employeeRepository.findByName(recipientName).orElseThrow().getId();
-        String form = "content=" + URLEncoder.encode("고마워요", StandardCharsets.UTF_8)
-                + "&_csrf=" + findCsrf(get("/employees/" + recipientId).body());
-
-        HttpResponse<String> response = client.send(
-                HttpRequest.newBuilder(uri("/employees/" + recipientId + "/messages"))
-                        .header("Content-Type", "application/x-www-form-urlencoded")
-                        .POST(HttpRequest.BodyPublishers.ofString(form))
-                        .build(),
-                HttpResponse.BodyHandlers.ofString()
-        );
-
-        assertThat(response.statusCode()).isEqualTo(302);
-        assertThat(response.headers().firstValue("Location")).hasValue("/employees/" + recipientId);
-    }
-
     private HttpResponse<String> uploadPhoto(byte[] photo, String fileName, String contentType) throws Exception {
-        String token = findCsrf(get("/employees/" + employeeId).body());
+        get("/api/session");
         String boundary = "----workshare-photo";
         ByteArrayOutputStream body = new ByteArrayOutputStream();
-        writeField(body, boundary, "_csrf", token);
-        writeField(body, boundary, "_method", "put");
         body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"" + fileName
                 + "\"\r\nContent-Type: " + contentType + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
         body.write(photo);
         body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         return client.send(
-                HttpRequest.newBuilder(uri("/employees/" + employeeId + "/photo"))
+                HttpRequest.newBuilder(uri("/api/employees/" + employeeId + "/photo"))
                         .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+                        .header("X-XSRF-TOKEN", findXsrfCookie())
+                        .PUT(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
                         .build(),
                 HttpResponse.BodyHandlers.ofString()
         );
@@ -164,12 +141,12 @@ class PhotoUploadServerTest {
         return URI.create("http://localhost:" + port + path);
     }
 
-    private String findCsrf(String html) {
-        Matcher matcher = CSRF.matcher(html);
-        if (!matcher.find()) {
-            throw new IllegalStateException("CSRF 토큰이 없습니다.");
-        }
-        return matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+    private String findXsrfCookie() {
+        return ((CookieManager) client.cookieHandler().orElseThrow()).getCookieStore().getCookies().stream()
+                .filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
+                .map(java.net.HttpCookie::getValue)
+                .findFirst()
+                .orElseThrow();
     }
 
     private byte[] createNoisePng(int width, int height) throws IOException {

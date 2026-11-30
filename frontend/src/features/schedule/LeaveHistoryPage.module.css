@@ -1,0 +1,100 @@
+.page {
+  max-width: 560px;
+}
+
+.summary {
+  margin-top: 22px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stats dd {
+  margin: 4px 0 0;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -1.2px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dd span {
+  margin-left: 3px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hint {
+  margin-top: 12px;
+  color: var(--color-subtle);
+  font-size: 13px;
+}
+
+.empty {
+  margin-top: 32px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.group {
+  margin-top: 34px;
+}
+
+.group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.group h2 span {
+  color: var(--color-subtle);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.entries {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 13px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.year {
+  color: var(--color-subtle);
+  font-size: 13px;
+}
+
+.kind {
+  margin-left: auto;
+  color: var(--color-warm-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.half {
+  color: var(--color-muted);
+}

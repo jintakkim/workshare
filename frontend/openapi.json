@@ -8,6 +8,604 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/sharing-shop/time-preference" : {
+      "get" : {
+        "tags" : [ "sharing-shop-api-controller" ],
+        "operationId" : "getTimePreference",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "sharing-shop-api-controller" ],
+        "operationId" : "saveTimePreference",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimePreferenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schedule/days/{date}" : {
+      "put" : {
+        "tags" : [ "schedule-api-controller" ],
+        "operationId" : "saveDay",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttendanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedDay"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pay/transport-fee" : {
+      "put" : {
+        "tags" : [ "pay-api-controller" ],
+        "operationId" : "changeDailyTransportFee",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransportFeeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/employees/{id}/service-period" : {
+      "put" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "changeServicePeriod",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServicePeriodRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employees/{id}/photo" : {
+      "get" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "getPhoto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "v",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "savePhoto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "photo" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "photo" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employees/{id}/password" : {
+      "put" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "changePassword",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/employees/{id}/messages/{messageId}" : {
+      "put" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "changeMessage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "messageId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MessageView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "deleteMessage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "messageId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MessageView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/holidays/{date}" : {
+      "put" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "saveHoliday",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HolidayName"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "removeHoliday",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/employees/{id}/work-group" : {
+      "put" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "changeWorkGroup",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WorkGroupChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkGroupChanged"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/employees/{employeeId}/leave/{date}" : {
+      "put" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "saveLeave",
+        "parameters" : [ {
+          "name" : "employeeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttendanceChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveSaved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cafeteria-support/{month}" : {
+      "put" : {
+        "tags" : [ "cafeteria-support-admin-api-controller" ],
+        "operationId" : "saveRoster",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RosterChanges"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRoster"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cafeteria-support/requirement" : {
+      "put" : {
+        "tags" : [ "cafeteria-support-admin-api-controller" ],
+        "operationId" : "changeRequiredWorkers",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Requirement"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRoster"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/activities/{code}/members/{employeeId}" : {
+      "put" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "addMember",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "employeeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "removeMember",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "employeeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/session" : {
       "get" : {
         "tags" : [ "session-api-controller" ],
@@ -61,6 +659,282 @@
         }
       }
     },
+    "/api/employees/{id}/messages" : {
+      "get" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "getMessages",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MessageView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "createMessage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MessageView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cafeteria-support/exchange-requests" : {
+      "post" : {
+        "tags" : [ "cafeteria-support-api-controller" ],
+        "operationId" : "requestExchange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExchangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cafeteria-support/exchange-requests/{id}/acceptance" : {
+      "post" : {
+        "tags" : [ "cafeteria-support-api-controller" ],
+        "operationId" : "acceptExchange",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/employees" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getEmployees",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminEmployees"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "registerEmployee",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EmployeeRegistration"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RosterChange"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/employees/{id}/trainings" : {
+      "post" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "saveTrainingDays",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrainingPeriod"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingSaved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/employees/{id}/retirement" : {
+      "post" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "retireEmployee",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RosterChange"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/today" : {
+      "get" : {
+        "tags" : [ "today-api-controller" ],
+        "operationId" : "getToday",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TodayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/team-schedule" : {
+      "get" : {
+        "tags" : [ "schedule-api-controller" ],
+        "operationId" : "getTeamSchedule",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Month"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sharing-shop/days/{date}" : {
       "get" : {
         "tags" : [ "sharing-shop-api-controller" ],
@@ -87,10 +961,857 @@
           }
         }
       }
+    },
+    "/api/schedule" : {
+      "get" : {
+        "tags" : [ "schedule-api-controller" ],
+        "operationId" : "getSchedule",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ScheduleMonth"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pay" : {
+      "get" : {
+        "tags" : [ "pay-api-controller" ],
+        "operationId" : "getPay",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leave-history" : {
+      "get" : {
+        "tags" : [ "schedule-api-controller" ],
+        "operationId" : "getLeaveHistory",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaveHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employees" : {
+      "get" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "getEmployees_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EmployeeView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employees/{id}" : {
+      "get" : {
+        "tags" : [ "employee-api-controller" ],
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cafeteria-support/schedule" : {
+      "get" : {
+        "tags" : [ "cafeteria-support-api-controller" ],
+        "operationId" : "getSchedule_1",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportSchedule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cafeteria-support/exchange" : {
+      "get" : {
+        "tags" : [ "cafeteria-support-api-controller" ],
+        "operationId" : "getExchange",
+        "parameters" : [ {
+          "name" : "sourceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/leave" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getLeave",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "employeeId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLeave"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/holidays" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getHolidays",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HolidayMonth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/employees/{id}" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getEmployee",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminEmployee"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/cafeteria-support" : {
+      "get" : {
+        "tags" : [ "cafeteria-support-admin-api-controller" ],
+        "operationId" : "getRoster",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupportRoster"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/activities" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getActivities",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Card"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/activities/{code}" : {
+      "get" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "getActivity",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cafeteria-support/exchange-requests/{id}" : {
+      "delete" : {
+        "tags" : [ "cafeteria-support-api-controller" ],
+        "operationId" : "dismissExchange",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExchangePage"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
     "schemas" : {
+      "TimePreferenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "timePreference" : {
+            "type" : "string",
+            "enum" : [ "ANY", "MORNING", "EVENING" ]
+          }
+        },
+        "required" : [ "timePreference" ]
+      },
+      "Settings" : {
+        "type" : "object",
+        "properties" : {
+          "timePreference" : {
+            "type" : "string",
+            "enum" : [ "ANY", "MORNING", "EVENING" ]
+          },
+          "canChange" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "canChange", "reason", "timePreference" ]
+      },
+      "AttendanceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          }
+        },
+        "required" : [ "attendance" ]
+      },
+      "DayCell" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "today" : {
+            "type" : "boolean"
+          },
+          "off" : {
+            "type" : "boolean"
+          },
+          "holiday" : {
+            "type" : [ "string", "null" ]
+          },
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "editable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "attendance", "date", "editable", "holiday", "off", "today" ]
+      },
+      "SavedDay" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "$ref" : "#/components/schemas/DayCell"
+          },
+          "warning" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "day", "warning" ]
+      },
+      "TransportFeeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "dailyTransportFee" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "dailyTransportFee" ]
+      },
+      "ServicePeriodRequest" : {
+        "type" : "object",
+        "properties" : {
+          "serviceStartDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "serviceEndDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        },
+        "required" : [ "serviceEndDate", "serviceStartDate" ]
+      },
+      "EmployeeView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "activeFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "inactiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "excludedByAdmin" : {
+            "type" : "boolean"
+          },
+          "workGroupCode" : {
+            "type" : "string"
+          },
+          "workGroupName" : {
+            "type" : "string"
+          },
+          "activityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "photoVersion" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "serviceStatus" : {
+            "$ref" : "#/components/schemas/ServiceStatus"
+          }
+        },
+        "required" : [ "activeFrom", "activityNames", "excludedByAdmin", "id", "inactiveFrom", "name", "photoVersion", "serviceStatus", "workGroupCode", "workGroupName" ]
+      },
+      "Profile" : {
+        "type" : "object",
+        "properties" : {
+          "employee" : {
+            "$ref" : "#/components/schemas/EmployeeView"
+          },
+          "canEditPhoto" : {
+            "type" : "boolean"
+          },
+          "canChangePassword" : {
+            "type" : "boolean"
+          },
+          "canChangeServicePeriod" : {
+            "type" : "boolean"
+          },
+          "canWriteMessage" : {
+            "type" : "boolean"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "canChangePassword", "canChangeServicePeriod", "canEditPhoto", "canWriteMessage", "employee", "today" ]
+      },
+      "ServiceStatus" : {
+        "type" : "object",
+        "properties" : {
+          "rank" : {
+            "type" : "string",
+            "enum" : [ "PRIVATE", "PRIVATE_FIRST_CLASS", "CORPORAL", "SERGEANT" ]
+          },
+          "payGrade" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "serviceStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "serviceEndDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "daysLeft" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startEpochMilli" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "endEpochMilli" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "progressPercent" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "rankLabel" : {
+            "type" : "string"
+          },
+          "dayCountLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "dayCountLabel", "daysLeft", "endEpochMilli", "payGrade", "progressPercent", "rank", "rankLabel", "serviceEndDate", "serviceStartDate", "startEpochMilli" ]
+      },
+      "PasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "newPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "confirmation" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "confirmation", "currentPassword", "newPassword" ]
+      },
+      "MessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "anonymous" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "anonymous", "content" ]
+      },
+      "MessageView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "anonymous" : {
+            "type" : "boolean"
+          },
+          "authorId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "authorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "authorPhotoVersion" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "writtenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "deletable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "anonymous", "authorId", "authorName", "authorPhotoVersion", "content", "deletable", "edited", "id", "mine", "writtenAt" ]
+      },
+      "HolidayName" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "WorkGroupChange" : {
+        "type" : "object",
+        "properties" : {
+          "workGroupCode" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "workGroupCode" ]
+      },
+      "WorkGroupChanged" : {
+        "type" : "object",
+        "properties" : {
+          "removedActivityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "removedActivityNames" ]
+      },
+      "AttendanceChange" : {
+        "type" : "object",
+        "properties" : {
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          }
+        },
+        "required" : [ "attendance" ]
+      },
+      "LeaveSaved" : {
+        "type" : "object",
+        "properties" : {
+          "warning" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "warning" ]
+      },
+      "DayChange" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "employeeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "date", "employeeIds" ]
+      },
+      "RosterChanges" : {
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayChange"
+            }
+          }
+        },
+        "required" : [ "days" ]
+      },
+      "SupportCandidate" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "SupportRoster" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportRosterDay"
+            }
+          },
+          "cutoff" : {
+            "type" : "string"
+          },
+          "effectiveDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "required" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "cutoff", "days", "effectiveDate", "month", "required", "today" ]
+      },
+      "SupportRosterDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "working" : {
+            "type" : "boolean"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "required" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "selected" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportCandidate"
+            }
+          },
+          "onLeaveNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "candidates", "date", "editable", "onLeaveNames", "required", "selected", "working" ]
+      },
+      "Requirement" : {
+        "type" : "object",
+        "properties" : {
+          "requiredWorkers" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "requiredWorkers" ]
+      },
+      "Candidate" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "groupName" : {
+            "type" : "string"
+          },
+          "registered" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "groupName", "id", "name", "registered" ]
+      },
+      "Detail" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Candidate"
+            }
+          }
+        },
+        "required" : [ "candidates", "code", "description", "name" ]
+      },
       "LoginRequest" : {
         "type" : "object",
         "properties" : {
@@ -118,9 +1839,261 @@
           "role" : {
             "type" : "string",
             "enum" : [ "ADMIN", "STAFF" ]
+          },
+          "sharingShopMember" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "employeeId", "name", "role" ]
+        "required" : [ "employeeId", "name", "role", "sharingShopMember" ]
+      },
+      "ExchangeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sourceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "targetId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "sourceId", "targetId" ]
+      },
+      "ExchangePage" : {
+        "type" : "object",
+        "properties" : {
+          "mine" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Slot"
+            }
+          },
+          "sourceId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Slot"
+            }
+          },
+          "incoming" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RequestView"
+            }
+          },
+          "outgoing" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RequestView"
+            }
+          }
+        },
+        "required" : [ "candidates", "incoming", "mine", "outgoing", "sourceId" ]
+      },
+      "RequestView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/Slot"
+          },
+          "target" : {
+            "$ref" : "#/components/schemas/Slot"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "expiresAt", "id", "source", "target" ]
+      },
+      "Slot" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "editable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "date", "editable", "id", "name", "reason" ]
+      },
+      "EmployeeRegistration" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "workGroupCode" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "name", "password", "workGroupCode" ]
+      },
+      "RosterChange" : {
+        "type" : "object",
+        "properties" : {
+          "effectiveDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "effectiveDate" ]
+      },
+      "TrainingPeriod" : {
+        "type" : "object",
+        "properties" : {
+          "startDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        },
+        "required" : [ "endDate", "startDate" ]
+      },
+      "TrainingSaved" : {
+        "type" : "object",
+        "properties" : {
+          "savedDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "savedDays" ]
+      },
+      "TodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "serverNow" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "leaveCutoff" : {
+            "type" : "string"
+          },
+          "cafeteriaSupportCutoff" : {
+            "type" : "string"
+          },
+          "allocationResultTime" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "allocationResultTime", "cafeteriaSupportCutoff", "date", "leaveCutoff", "serverNow" ]
+      },
+      "Month" : {
+        "type" : "object",
+        "properties" : {
+          "selectedDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TeamDay"
+            }
+          },
+          "selectedLeaves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StaffLeave"
+            }
+          },
+          "previousMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nextMonth" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "days", "month", "nextMonth", "previousMonth", "selectedDate", "selectedLeaves" ]
+      },
+      "StaffLeave" : {
+        "type" : "object",
+        "properties" : {
+          "employeeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "photoVersion" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        },
+        "required" : [ "attendance", "employeeId", "employeeName", "photoVersion" ]
+      },
+      "TeamDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "inMonth" : {
+            "type" : "boolean"
+          },
+          "selected" : {
+            "type" : "boolean"
+          },
+          "today" : {
+            "type" : "boolean"
+          },
+          "off" : {
+            "type" : "boolean"
+          },
+          "holiday" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "date", "holiday", "inMonth", "leaveCount", "off", "selected", "today" ]
       },
       "Day" : {
         "type" : "object",
@@ -218,11 +2191,553 @@
             "type" : "string"
           },
           "photoVersion" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           }
         },
         "required" : [ "attendance", "id", "name", "photoVersion" ]
+      },
+      "ScheduleMonth" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "leadingBlanks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cells" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayCell"
+            }
+          }
+        },
+        "required" : [ "cells", "leadingBlanks", "month" ]
+      },
+      "DayOff" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "effect" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attendance", "date", "effect" ]
+      },
+      "PayView" : {
+        "type" : "object",
+        "properties" : {
+          "payslip" : {
+            "$ref" : "#/components/schemas/Payslip"
+          },
+          "nextPayMonth" : {
+            "type" : "string"
+          },
+          "hasPreviousMonth" : {
+            "type" : "boolean"
+          },
+          "hasNextMonth" : {
+            "type" : "boolean"
+          },
+          "prorated" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hasNextMonth", "hasPreviousMonth", "nextPayMonth", "payslip", "prorated" ]
+      },
+      "Payslip" : {
+        "type" : "object",
+        "properties" : {
+          "payMonth" : {
+            "type" : "string"
+          },
+          "payday" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "workMonth" : {
+            "type" : "string"
+          },
+          "firstPayMonth" : {
+            "type" : "string"
+          },
+          "lastPayMonth" : {
+            "type" : "string"
+          },
+          "inService" : {
+            "type" : "boolean"
+          },
+          "rankLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "monthlyPay" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "servedDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "daysInMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unpaidSickDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "salary" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "transportDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dailyTransportFee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "transportTotal" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mealDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dailyMeal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mealTotal" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "daysOff" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayOff"
+            }
+          },
+          "includesFutureDays" : {
+            "type" : "boolean"
+          },
+          "prorated" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dailyMeal", "dailyTransportFee", "daysInMonth", "daysOff", "firstPayMonth", "inService", "includesFutureDays", "lastPayMonth", "mealDays", "mealTotal", "monthlyPay", "payMonth", "payday", "prorated", "rankLabel", "salary", "servedDays", "total", "transportDays", "transportTotal", "unpaidSickDays", "workMonth" ]
+      },
+      "Count" : {
+        "type" : "object",
+        "properties" : {
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "attendance", "days" ]
+      },
+      "Entry" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "attendance" : {
+            "type" : "string",
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "upcoming" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "attendance", "date", "upcoming" ]
+      },
+      "LeaveHistory" : {
+        "type" : "object",
+        "properties" : {
+          "counts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Count"
+            }
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Entry"
+            }
+          },
+          "annualLeaveDays" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "annualLeaveDays", "counts", "entries" ]
+      },
+      "ScheduleWeek" : {
+        "type" : "object",
+        "properties" : {
+          "start" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "end" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportDay"
+            }
+          }
+        },
+        "required" : [ "days", "end", "start" ]
+      },
+      "SupportDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportPerson"
+            }
+          }
+        },
+        "required" : [ "date", "people" ]
+      },
+      "SupportPerson" : {
+        "type" : "object",
+        "properties" : {
+          "employeeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "photoVersion" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          }
+        },
+        "required" : [ "employeeId", "name", "photoVersion" ]
+      },
+      "SupportSchedule" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "weeks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScheduleWeek"
+            }
+          }
+        },
+        "required" : [ "month", "today", "weeks" ]
+      },
+      "AdminLeave" : {
+        "type" : "object",
+        "properties" : {
+          "employees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StaffOption"
+            }
+          },
+          "selectedEmployeeId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaveDay"
+            }
+          },
+          "attendance" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          },
+          "businessDay" : {
+            "type" : "boolean"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "cutoff" : {
+            "type" : "string"
+          },
+          "previousMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nextMonth" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "attendance", "businessDay", "cutoff", "date", "days", "editable", "employees", "month", "nextMonth", "previousMonth", "selectedEmployeeId" ]
+      },
+      "LeaveDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "inMonth" : {
+            "type" : "boolean"
+          },
+          "today" : {
+            "type" : "boolean"
+          },
+          "selected" : {
+            "type" : "boolean"
+          },
+          "off" : {
+            "type" : "boolean"
+          },
+          "holiday" : {
+            "type" : [ "string", "null" ]
+          },
+          "attendance" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+          }
+        },
+        "required" : [ "attendance", "date", "holiday", "inMonth", "off", "selected", "today" ]
+      },
+      "StaffOption" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "excludedByAdmin" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "excludedByAdmin", "id", "name" ]
+      },
+      "HolidayDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "inMonth" : {
+            "type" : "boolean"
+          },
+          "selected" : {
+            "type" : "boolean"
+          },
+          "today" : {
+            "type" : "boolean"
+          },
+          "weekend" : {
+            "type" : "boolean"
+          },
+          "registered" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "date", "inMonth", "reason", "registered", "selected", "today", "weekend" ]
+      },
+      "HolidayEntry" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "name" ]
+      },
+      "HolidayMonth" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HolidayDay"
+            }
+          },
+          "holidays" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HolidayEntry"
+            }
+          },
+          "holidayName" : {
+            "type" : [ "string", "null" ]
+          },
+          "holidayEditable" : {
+            "type" : "boolean"
+          },
+          "previousMonth" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nextMonth" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "date", "days", "holidayEditable", "holidayName", "holidays", "month", "nextMonth", "previousMonth", "today" ]
+      },
+      "AdminEmployees" : {
+        "type" : "object",
+        "properties" : {
+          "employees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EmployeeView"
+            }
+          },
+          "workGroups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkGroupOption"
+            }
+          },
+          "effectiveDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "effectiveDate", "employees", "workGroups" ]
+      },
+      "WorkGroupOption" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "label" ]
+      },
+      "AdminEmployee" : {
+        "type" : "object",
+        "properties" : {
+          "workGroups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkGroupOption"
+            }
+          },
+          "effectiveDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "workGroupChangeImpacts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkGroupChangeImpact"
+            }
+          }
+        },
+        "required" : [ "effectiveDate", "workGroupChangeImpacts", "workGroups" ]
+      },
+      "WorkGroupChangeImpact" : {
+        "type" : "object",
+        "properties" : {
+          "workGroupCode" : {
+            "type" : "string"
+          },
+          "workGroupLabel" : {
+            "type" : "string"
+          },
+          "activityNames" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "activityNames", "workGroupCode", "workGroupLabel" ]
+      },
+      "Card" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "members" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "code", "description", "members", "name" ]
       }
     }
   }

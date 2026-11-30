@@ -15,10 +15,11 @@ const loginSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/login")({
+  staticData: { title: "로그인" },
   validateSearch: loginSearchSchema,
   beforeLoad: async ({ context }) => {
     const session = await context.queryClient.query(sessionQueryOptions);
-    if (session) throw redirect({ href: getHomePath(session), reloadDocument: true });
+    if (session) throw redirect({ to: getHomePath(session), replace: true });
   },
   component: LoginRoute,
 });

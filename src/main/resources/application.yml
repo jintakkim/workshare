@@ -21,32 +21,19 @@ spring:
   web:
     locale: ko_KR
     locale-resolver: fixed
-    resources:
-      cache:
-        cachecontrol:
-          max-age: 365d
-          cache-private: true
-      chain:
-        strategy:
-          content:
-            enabled: true
-            paths: /**
-  mvc:
-    hiddenmethod:
-      filter:
-        enabled: true
   servlet:
     multipart:
       max-file-size: 15MB
       max-request-size: 16MB
-  thymeleaf:
-    cache: true
 server:
   port: ${PORT:8080}
   # Behind Cloudflare the app only sees http, so absolute redirects would point browsers at http:// and
   # fetch() refuses to follow them from an https page. A relative Location keeps the page's own scheme.
   tomcat:
     use-relative-redirects: true
+    # A photo a little over the upload limit is still read to the end, so the app can answer 413 with the reason
+    # instead of Tomcat cutting the connection mid-upload.
+    max-swallow-size: 20MB
   servlet:
     session:
       timeout: 30m

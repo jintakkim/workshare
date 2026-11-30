@@ -10,23 +10,18 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.RememberMeServices;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.time.Duration;
-import java.util.LinkedHashMap;
 
 @Configuration
 public class SecurityConfiguration {
@@ -70,14 +65,6 @@ public class SecurityConfiguration {
         return csrfTokenRepository;
     }
 
-    private AuthenticationEntryPoint createAuthenticationEntryPoint() {
-        LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> entries = new LinkedHashMap<>();
-        entries.put(PathPatternRequestMatcher.withDefaults().matcher("/api/**"), new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
-        DelegatingAuthenticationEntryPoint entryPoint = new DelegatingAuthenticationEntryPoint(entries);
-        entryPoint.setDefaultEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"));
-        return entryPoint;
-    }
-
     @Bean
     SecurityFilterChain createSecurityFilterChain(
             HttpSecurity httpSecurity,
@@ -88,46 +75,29 @@ public class SecurityConfiguration {
         return httpSecurity
                 .authorizeHttpRequests(
                         auth ->
-                                auth.requestMatchers(
-                                                "/login",
-                                                "/style*.css",
-                                                "/admin*.js",
-                                                "/forms*.js",
-                                                "/signin*.js",
-                                                "/manifest*.json",
-                                                "/sw.js",
-                                                "/pwa*.js",
-                                                "/icon-*.png",
-                                                "/apple-touch-icon*.png",
-                                                "/favicon*.svg",
-                                                "/fonts/**",
-                                                "/images/**",
-                                                "/error",
-                                                "/actuator/health")
+                                auth.requestMatchers("/error", "/actuator/health")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/session")
                                         .permitAll()
                                         .requestMatchers(HttpMethod.DELETE, "/api/session")
                                         .permitAll()
-                                        .requestMatchers("/admin", "/admin/**")
+                                        .requestMatchers("/api/admin/**")
                                         .hasRole("ADMIN")
-                                        .requestMatchers(HttpMethod.GET, "/cafeteria-support/schedule", "/leave/team")
+                                        .requestMatchers(HttpMethod.GET, "/api/cafeteria-support/schedule")
                                         .hasAnyRole("STAFF", "ADMIN")
-                                        .requestMatchers(HttpMethod.PUT, "/leave/*", "/sharing-shop/time-preference")
-                                        .hasRole("STAFF")
-                                        .requestMatchers(HttpMethod.POST, "/employees/*/messages")
-                                        .hasRole("STAFF")
-                                        .requestMatchers(HttpMethod.PUT, "/employees/*/messages/*")
-                                        .hasRole("STAFF")
-                                        .requestMatchers(HttpMethod.DELETE, "/employees/*/messages/*")
+                                        .requestMatchers("/api/cafeteria-support/**")
                                         .hasRole("STAFF")
                                         .requestMatchers(
-                                                "/employees/me",
-                                                "/leave/history",
-                                                "/pay",
-                                                "/pay/**",
-                                                "/cafeteria-support",
-                                                "/cafeteria-support/**")
+                                                "/api/sharing-shop/time-preference",
+                                                "/api/schedule",
+                                                "/api/schedule/**",
+                                                "/api/leave-history",
+                                                "/api/pay",
+                                                "/api/pay/**")
+                                        .hasRole("STAFF")
+                                        .requestMatchers(HttpMethod.POST, "/api/employees/*/messages")
+                                        .hasRole("STAFF")
+                                        .requestMatchers(HttpMethod.PUT, "/api/employees/*/messages/*", "/api/employees/*/password", "/api/employees/*/service-period")
                                         .hasRole("STAFF")
                                         .anyRequest()
                                         .authenticated())
@@ -135,18 +105,12 @@ public class SecurityConfiguration {
                         csrf ->
                                 csrf.csrfTokenRepository(csrfTokenRepository)
                                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
-                .exceptionHandling(
-                        errors -> errors.authenticationEntryPoint(createAuthenticationEntryPoint()))
-                .formLogin(
-                        login ->
-                                login.loginPage("/login")
-                                        .usernameParameter("name")
-                                        .defaultSuccessUrl("/sharing-shop", true)
-                                        .permitAll())
+                // Spring only answers the API now, so a missing login is a 401 the app turns into its login screen.
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .rememberMe(rememberMe -> rememberMe
                         .rememberMeServices(rememberMeServices)
                         .key(workSettings.rememberMeKey()))
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
+                .logout(AbstractHttpConfigurer::disable)
                 .build();
     }
 }

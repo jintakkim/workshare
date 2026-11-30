@@ -1,0 +1,314 @@
+.page {
+  max-width: 560px;
+}
+
+.body {
+  margin-top: 18px;
+  transition: opacity 0.2s;
+}
+
+.loading {
+  opacity: 0.6;
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-strong);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.arrow:disabled {
+  color: var(--color-line);
+}
+
+.monthLabel {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.monthLabel strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.monthLabel small {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.hero {
+  margin-top: 22px;
+}
+
+.payday {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.amount {
+  margin-top: 8px;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount span {
+  margin-left: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.amount .rolling {
+  margin-left: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.amount .none {
+  margin-left: 0;
+  font-size: 26px;
+}
+
+.heroNote {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.share {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-fill);
+}
+
+.share span {
+  min-width: 6px;
+}
+
+.salary {
+  background: var(--color-green);
+}
+
+.transport {
+  background: #c49c47;
+}
+
+.meal {
+  background: #7fa38f;
+}
+
+.legend {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend strong {
+  margin-left: auto;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.section {
+  margin-top: 32px;
+}
+
+.section h2 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.lines {
+  margin: 10px 0 0;
+}
+
+.lines div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.lines dt {
+  display: grid;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lines dt small {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lines dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lines .sum {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-line);
+}
+
+.lines .sum dt,
+.lines .sum dd {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.lines .sum dd {
+  color: var(--color-green);
+}
+
+.muted {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.daysOff {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daysOff li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 0;
+}
+
+.dayOffDate {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-warm);
+  color: var(--color-warm-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.daysOff small {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--color-subtle);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.feeRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.feeRow h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.feeAmount {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.feeButton {
+  flex-shrink: 0;
+}
+
+.feeForm {
+  display: grid;
+  gap: 12px;
+}
+
+.feeField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feeField input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.feeField span {
+  font-size: 18px;
+  font-weight: 700;
+}

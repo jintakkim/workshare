@@ -6,10 +6,12 @@ import com.jangbokhuman.workshare.calendar.Holiday;
 import com.jangbokhuman.workshare.calendar.HolidayRepository;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.employee.Employee;
+import com.jangbokhuman.workshare.employee.EmployeePhotoRepository;
 import com.jangbokhuman.workshare.employee.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +21,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -29,21 +30,23 @@ import java.util.stream.Collectors;
 public class TeamLeaveCalendarService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
+    private final EmployeePhotoRepository employeePhotoRepository;
     private final HolidayRepository holidayRepository;
     private final WorkTime workTime;
 
     public Month getCalendar(LocalDate selectedDate) {
         CalendarMonth calendarMonth = CalendarMonth.of(selectedDate);
         LocalDate today = workTime.getToday();
-        Set<LocalDate> holidays = findHolidays(calendarMonth);
+        Map<LocalDate, String> holidayNames = findHolidayNames(calendarMonth);
         Map<LocalDate, List<StaffLeave>> leavesByDate = findActiveLeavesByDate(calendarMonth);
-        List<Day> days = calendarMonth.getGridDates().stream()
-                .map(date -> new Day(
+        List<TeamDay> days = calendarMonth.getGridDates().stream()
+                .map(date -> new TeamDay(
                         date,
                         calendarMonth.contains(date),
                         date.equals(selectedDate),
                         date.equals(today),
-                        BusinessCalendar.isWeekend(date) || holidays.contains(date),
+                        BusinessCalendar.isWeekend(date) || holidayNames.containsKey(date),
+                        holidayNames.get(date),
                         leavesByDate.getOrDefault(date, List.of()).size())
                 )
                 .toList();
@@ -57,10 +60,9 @@ public class TeamLeaveCalendarService {
         );
     }
 
-    private Set<LocalDate> findHolidays(CalendarMonth calendarMonth) {
+    private Map<LocalDate, String> findHolidayNames(CalendarMonth calendarMonth) {
         return holidayRepository.findByDateBetweenOrderByDate(calendarMonth.getGridStart(), calendarMonth.getGridEnd()).stream()
-                .map(Holiday::getDate)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
     }
 
     private Map<LocalDate, List<StaffLeave>> findActiveLeavesByDate(CalendarMonth calendarMonth) {
@@ -70,12 +72,18 @@ public class TeamLeaveCalendarService {
                 Attendance.WORK
         );
         Map<Long, Employee> employeesById = findEmployees(leaveRequests);
+        Map<Long, Long> photoVersions = employeePhotoRepository.findPhotoVersionsByEmployeeId();
         return leaveRequests.stream()
                 .filter(leaveRequest -> isActiveOnLeaveDate(employeesById.get(leaveRequest.getEmployeeId()), leaveRequest))
                 .collect(Collectors.groupingBy(
                         LeaveRequest::getWorkDate,
                         Collectors.mapping(
-                                leaveRequest -> new StaffLeave(employeesById.get(leaveRequest.getEmployeeId()).getName(), leaveRequest.getAttendance()),
+                                leaveRequest -> new StaffLeave(
+                                        leaveRequest.getEmployeeId(),
+                                        employeesById.get(leaveRequest.getEmployeeId()).getName(),
+                                        leaveRequest.getAttendance(),
+                                        photoVersions.get(leaveRequest.getEmployeeId())
+                                ),
                                 Collectors.toCollection(ArrayList::new)
                         )
                 ));
@@ -100,14 +108,22 @@ public class TeamLeaveCalendarService {
                 .toList();
     }
 
-    public record Day(LocalDate date, boolean inMonth, boolean selected, boolean today, boolean off, int leaveCount) {}
+    public record TeamDay(
+            LocalDate date,
+            boolean inMonth,
+            boolean selected,
+            boolean today,
+            boolean off,
+            @Nullable String holiday,
+            int leaveCount
+    ) {}
 
-    public record StaffLeave(String employeeName, Attendance attendance) {}
+    public record StaffLeave(Long employeeId, String employeeName, Attendance attendance, @Nullable Long photoVersion) {}
 
     public record Month(
             LocalDate selectedDate,
             YearMonth month,
-            List<Day> days,
+            List<TeamDay> days,
             List<StaffLeave> selectedLeaves,
             LocalDate previousMonth,
             LocalDate nextMonth

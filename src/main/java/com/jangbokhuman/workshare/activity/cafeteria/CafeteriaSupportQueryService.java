@@ -8,10 +8,12 @@ import com.jangbokhuman.workshare.attendance.LeaveRequest;
 import com.jangbokhuman.workshare.attendance.LeaveRequestRepository;
 import com.jangbokhuman.workshare.calendar.BusinessCalendar;
 import com.jangbokhuman.workshare.employee.Employee;
+import com.jangbokhuman.workshare.employee.EmployeePhotoRepository;
 import com.jangbokhuman.workshare.employee.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +37,7 @@ public class CafeteriaSupportQueryService {
     private final CafeteriaSupportAssignmentRepository cafeteriaSupportAssignmentRepository;
     private final CafeteriaSupportRequirementRepository cafeteriaSupportRequirementRepository;
     private final EmployeeRepository employeeRepository;
+    private final EmployeePhotoRepository employeePhotoRepository;
     private final ActivityRegistrationRepository activityRegistrationRepository;
     private final LeaveRequestRepository leaveRequestRepository;
     private final DailyActivityParticipationPolicy dailyActivityParticipationPolicy;
@@ -98,14 +101,25 @@ public class CafeteriaSupportQueryService {
                 )
                 .stream()
                 .collect(Collectors.toMap(Employee::getId, Employee::getName));
-        Map<LocalDate, List<String>> namesByDate = assignments.stream()
+        Map<Long, Long> photoVersions = employeePhotoRepository.findPhotoVersionsByEmployeeId();
+        Map<LocalDate, List<SupportPerson>> peopleByDate = assignments.stream()
                 .collect(Collectors.groupingBy(
                         CafeteriaSupportAssignment::getWorkDate,
                         TreeMap::new,
-                        Collectors.mapping(assignment -> namesById.get(assignment.getEmployeeId()), Collectors.toList())
+                        Collectors.mapping(
+                                assignment -> new SupportPerson(
+                                        assignment.getEmployeeId(),
+                                        namesById.get(assignment.getEmployeeId()),
+                                        photoVersions.get(assignment.getEmployeeId())
+                                ),
+                                Collectors.toList()
+                        )
                 ));
-        return namesByDate.entrySet().stream()
-                .map(entry -> new SupportDay(entry.getKey(), entry.getValue().stream().sorted().toList()))
+        return peopleByDate.entrySet().stream()
+                .map(entry -> new SupportDay(
+                        entry.getKey(),
+                        entry.getValue().stream().sorted(Comparator.comparing(SupportPerson::name)).toList()
+                ))
                 .toList();
     }
 
@@ -198,7 +212,9 @@ public class CafeteriaSupportQueryService {
             int required
     ) {}
 
-    public record SupportDay(LocalDate date, List<String> employeeNames) {}
+    public record SupportDay(LocalDate date, List<SupportPerson> people) {}
+
+    public record SupportPerson(Long employeeId, String name, @Nullable Long photoVersion) {}
 
     public record ScheduleWeek(LocalDate start, LocalDate end, List<SupportDay> days) {}
 }

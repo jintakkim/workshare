@@ -15,29 +15,37 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.http.MediaType;
 import java.util.List;
 
 @DisplayName("직원별 나눔가게 시간대 선호도")
 class SharingShopTimePreferenceFeatureTest extends BusinessFeatureTestSupport {
     @Test
-    @DisplayName("나눔가게에 가입하지 않은 직원에게는 시간대 선호도를 보여주지 않는다")
+    @DisplayName("나눔가게에 가입하지 않은 직원은 시간대 선호도를 고를 수 없다")
     void hidesTimePreferenceFromStaffOutsideTheSharingShop() throws Exception {
         register("홍길동");
         registerRestaurant("김민수");
 
-        String member = mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(member).contains("class=\"shop-preference-form\"", "name=\"timePreference\"");
+                .andExpect(jsonPath("$.timePreference").value("ANY"))
+                .andExpect(jsonPath("$.canChange").value(true));
 
-        String outsider = mockMvc.perform(get("/sharing-shop/time-preference").with(testUser("김민수", "STAFF")))
+        mockMvc.perform(get("/api/sharing-shop/time-preference").with(testUser("김민수", "STAFF")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(outsider)
-                .contains("선호 시간대는 나눔가게 담당 직원만 고를 수 있어요.")
-                .doesNotContain("shop-preference-form", "name=\"timePreference\"", "나눔가게 담당 직원으로 등록되어 있지 않습니다.");
+                .andExpect(jsonPath("$.canChange").value(false));
+        mockMvc.perform(put("/api/sharing-shop/time-preference")
+                        .with(testUser("김민수", "STAFF"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"timePreference\": \"MORNING\"}"))
+                .andExpect(status().isForbidden());
+        assertThat(sharingShopTimePreferenceRepository.count()).isZero();
     }
 
     @Test

@@ -12,7 +12,8 @@ type Fetch = (request: Request) => Promise<Response>;
 // else (the API and screens not moved yet) goes to Spring, so cookies and CSRF stay first-party.
 export async function handleRequest(request: Request, env: ProxyEnv, fetchOrigin: Fetch): Promise<Response> {
   const url = new URL(request.url);
-  if (isSpaPath(url.pathname)) {
+  const pageLoad = request.method === "GET" || request.method === "HEAD";
+  if (pageLoad && isSpaPath(url.pathname)) {
     return env.ASSETS.fetch(new Request(new URL("/", url), request));
   }
 

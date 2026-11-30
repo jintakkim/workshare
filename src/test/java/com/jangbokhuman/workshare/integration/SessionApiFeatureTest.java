@@ -81,12 +81,29 @@ class SessionApiFeatureTest extends BusinessFeatureTestSupport {
         assertThat(csrfCookie).isNotNull();
         assertThat(csrfCookie.isHttpOnly()).isFalse();
 
-        mockMvc.perform(post("/api/session")
+        MvcResult login = mockMvc.perform(post("/api/session")
                         .with(cookieCsrfTokens())
                         .cookie(csrfCookie)
                         .header("X-XSRF-TOKEN", csrfCookie.getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(LOGIN_BODY))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        // Login rotates the token and hands the new one back at once, so the next change can use it.
+        Cookie rotated = java.util.Arrays.stream(login.getResponse().getCookies())
+                .filter(cookie -> cookie.getName().equals("XSRF-TOKEN") && !cookie.getValue().isEmpty())
+                .reduce((first, second) -> second)
+                .orElseThrow();
+        assertThat(rotated.getValue()).isNotEqualTo(csrfCookie.getValue());
+        MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
+        mockMvc.perform(put("/api/sharing-shop/time-preference")
+                        .with(cookieCsrfTokens())
+                        .session(session)
+                        .cookie(rotated)
+                        .header("X-XSRF-TOKEN", rotated.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"timePreference\": \"MORNING\"}"))
                 .andExpect(status().isOk());
     }
 

@@ -1,6 +1,6 @@
 # 프론트 분리 계획
 
-Thymeleaf 화면을 React + TypeScript 단일 페이지 앱으로 옮기고, Spring은 JSON API 서버로만 남긴다.
+Thymeleaf 화면을 React + TypeScript 단일 페이지 앱으로 옮기고, Spring은 JSON API 서버로만 남긴다. 2026-11-29에 모든 단계를 마쳤다.
 
 ## 왜 분리하는가
 
@@ -17,7 +17,7 @@ Thymeleaf 화면을 React + TypeScript 단일 페이지 앱으로 옮기고, Spr
 ```
 
 - 프론트는 Cloudflare Pages에 올리고, Spring은 지금처럼 로컬 서버에서 Cloudflare Tunnel로 연다.
-- 브라우저는 운영 도메인 하나만 본다. Pages Function(`frontend/functions/[[path]].ts`, 로직은 `frontend/edge/proxy.ts`)이 `/api/*`와 아직 React로 옮기지 않은 화면 주소를 Tunnel 주소로 넘긴다.
+- 브라우저는 운영 도메인 하나만 본다. Pages Function(`frontend/functions/[[path]].ts`, 로직은 `frontend/edge/proxy.ts`)이 화면 주소의 페이지 요청은 React 앱으로, 나머지(`/api/*`)는 Tunnel 주소로 넘긴다.
   - 같은 주소라서 세션 쿠키, 자동 로그인, CSRF가 지금 방식 그대로 동작하고 CORS 설정이 필요 없다.
   - 화면을 하나씩 옮기는 동안에도 사용자는 한 사이트로 쓴다. 옮긴 화면은 React가, 나머지는 Spring이 그린다.
 - 로컬 개발은 Vite 개발 서버가 같은 역할을 한다(`/api`와 안 옮긴 화면을 Spring으로 넘긴다).
@@ -76,13 +76,13 @@ frontend/
 
 0. 기반: `frontend/` 프로젝트, Pages Function 프록시, 세션 API, CSRF 쿠키, ProblemDetail 오류 형식, OpenAPI, 공통 레이아웃과 메뉴, CI 프론트 작업 (완료)
 1. 로그인 (완료. 기반과 함께 옮겼다. Spring의 `/login` 화면은 운영 도메인이 Pages로 바뀌기 전까지 남겨 둔다)
-2. 나눔가게: 배정, 선호 시간대, 선정 기준 (이미 JSON API가 있다)
-3. 내 일정: 캘린더, 휴가 사용 내역, 팀 휴가
-4. 식당지원: 내 식당지원, 교환, 일정
-5. 직원: 목록, 프로필, 한마디, 사진, 비밀번호, 소집 기간
-6. 급여
-7. 관리자: 직원, 휴가, 휴일, 활동, 식당지원 편성
-8. 정리: Thymeleaf 의존성, `templates/`, `static/`의 화면 파일 제거. Spring은 API만 남는다
+2. 나눔가게: 배정, 선호 시간대, 선정 기준 (완료)
+3. 내 일정: 캘린더, 휴가 사용 내역, 팀 휴가 (완료)
+4. 식당지원: 내 식당지원, 교환, 일정 (완료)
+5. 직원: 목록, 프로필, 한마디, 사진, 비밀번호, 소집 기간 (완료. 관리자 직원 상세는 7단계)
+6. 급여 (완료)
+7. 관리자: 직원, 휴가, 휴일, 활동, 식당지원 편성 (완료)
+8. 정리: Thymeleaf 의존성, `templates/`, `static/`의 화면 파일 제거. Spring은 API만 남는다 (완료. 홈 화면 설치·서비스 워커도 React 앱으로 옮겼다)
 
 ## 배포
 

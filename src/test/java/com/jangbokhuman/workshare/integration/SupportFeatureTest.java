@@ -39,18 +39,14 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         supportOn(supportDay, "홍길동");
         Long id = employeeId("홍길동");
 
-        mockMvc.perform(put("/leave/" + supportDay).with(testUser("홍길동", "STAFF")).with(csrf())
-                        .param("attendance", "VACATION"))
-                .andExpect(flash().attribute("warning", "11월 5일은 식당지원 날이에요. 지원일을 바꾸거나 관리자에게 알려 주세요."));
-        mockMvc.perform(put("/leave/" + supportDay).with(testUser("홍길동", "STAFF")).with(csrf())
-                        .param("attendance", "AFTERNOON_HALF_DAY"))
-                .andExpect(flash().attribute("warning", org.hamcrest.Matchers.nullValue()));
-        mockMvc.perform(put("/admin/employees/" + id + "/leave/" + supportDay).with(testUser("admin", "ADMIN")).with(csrf())
-                        .param("attendance", "MORNING_HALF_DAY"))
-                .andExpect(flash().attribute("warning", "홍길동 님은 11월 5일 식당지원 명단에 있어요. 대신 갈 사람을 정해주세요."));
-        mockMvc.perform(put("/leave/" + TODAY.plusDays(2)).with(testUser("홍길동", "STAFF")).with(csrf())
-                        .param("attendance", "VACATION"))
-                .andExpect(flash().attribute("warning", org.hamcrest.Matchers.nullValue()));
+        mockMvc.perform(scheduleRequest(supportDay, "VACATION").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(jsonPath("$.warning").value("11월 5일은 식당지원 날이에요. 지원일을 바꾸거나 관리자에게 알려 주세요."));
+        mockMvc.perform(scheduleRequest(supportDay, "AFTERNOON_HALF_DAY").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(jsonPath("$.warning").value(org.hamcrest.Matchers.nullValue()));
+        mockMvc.perform(adminLeaveRequest(id, supportDay, "MORNING_HALF_DAY").with(testUser("admin", "ADMIN")).with(csrf()))
+                .andExpect(jsonPath("$.warning").value("홍길동 님은 11월 5일 식당지원 명단에 있어요. 대신 갈 사람을 정해주세요."));
+        mockMvc.perform(scheduleRequest(TODAY.plusDays(2), "VACATION").with(testUser("홍길동", "STAFF")).with(csrf()))
+                .andExpect(jsonPath("$.warning").value(org.hamcrest.Matchers.nullValue()));
         assertThat(leaveCalendarService.getCalendar(supportDay, id).attendance()).isEqualTo(Attendance.MORNING_HALF_DAY);
     }
 
@@ -162,11 +158,11 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         Long source = supportEntry(TODAY, "홍길동"),
                 target = supportEntry(TODAY.plusDays(1), "김민수");
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests")
+                        post("/api/cafeteria-support/exchange-requests")
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"sourceId\": " + source + ", \"targetId\": " + target + "}")
                                 .with(testUser("이서연", "STAFF"))
-                                .with(csrf())
-                                .param("sourceId", String.valueOf(source))
-                                .param("targetId", String.valueOf(target)))
+                                .with(csrf()))
                 .andExpect(status().isForbidden());
         cafeteriaSupportExchangeService.request(employeeId("홍길동"), source, target);
         assertThat(cafeteriaSupportAssignmentRepository.findById(source).orElseThrow().getEmployeeId())
@@ -175,7 +171,7 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         assertThat(cafeteriaSupportExchangeService.getExchangePage(employeeId("김민수"), null).incoming())
                 .hasSize(1);
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests/" + request + "/acceptance")
+                        post("/api/cafeteria-support/exchange-requests/" + request + "/acceptance")
                                 .with(testUser("이서연", "STAFF"))
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
@@ -306,22 +302,19 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         requireCafeteriaWorkers(2);
         supportOn(TODAY, "홍길동", "이서연");
         supportOn(TODAY.plusDays(1), "김민수", "이서연");
-        CafeteriaSupportExchangeService.Page page =
+        CafeteriaSupportExchangeService.ExchangePage page =
                 cafeteriaSupportExchangeService.getExchangePage(employeeId("홍길동"), null);
         assertThat(page.candidates())
                 .extracting(CafeteriaSupportExchangeService.Slot::name)
                 .containsExactly("김민수");
         Long source = supportEntry(TODAY, "홍길동"),
                 target = supportEntry(TODAY.plusDays(1), "김민수");
-        String html = mockMvc.perform(get("/cafeteria-support").with(testUser("홍길동", "STAFF"))
+        mockMvc.perform(get("/api/cafeteria-support/exchange").with(testUser("홍길동", "STAFF"))
                         .param("sourceId", source.toString()))
                 .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        assertThat(html).contains("id=\"support-candidates\"", "type=\"radio\" name=\"targetId\"", "/support-exchange-",
-                "data-support-candidate=\"김민수\"", "data-date=\"2026-11-05\"")
-                .doesNotContain("data-support-candidate=\"이서연\"");
+                .andExpect(jsonPath("$.sourceId").value(source))
+                .andExpect(jsonPath("$.candidates[*].name").value(org.hamcrest.Matchers.contains("김민수")))
+                .andExpect(jsonPath("$.candidates[0].date").value("2026-11-05"));
         for (Attendance attendance :
                 List.of(Attendance.MORNING_HALF_DAY, Attendance.AFTERNOON_HALF_DAY)) {
             leaveRequestService.save(employeeId("김민수"), TODAY, attendance);
@@ -347,7 +340,7 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         supportOn(lastDay, "김민수");
         supportOn(lastDay.plusDays(1), "홍길동", "김민수");
 
-        CafeteriaSupportExchangeService.Page page = cafeteriaSupportExchangeService.getExchangePage(employeeId("홍길동"), null);
+        CafeteriaSupportExchangeService.ExchangePage page = cafeteriaSupportExchangeService.getExchangePage(employeeId("홍길동"), null);
 
         assertThat(page.mine()).extracting(CafeteriaSupportExchangeService.Slot::date).containsExactly(today);
         assertThat(page.candidates()).extracting(CafeteriaSupportExchangeService.Slot::date).containsExactly(lastDay);
@@ -364,16 +357,14 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
                 .containsExactlyInAnyOrder(employeeId("홍길동"), employeeId("김민수"));
         assertThat(activityRegistrationRepository.findEmployeeIdsByActivityCode(Activity.SHARING_SHOP)).isEmpty();
 
-        String adminRoster = mockMvc.perform(get("/admin/cafeteria-support").with(testUser("admin", "ADMIN")))
+        String adminRoster = mockMvc.perform(get("/api/admin/cafeteria-support").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(adminRoster).contains("홍길동", "김민수").doesNotContain("강수진");
 
-        mockMvc.perform(put("/admin/cafeteria-support/" + YearMonth.from(TODAY).toString()).with(testUser("admin", "ADMIN")).with(csrf())
-                        .param("editedDates", TODAY.toString(), tomorrow.toString())
-                        .param("day_" + TODAY, employeeId("홍길동").toString())
-                        .param("day_" + tomorrow, employeeId("김민수").toString()))
-                .andExpect(flash().attributeExists("success"));
+        mockMvc.perform(supportRosterRequest(new java.util.LinkedHashMap<>(Map.of(TODAY, List.of(employeeId("홍길동")), tomorrow, List.of(employeeId("김민수")))))
+                        .with(testUser("admin", "ADMIN")).with(csrf()))
+                .andExpect(status().isOk());
 
         Long source = supportEntry(TODAY, "홍길동");
         Long target = supportEntry(tomorrow, "김민수");
@@ -395,42 +386,28 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
         supportOn(TODAY, "홍길동", "김민수");
         supportOn(LocalDate.of(2026, 12, 1), "이서연");
 
-        String staffHome = mockMvc.perform(get("/sharing-shop").with(testUser("홍길동", "STAFF")))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(staffHome).containsOnlyOnce("href=\"/cafeteria-support/schedule\"")
-                .contains("href=\"/cafeteria-support/schedule\"><span>식당지원표");
 
-        String november = mockMvc.perform(get("/cafeteria-support/schedule").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/cafeteria-support/schedule").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(november).contains("2026년 11월", "홍길동", "김민수", "href=\"/cafeteria-support\"", "내 식당지원 일정·교환")
-                .containsOnlyOnce("data-scroll-today")
-                .doesNotContain("이서연", "action=\"/admin/cafeteria-support/");
+                .andExpect(jsonPath("$.month").value("2026-11"))
+                .andExpect(jsonPath("$.today").value("2026-11-04"))
+                .andExpect(jsonPath("$.weeks[*].days[?(@.date == '2026-11-04')].people[*].name")
+                        .value(org.hamcrest.Matchers.containsInAnyOrder("홍길동", "김민수")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("이서연"))));
+        mockMvc.perform(get("/api/cafeteria-support/schedule").param("month", "2026-12").with(testUser("홍길동", "STAFF")))
+                .andExpect(jsonPath("$.weeks[*].days[*].people[*].name").value(org.hamcrest.Matchers.contains("이서연")));
 
-        String december = mockMvc.perform(get("/cafeteria-support/schedule").param("month", "2026-12")
-                        .with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/admin/cafeteria-support").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(december).contains("2026년 12월", "이서연").doesNotContain("홍길동", "김민수", "data-scroll-today");
+                .andExpect(jsonPath("$.today").value("2026-11-04"));
 
-        String adminRoster = mockMvc.perform(get("/admin/cafeteria-support").with(testUser("admin", "ADMIN")))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(adminRoster).containsOnlyOnce("data-scroll-today").contains("scroll-to-today");
 
-        String adminHome = mockMvc.perform(get("/sharing-shop").with(testUser("admin", "ADMIN")))
+        mockMvc.perform(get("/api/cafeteria-support/schedule").with(testUser("admin", "ADMIN")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(adminHome).containsOnlyOnce("href=\"/cafeteria-support/schedule\"")
-                .contains("href=\"/cafeteria-support/schedule\"><span>식당지원표");
-
-        String adminNovember = mockMvc.perform(get("/cafeteria-support/schedule").with(testUser("admin", "ADMIN")))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(adminNovember).contains("2026년 11월", "홍길동", "김민수")
-                .doesNotContain("href=\"/cafeteria-support\"", "내 식당지원 일정·교환", "action=\"/admin/cafeteria-support/");
-        mockMvc.perform(get("/cafeteria-support/schedule")).andExpect(status().is3xxRedirection());
+                .andExpect(jsonPath("$.month").value("2026-11"));
+        mockMvc.perform(get("/api/cafeteria-support/exchange").with(testUser("admin", "ADMIN")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/cafeteria-support/schedule")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -450,38 +427,34 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
                 .hasMessageContaining("휴가");
         assertThat(cafeteriaSupportAssignmentRepository.count()).isZero();
         mockMvc.perform(
-                        put("/admin/cafeteria-support/" + "2026-11")
+                        supportRosterRequest(new java.util.LinkedHashMap<>(Map.of(
+                                TODAY, List.of(employeeId("홍길동")),
+                                TODAY.plusDays(1), List.of(employeeId("김민수")))))
                                 .with(testUser("admin", "ADMIN"))
-                                .with(csrf())
-                                .param(
-                                        "editedDates",
-                                        TODAY.toString(),
-                                        TODAY.plusDays(1).toString())
-                                .param("day_" + TODAY, String.valueOf(employeeId("홍길동")))
-                                .param(
-                                        "day_" + TODAY.plusDays(1),
-                                        String.valueOf(employeeId("김민수"))))
-                .andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/admin/cafeteria-support").with(testUser("홍길동", "STAFF")))
+                                .with(csrf()))
+                .andExpect(status().isOk());
+        assertThat(cafeteriaSupportAssignmentRepository.count()).isEqualTo(2);
+        mockMvc.perform(get("/api/admin/cafeteria-support").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/admin/cafeteria-support").with(testUser("admin", "ADMIN"))).andExpect(status().isOk());
-        mockMvc.perform(put("/admin/cafeteria-support/" + "2026-11").with(testUser("admin", "ADMIN")).with(csrf())
-                        .param("editedDates", "2026-13-40"))
+        mockMvc.perform(get("/api/admin/cafeteria-support").with(testUser("admin", "ADMIN"))).andExpect(status().isOk());
+        mockMvc.perform(put("/api/admin/cafeteria-support/2026-11").with(testUser("admin", "ADMIN")).with(csrf())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"days\": [{\"date\": \"2026-13-40\", \"employeeIds\": []}]}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(put("/admin/cafeteria-support/" + "2026-11").with(testUser("admin", "ADMIN")).with(csrf())
-                        .param("editedDates", TODAY.toString())
-                        .param("day_" + TODAY, "not-a-number"))
+        mockMvc.perform(put("/api/admin/cafeteria-support/2026-11").with(testUser("admin", "ADMIN")).with(csrf())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"days\": [{\"date\": \"" + TODAY + "\", \"employeeIds\": [\"not-a-number\"]}]}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/cafeteria-support").with(testUser("洪", "ADMIN")))
+        mockMvc.perform(get("/api/cafeteria-support/exchange").with(testUser("洪", "ADMIN")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/cafeteria-support").with(testUser("홍길동", "STAFF")))
+        mockMvc.perform(get("/api/cafeteria-support/exchange").with(testUser("홍길동", "STAFF")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("지원일 교환 요청")));
+                .andExpect(jsonPath("$.mine").isArray());
         mockMvc.perform(
-                        post("/cafeteria-support/exchange-requests")
+                        post("/api/cafeteria-support/exchange-requests")
                                 .with(testUser("홍길동", "STAFF"))
-                                .param("sourceId", "x")
-                                .param("targetId", "y"))
+                                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                                .content("{\"sourceId\": 1, \"targetId\": 2}"))
                 .andExpect(status().isForbidden());
     }
 }

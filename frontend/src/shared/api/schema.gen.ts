@@ -4,6 +4,214 @@
  */
 
 export interface paths {
+    "/api/sharing-shop/time-preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTimePreference"];
+        put: operations["saveTimePreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pay/transport-fee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeDailyTransportFee"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/service-period": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeServicePeriod"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPhoto"];
+        put: operations["savePhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeMessage"];
+        post?: never;
+        delete: operations["deleteMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/holidays/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveHoliday"];
+        post?: never;
+        delete: operations["removeHoliday"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees/{id}/work-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeWorkGroup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees/{employeeId}/leave/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveLeave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cafeteria-support/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveRoster"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cafeteria-support/requirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeRequiredWorkers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/activities/{code}/members/{employeeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["addMember"];
+        post?: never;
+        delete: operations["removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/session": {
         parameters: {
             query?: never;
@@ -15,6 +223,134 @@ export interface paths {
         put?: never;
         post: operations["createSession"];
         delete: operations["deleteSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMessages"];
+        put?: never;
+        post: operations["createMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cafeteria-support/exchange-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cafeteria-support/exchange-requests/{id}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEmployees"];
+        put?: never;
+        post: operations["registerEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees/{id}/trainings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["saveTrainingDays"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees/{id}/retirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retireEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/team-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getTeamSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -36,10 +372,410 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leave-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getLeaveHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEmployees_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cafeteria-support/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSchedule_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cafeteria-support/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getExchange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getLeave"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHolidays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEmployee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cafeteria-support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getActivities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/activities/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cafeteria-support/exchange-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["dismissExchange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TimePreferenceRequest: {
+            /** @enum {string} */
+            timePreference: "ANY" | "MORNING" | "EVENING";
+        };
+        Settings: {
+            /** @enum {string} */
+            timePreference: "ANY" | "MORNING" | "EVENING";
+            canChange: boolean;
+            reason: string | null;
+        };
+        AttendanceRequest: {
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+        };
+        DayCell: {
+            /** Format: date */
+            date: string;
+            today: boolean;
+            off: boolean;
+            holiday: string | null;
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+            editable: boolean;
+        };
+        SavedDay: {
+            day: components["schemas"]["DayCell"];
+            warning: string | null;
+        };
+        TransportFeeRequest: {
+            /** Format: int32 */
+            dailyTransportFee: number;
+        };
+        ServicePeriodRequest: {
+            /** Format: date */
+            serviceStartDate: string | null;
+            /** Format: date */
+            serviceEndDate: string | null;
+        };
+        EmployeeView: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: date */
+            activeFrom: string;
+            /** Format: date */
+            inactiveFrom: string;
+            excludedByAdmin: boolean;
+            workGroupCode: string;
+            workGroupName: string;
+            activityNames: string[];
+            /** Format: int64 */
+            photoVersion: number | null;
+            serviceStatus: components["schemas"]["ServiceStatus"];
+        };
+        Profile: {
+            employee: components["schemas"]["EmployeeView"];
+            canEditPhoto: boolean;
+            canChangePassword: boolean;
+            canChangeServicePeriod: boolean;
+            canWriteMessage: boolean;
+            /** Format: date */
+            today: string;
+        };
+        ServiceStatus: {
+            /** @enum {string} */
+            rank: "PRIVATE" | "PRIVATE_FIRST_CLASS" | "CORPORAL" | "SERGEANT";
+            /** Format: int32 */
+            payGrade: number;
+            /** Format: date */
+            serviceStartDate: string;
+            /** Format: date */
+            serviceEndDate: string;
+            /** Format: int64 */
+            daysLeft: number;
+            /** Format: int64 */
+            startEpochMilli: number;
+            /** Format: int64 */
+            endEpochMilli: number;
+            /** Format: double */
+            progressPercent: number;
+            rankLabel: string;
+            dayCountLabel: string;
+        };
+        PasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+            confirmation: string;
+        };
+        MessageRequest: {
+            content: string;
+            anonymous: boolean;
+        };
+        MessageView: {
+            /** Format: int64 */
+            id: number;
+            content: string;
+            anonymous: boolean;
+            /** Format: int64 */
+            authorId: number | null;
+            authorName: string | null;
+            /** Format: int64 */
+            authorPhotoVersion: number | null;
+            /** Format: date-time */
+            writtenAt: string;
+            edited: boolean;
+            mine: boolean;
+            deletable: boolean;
+        };
+        HolidayName: {
+            name: string | null;
+        };
+        WorkGroupChange: {
+            workGroupCode: string;
+        };
+        WorkGroupChanged: {
+            removedActivityNames: string[];
+        };
+        AttendanceChange: {
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+        };
+        LeaveSaved: {
+            warning: string | null;
+        };
+        DayChange: {
+            /** Format: date */
+            date: string;
+            employeeIds: number[];
+        };
+        RosterChanges: {
+            days: components["schemas"]["DayChange"][];
+        };
+        SupportCandidate: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        SupportRoster: {
+            month: string;
+            /** Format: date */
+            today: string;
+            days: components["schemas"]["SupportRosterDay"][];
+            cutoff: string;
+            /** Format: date */
+            effectiveDate: string;
+            /** Format: int32 */
+            required: number;
+        };
+        SupportRosterDay: {
+            /** Format: date */
+            date: string;
+            working: boolean;
+            editable: boolean;
+            /** Format: int32 */
+            required: number;
+            selected: number[];
+            candidates: components["schemas"]["SupportCandidate"][];
+            onLeaveNames: string[];
+        };
+        Requirement: {
+            /** Format: int32 */
+            requiredWorkers: number;
+        };
+        Candidate: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            groupName: string;
+            registered: boolean;
+        };
+        Detail: {
+            code: string;
+            name: string;
+            description: string;
+            candidates: components["schemas"]["Candidate"][];
+        };
         LoginRequest: {
             name: string;
             password: string;
@@ -50,6 +786,97 @@ export interface components {
             name: string;
             /** @enum {string} */
             role: "ADMIN" | "STAFF";
+            sharingShopMember: boolean;
+        };
+        ExchangeRequest: {
+            /** Format: int64 */
+            sourceId: number;
+            /** Format: int64 */
+            targetId: number;
+        };
+        ExchangePage: {
+            mine: components["schemas"]["Slot"][];
+            /** Format: int64 */
+            sourceId: number | null;
+            candidates: components["schemas"]["Slot"][];
+            incoming: components["schemas"]["RequestView"][];
+            outgoing: components["schemas"]["RequestView"][];
+        };
+        RequestView: {
+            /** Format: int64 */
+            id: number;
+            source: components["schemas"]["Slot"];
+            target: components["schemas"]["Slot"];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        Slot: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date */
+            date: string;
+            reason: string;
+            name: string;
+            editable: boolean;
+        };
+        EmployeeRegistration: {
+            name: string;
+            password: string;
+            workGroupCode: string;
+        };
+        RosterChange: {
+            /** Format: date */
+            effectiveDate: string;
+        };
+        TrainingPeriod: {
+            /** Format: date */
+            startDate: string | null;
+            /** Format: date */
+            endDate: string | null;
+        };
+        TrainingSaved: {
+            /** Format: int32 */
+            savedDays: number;
+        };
+        TodayResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            serverNow: string;
+            leaveCutoff: string;
+            cafeteriaSupportCutoff: string;
+            allocationResultTime: string;
+        };
+        Month: {
+            /** Format: date */
+            selectedDate: string;
+            month: string;
+            days: components["schemas"]["TeamDay"][];
+            selectedLeaves: components["schemas"]["StaffLeave"][];
+            /** Format: date */
+            previousMonth: string;
+            /** Format: date */
+            nextMonth: string;
+        };
+        StaffLeave: {
+            /** Format: int64 */
+            employeeId: number;
+            employeeName: string;
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+            /** Format: int64 */
+            photoVersion: number | null;
+        };
+        TeamDay: {
+            /** Format: date */
+            date: string;
+            inMonth: boolean;
+            selected: boolean;
+            today: boolean;
+            off: boolean;
+            holiday: string | null;
+            /** Format: int32 */
+            leaveCount: number;
         };
         Day: {
             /** Format: date */
@@ -83,7 +910,201 @@ export interface components {
             name: string;
             attendance: string;
             /** Format: int64 */
-            photoVersion: number;
+            photoVersion: number | null;
+        };
+        ScheduleMonth: {
+            month: string;
+            /** Format: int32 */
+            leadingBlanks: number;
+            cells: components["schemas"]["DayCell"][];
+        };
+        DayOff: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+            effect: string;
+        };
+        PayView: {
+            payslip: components["schemas"]["Payslip"];
+            nextPayMonth: string;
+            hasPreviousMonth: boolean;
+            hasNextMonth: boolean;
+            prorated: boolean;
+        };
+        Payslip: {
+            payMonth: string;
+            /** Format: date */
+            payday: string;
+            workMonth: string;
+            firstPayMonth: string;
+            lastPayMonth: string;
+            inService: boolean;
+            rankLabel: string | null;
+            /** Format: int32 */
+            monthlyPay: number;
+            /** Format: int32 */
+            servedDays: number;
+            /** Format: int32 */
+            daysInMonth: number;
+            /** Format: int32 */
+            unpaidSickDays: number;
+            /** Format: int64 */
+            salary: number;
+            /** Format: int32 */
+            transportDays: number;
+            /** Format: int32 */
+            dailyTransportFee: number;
+            /** Format: int64 */
+            transportTotal: number;
+            /** Format: int32 */
+            mealDays: number;
+            /** Format: int32 */
+            dailyMeal: number;
+            /** Format: int64 */
+            mealTotal: number;
+            /** Format: int64 */
+            total: number;
+            daysOff: components["schemas"]["DayOff"][];
+            includesFutureDays: boolean;
+            prorated: boolean;
+        };
+        Count: {
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+            /** Format: int64 */
+            days: number;
+        };
+        Entry: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING";
+            upcoming: boolean;
+        };
+        LeaveHistory: {
+            counts: components["schemas"]["Count"][];
+            entries: components["schemas"]["Entry"][];
+            /** Format: double */
+            annualLeaveDays: number;
+        };
+        ScheduleWeek: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            days: components["schemas"]["SupportDay"][];
+        };
+        SupportDay: {
+            /** Format: date */
+            date: string;
+            people: components["schemas"]["SupportPerson"][];
+        };
+        SupportPerson: {
+            /** Format: int64 */
+            employeeId: number;
+            name: string;
+            /** Format: int64 */
+            photoVersion: number | null;
+        };
+        SupportSchedule: {
+            month: string;
+            /** Format: date */
+            today: string;
+            weeks: components["schemas"]["ScheduleWeek"][];
+        };
+        AdminLeave: {
+            employees: components["schemas"]["StaffOption"][];
+            /** Format: int64 */
+            selectedEmployeeId: number | null;
+            /** Format: date */
+            date: string;
+            month: string;
+            days: components["schemas"]["LeaveDay"][];
+            /** @enum {string|null} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING" | null;
+            businessDay: boolean;
+            editable: boolean;
+            cutoff: string;
+            /** Format: date */
+            previousMonth: string;
+            /** Format: date */
+            nextMonth: string;
+        };
+        LeaveDay: {
+            /** Format: date */
+            date: string;
+            inMonth: boolean;
+            today: boolean;
+            selected: boolean;
+            off: boolean;
+            holiday: string | null;
+            /** @enum {string|null} */
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "TRAINING" | null;
+        };
+        StaffOption: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            excludedByAdmin: boolean;
+        };
+        HolidayDay: {
+            /** Format: date */
+            date: string;
+            inMonth: boolean;
+            selected: boolean;
+            today: boolean;
+            weekend: boolean;
+            registered: boolean;
+            reason: string | null;
+        };
+        HolidayEntry: {
+            /** Format: date */
+            date: string;
+            name: string;
+        };
+        HolidayMonth: {
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            today: string;
+            month: string;
+            days: components["schemas"]["HolidayDay"][];
+            holidays: components["schemas"]["HolidayEntry"][];
+            holidayName: string | null;
+            holidayEditable: boolean;
+            /** Format: date */
+            previousMonth: string;
+            /** Format: date */
+            nextMonth: string;
+        };
+        AdminEmployees: {
+            employees: components["schemas"]["EmployeeView"][];
+            workGroups: components["schemas"]["WorkGroupOption"][];
+            /** Format: date */
+            effectiveDate: string;
+        };
+        WorkGroupOption: {
+            code: string;
+            label: string;
+        };
+        AdminEmployee: {
+            workGroups: components["schemas"]["WorkGroupOption"][];
+            /** Format: date */
+            effectiveDate: string;
+            workGroupChangeImpacts: components["schemas"]["WorkGroupChangeImpact"][];
+        };
+        WorkGroupChangeImpact: {
+            workGroupCode: string;
+            workGroupLabel: string;
+            activityNames: string[];
+        };
+        Card: {
+            code: string;
+            name: string;
+            description: string;
+            /** Format: int64 */
+            members: number;
         };
     };
     responses: never;
@@ -94,6 +1115,446 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getTimePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+        };
+    };
+    saveTimePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimePreferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+        };
+    };
+    saveDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedDay"];
+                };
+            };
+        };
+    };
+    changeDailyTransportFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransportFeeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeServicePeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServicePeriodRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: {
+                v?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    savePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                messageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                messageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    saveHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayName"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeWorkGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkGroupChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkGroupChanged"];
+                };
+            };
+        };
+    };
+    saveLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: number;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveSaved"];
+                };
+            };
+        };
+    };
+    saveRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RosterChanges"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRoster"];
+                };
+            };
+        };
+    };
+    changeRequiredWorkers: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Requirement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRoster"];
+                };
+            };
+        };
+    };
+    addMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                employeeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                employeeId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
     getSession: {
         parameters: {
             query?: never;
@@ -156,6 +1617,234 @@ export interface operations {
             };
         };
     };
+    getMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    createMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    requestExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangePage"];
+                };
+            };
+        };
+    };
+    acceptExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangePage"];
+                };
+            };
+        };
+    };
+    getEmployees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEmployees"];
+                };
+            };
+        };
+    };
+    registerEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeRegistration"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterChange"];
+                };
+            };
+        };
+    };
+    saveTrainingDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingPeriod"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSaved"];
+                };
+            };
+        };
+    };
+    retireEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterChange"];
+                };
+            };
+        };
+    };
+    getToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayResponse"];
+                };
+            };
+        };
+    };
+    getTeamSchedule: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Month"];
+                };
+            };
+        };
+    };
     getDay: {
         parameters: {
             query?: never;
@@ -174,6 +1863,307 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Day"];
+                };
+            };
+        };
+    };
+    getSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleMonth"][];
+                };
+            };
+        };
+    };
+    getPay: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayView"];
+                };
+            };
+        };
+    };
+    getLeaveHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveHistory"];
+                };
+            };
+        };
+    };
+    getEmployees_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeView"][];
+                };
+            };
+        };
+    };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    getSchedule_1: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportSchedule"];
+                };
+            };
+        };
+    };
+    getExchange: {
+        parameters: {
+            query?: {
+                sourceId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangePage"];
+                };
+            };
+        };
+    };
+    getLeave: {
+        parameters: {
+            query?: {
+                date?: string;
+                employeeId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLeave"];
+                };
+            };
+        };
+    };
+    getHolidays: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayMonth"];
+                };
+            };
+        };
+    };
+    getEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminEmployee"];
+                };
+            };
+        };
+    };
+    getRoster: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRoster"];
+                };
+            };
+        };
+    };
+    getActivities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Card"][];
+                };
+            };
+        };
+    };
+    getActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    dismissExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangePage"];
                 };
             };
         };
