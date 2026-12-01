@@ -105,7 +105,11 @@
 
 .completeButton {
   flex-shrink: 0;
-  min-width: 72px;
+  min-width: 84px;
+}
+
+.countdown {
+  font-variant-numeric: tabular-nums;
 }
 
 .history {

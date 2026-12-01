@@ -13,7 +13,9 @@ const chore = (completed: boolean) => ({
   dueTime: "09:00:00",
   completedBy: completed ? "홍길동" : null,
   completedTime: completed ? "09:03" : null,
+  openTime: "08:30:00",
   overdue: !completed,
+  onDuty: !completed,
   completable: !completed,
 });
 const board = (completed: boolean) => ({

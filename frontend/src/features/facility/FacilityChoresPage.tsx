@@ -1,7 +1,8 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
+import { useEffect, useState } from "react";
 
 import { getErrorMessage } from "@/shared/api";
 import { parseIsoDate } from "@/shared/lib/dates";
@@ -9,16 +10,56 @@ import { Button } from "@/shared/ui/Button";
 import { notify } from "@/shared/ui/notify";
 import { PageHeading } from "@/shared/ui/PageHeading";
 
-import { choreBoardQueryOptions, useCompleteChore } from "./api";
+import { choreBoardQueryOptions, facilityKeys, useCompleteChore } from "./api";
 import styles from "./FacilityChoresPage.module.css";
 
 const formatDay = (date: string) => format(parseIsoDate(date), "M월 d일 EEEE", { locale: ko });
 const formatShortDay = (date: string) => format(parseIsoDate(date), "M월 d일 (E)", { locale: ko });
 const hourMinute = (time: string) => time.slice(0, 5);
 
+const getOpenAt = (date: string, openTime: string) => {
+  const [hours = 0, minutes = 0] = openTime.split(":").map(Number);
+  const openAt = parseIsoDate(date);
+  openAt.setHours(hours, minutes, 0, 0);
+  return openAt.getTime();
+};
+
+function formatCountdown(milliseconds: number) {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+}
+
+// Ticks every second only while a chore the viewer is on duty for has not opened yet.
+function useNow(active: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [active]);
+  return now;
+}
+
 export function FacilityChoresPage() {
   const { data: board } = useSuspenseQuery(choreBoardQueryOptions);
   const complete = useCompleteChore();
+  const queryClient = useQueryClient();
+  const waiting = board.workingDay && board.chores.some((chore) => chore.onDuty && !chore.completable);
+  const now = useNow(waiting);
+  const reachedOpenTime =
+    waiting &&
+    board.chores.some((chore) => chore.onDuty && !chore.completable && getOpenAt(board.date, chore.openTime) <= now);
+
+  useEffect(() => {
+    if (reachedOpenTime) void queryClient.invalidateQueries({ queryKey: facilityKeys.board });
+  }, [reachedOpenTime, queryClient]);
 
   return (
     <div className={styles.page}>
@@ -36,6 +77,8 @@ export function FacilityChoresPage() {
           <ul className={styles.chores}>
             {board.chores.map((chore) => {
               const done = chore.completedBy !== null;
+              const remaining = getOpenAt(board.date, chore.openTime) - now;
+              const pending = complete.isPending && complete.variables === chore.code;
               return (
                 <li
                   key={chore.code}
@@ -49,16 +92,26 @@ export function FacilityChoresPage() {
                         ? `${chore.completedTime ?? ""} · ${chore.completedBy ?? ""} 완료`
                         : chore.overdue
                           ? "아직 완료되지 않았어요"
-                          : chore.completable
-                            ? `${hourMinute(chore.dueTime)}에 해요`
-                            : `${hourMinute(chore.dueTime)}에 해요 · ${hourMinute(chore.openTime)}부터 완료할 수 있어요`}
+                          : chore.onDuty && !chore.completable
+                            ? `${hourMinute(chore.dueTime)}에 해요 · ${hourMinute(chore.openTime)}부터 완료할 수 있어요`
+                            : `${hourMinute(chore.dueTime)}에 해요`}
                     </span>
                   </span>
                   {done && <span className={styles.check} aria-hidden="true" />}
+                  {chore.onDuty && !chore.completable && (
+                    <Button
+                      variant="secondary"
+                      className={styles.completeButton}
+                      disabled
+                      aria-label={`${hourMinute(chore.openTime)}부터 완료할 수 있어요`}
+                    >
+                      <span className={styles.countdown}>{remaining > 0 ? formatCountdown(remaining) : "0:00"}</span>
+                    </Button>
+                  )}
                   {chore.completable && (
                     <Button
                       className={styles.completeButton}
-                      disabled={complete.isPending}
+                      loading={pending}
                       onClick={() => {
                         complete.mutate(chore.code, {
                           onSuccess: () => notify.success(`${chore.label} 완료를 기록했어요.`),

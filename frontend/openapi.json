@@ -2092,11 +2092,14 @@
           "overdue" : {
             "type" : "boolean"
           },
+          "onDuty" : {
+            "type" : "boolean"
+          },
           "completable" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "code", "completable", "completedBy", "completedTime", "dueTime", "label", "openTime", "overdue" ]
+        "required" : [ "code", "completable", "completedBy", "completedTime", "dueTime", "label", "onDuty", "openTime", "overdue" ]
       },
       "HistoryDay" : {
         "type" : "object",

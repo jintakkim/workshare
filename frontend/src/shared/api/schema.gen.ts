@@ -909,6 +909,7 @@ export interface components {
             completedTime: string | null;
             openTime: string;
             overdue: boolean;
+            onDuty: boolean;
             completable: boolean;
         };
         HistoryDay: {

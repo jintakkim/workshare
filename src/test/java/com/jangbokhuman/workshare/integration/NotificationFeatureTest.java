@@ -110,6 +110,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         now("08:29");
         mockMvc.perform(get("/facility-chores").with(testUser("홍길동", "STAFF")))
                 .andExpect(jsonPath("$.chores[?(@.code == 'BOILER_ON')].openTime").value("08:30:00"))
+                .andExpect(jsonPath("$.chores[*].onDuty").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(true))))
                 .andExpect(jsonPath("$.chores[*].completable").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(false))));
         mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())

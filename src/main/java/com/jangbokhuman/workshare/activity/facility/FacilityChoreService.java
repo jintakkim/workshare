@@ -50,6 +50,10 @@ public class FacilityChoreService {
                 .map(chore -> {
                     FacilityChoreCompletion completion = completions.get(chore);
                     boolean overdue = workingDay && completion == null && !now.isBefore(chore.getFirstReminderTime());
+                    boolean onDuty = workingDay
+                            && completion == null
+                            && viewerId != null
+                            && findOnDutyStaffIds(today, chore).contains(viewerId);
                     return new ChoreView(
                             chore.name(),
                             chore.getLabel(),
@@ -58,11 +62,8 @@ public class FacilityChoreService {
                             getCompletedTime(completion),
                             chore.getOpenTime(),
                             overdue,
-                            workingDay
-                                    && completion == null
-                                    && !now.isBefore(chore.getOpenTime())
-                                    && viewerId != null
-                                    && findOnDutyStaffIds(today, chore).contains(viewerId)
+                            onDuty,
+                            onDuty && !now.isBefore(chore.getOpenTime())
                     );
                 })
                 .toList();
@@ -174,6 +175,7 @@ public class FacilityChoreService {
             @Nullable String completedTime,
             LocalTime openTime,
             boolean overdue,
+            boolean onDuty,
             boolean completable
     ) {}
 

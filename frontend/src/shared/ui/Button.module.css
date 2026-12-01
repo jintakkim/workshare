@@ -23,6 +23,26 @@
   opacity: 0.5;
 }
 
+.button.loading:disabled {
+  opacity: 0.75;
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .primary {
   background: var(--color-ink);
   color: white;
