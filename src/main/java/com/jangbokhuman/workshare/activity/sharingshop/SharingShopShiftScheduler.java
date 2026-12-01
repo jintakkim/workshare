@@ -21,7 +21,7 @@ public class SharingShopShiftScheduler {
         sharingShopShiftAnnouncer.remindMorningStart();
     }
 
-    @Scheduled(cron = "0 43 16 * * *", zone = "${app.zone}")
+    @Scheduled(cron = "0 44 16 * * *", zone = "${app.zone}")
     public void remindEveningEnd() {
         sharingShopShiftAnnouncer.remindEveningEnd();
     }

@@ -64,8 +64,8 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         now("09:05");
         facilityChoreService.remindOverdueChores();
         assertThat(waitForMessages(2)).extracting(Sent::name).containsOnly("홍길동");
-        assertThat(sentMessages()).extracting(sent -> sent.message().title())
-                .containsExactlyInAnyOrder("보일러 켜기 확인해주세요", "2층 영상 틀기 확인해주세요");
+        assertThat(sentMessages()).extracting(sent -> sent.message().body())
+                .containsExactlyInAnyOrder("보일러 켜기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.", "2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
 
         mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("박지훈", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
@@ -83,7 +83,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         acceptEveryPush();
         now("09:10");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(1)).extracting(sent -> sent.message().title()).containsExactly("2층 영상 틀기 확인해주세요");
+        assertThat(waitForMessages(1)).extracting(sent -> sent.message().body()).containsExactly("2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
 
         acceptEveryPush();
         mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()));
@@ -91,7 +91,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         facilityChoreService.remindOverdueChores();
         assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
             assertThat(sent.name()).isEqualTo("홍길동");
-            assertThat(sent.message().title()).isEqualTo("보일러 끄기 확인해주세요");
+            assertThat(sent.message().body()).isEqualTo("보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
         });
 
         testClock.set(TODAY.plusDays(1).atTime(8, 0));
@@ -148,7 +148,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
 
         now("09:05");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(1)).extracting(sent -> sent.message().title()).containsExactly("2층 영상 틀기 확인해주세요");
+        assertThat(waitForMessages(1)).extracting(sent -> sent.message().body()).containsExactly("2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
     }
 
     @Test
@@ -165,8 +165,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.announceToday();
         List<Sent> shopMessages = waitForMessages(2);
         assertThat(shopMessages).extracting(Sent::name).containsExactlyInAnyOrder("홍길동", "김민수");
-        assertThat(shopMessages).extracting(sent -> sent.message().title()).containsOnly("나눔가게 배정 완료");
-        assertThat(shopMessages).extracting(sent -> sent.message().body()).containsOnly("오늘 나눔가게 종일(09:00~16:45) 근무로 배정되었어요.");
+        assertThat(shopMessages).extracting(sent -> sent.message().body()).containsOnly("오늘 나눔가게 종일(09:00~16:45) 활동에 배정되었어요.");
 
         acceptEveryPush();
         now("08:55");
@@ -178,7 +177,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("나눔가게 배정 알림은 맡은 근무를, 08:59 알림은 오전 담당자에게만, 16:43 알림은 오후 담당자에게만 보낸다")
+    @DisplayName("나눔가게 배정 알림은 맡은 활동을, 08:59 알림은 오전 담당자에게만, 16:44 알림은 오후 담당자에게만 보낸다")
     void sharingShopRemindersGoOnlyToThatShift() {
         register("홍길동");
         register("김민수");
@@ -203,7 +202,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         Set<String> assigned = new HashSet<>(morning);
         assigned.addAll(evening);
         assertThat(waitForMessages(assigned.size())).allSatisfy(sent -> assertThat(sent.message().body()).isEqualTo(
-                "오늘 나눔가게 " + describeShift(morning.contains(sent.name()), evening.contains(sent.name())) + " 근무로 배정되었어요."
+                "오늘 나눔가게 " + describeShift(morning.contains(sent.name()), evening.contains(sent.name())) + " 활동에 배정되었어요."
         ));
 
         acceptEveryPush();
@@ -211,14 +210,14 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.remindMorningStart();
         List<Sent> morningMessages = waitForMessages(morning.size());
         assertThat(morningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(morning);
-        assertThat(morningMessages).extracting(sent -> sent.message().body()).containsOnly("곧 09:00에 나눔가게 오전 근무가 시작돼요.");
+        assertThat(morningMessages).extracting(sent -> sent.message().body()).containsOnly("나눔가게 오전 업무 1분 전입니다.");
 
         acceptEveryPush();
-        now("16:43");
+        now("16:44");
         sharingShopShiftAnnouncer.remindEveningEnd();
         List<Sent> eveningMessages = waitForMessages(evening.size());
         assertThat(eveningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(evening);
-        assertThat(eveningMessages).extracting(sent -> sent.message().body()).containsOnly("곧 16:45에 나눔가게 오후 근무가 끝나요.");
+        assertThat(eveningMessages).extracting(sent -> sent.message().body()).containsOnly("나눔가게 오후 업무 1분 전입니다.");
     }
 
     @Test
@@ -235,7 +234,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.announceToday();
         now("08:59");
         sharingShopShiftAnnouncer.remindMorningStart();
-        now("16:43");
+        now("16:44");
         sharingShopShiftAnnouncer.remindEveningEnd();
         verify(pushSender, after(500).never()).send(any(), any());
     }

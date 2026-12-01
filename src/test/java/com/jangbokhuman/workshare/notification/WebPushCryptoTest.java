@@ -79,7 +79,7 @@ class WebPushCryptoTest {
 
     @Test
     void pushMessagesAreEscapedAsJson() {
-        assertThat(new PushMessage("a\"b", "줄\n바꿈", "/x", "t").toJson())
-                .isEqualTo("{\"title\":\"a\\\"b\",\"body\":\"줄\\n바꿈\",\"url\":\"/x\",\"tag\":\"t\"}");
+        assertThat(new PushMessage("a\"b\n줄", "/x", "t").toJson())
+                .isEqualTo("{\"title\":\"\",\"body\":\"a\\\"b\\n줄\",\"url\":\"/x\",\"tag\":\"t\"}");
     }
 }

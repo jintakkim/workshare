@@ -1,8 +1,9 @@
 package com.jangbokhuman.workshare.notification;
 
-public record PushMessage(String title, String body, String url, String tag) {
+// Notifications carry no title: the body says it all, and the phone shows the app name above it.
+public record PushMessage(String body, String url, String tag) {
     String toJson() {
-        return "{\"title\":" + quote(title) + ",\"body\":" + quote(body) + ",\"url\":" + quote(url) + ",\"tag\":" + quote(tag) + "}";
+        return "{\"title\":\"\",\"body\":" + quote(body) + ",\"url\":" + quote(url) + ",\"tag\":" + quote(tag) + "}";
     }
 
     private static String quote(String value) {
