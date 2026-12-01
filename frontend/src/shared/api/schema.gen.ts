@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/employees/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["resetPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/employees/{employeeId}/leave/{date}": {
         parameters: {
             query?: never;
@@ -805,6 +821,9 @@ export interface components {
         };
         WorkGroupChanged: {
             removedActivityNames: string[];
+        };
+        PasswordReset: {
+            password: string;
         };
         AttendanceChange: {
             /** @enum {string} */
@@ -1573,6 +1592,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkGroupChanged"];
                 };
+            };
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

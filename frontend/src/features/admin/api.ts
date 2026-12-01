@@ -87,6 +87,11 @@ export const useChangeWorkGroup = (id: number) =>
     unwrap(api.PUT("/admin/employees/{id}/work-group", { params: { path: { id } }, body: { workGroupCode } })),
   );
 
+export const useResetPassword = (id: number) =>
+  useAdminMutation((password: string) =>
+    unwrap(api.PUT("/admin/employees/{id}/password", { params: { path: { id } }, body: { password } })),
+  );
+
 export const useSaveTraining = (id: number) =>
   useAdminMutation((body: { startDate: string; endDate: string }) =>
     unwrap(api.POST("/admin/employees/{id}/trainings", { params: { path: { id } }, body })),

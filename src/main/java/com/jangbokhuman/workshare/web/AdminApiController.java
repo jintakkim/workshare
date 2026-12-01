@@ -113,6 +113,12 @@ public class AdminApiController {
         return new WorkGroupChanged(rosterService.changeWorkGroup(id, request.workGroupCode()));
     }
 
+    @PutMapping("/employees/{id}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable Long id, @Valid @RequestBody PasswordReset request) {
+        rosterService.resetPassword(id, request.password());
+    }
+
     @PostMapping("/employees/{id}/trainings")
     public TrainingSaved saveTrainingDays(@PathVariable Long id, @RequestBody TrainingPeriod request) {
         return new TrainingSaved(leaveRequestService.saveTrainingDays(id, request.startDate(), request.endDate()));
@@ -237,6 +243,8 @@ public class AdminApiController {
             LocalDate effectiveDate,
             List<ActivityManagementService.WorkGroupChangeImpact> workGroupChangeImpacts
     ) {}
+
+    public record PasswordReset(@NotBlank String password) {}
 
     public record WorkGroupChange(@NotBlank String workGroupCode) {}
 

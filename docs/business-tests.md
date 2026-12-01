@@ -111,6 +111,7 @@
 - 직원 이름 중복과 잘못된 한글 이름 등록을 거절한다: `duplicateNamesAreRejectedAndNonKoreanNewNamesAreNotAccepted`
 - 직원 비밀번호는 허용 문자와 8~20자 제한을 검사한다: `employeePasswordUsesAsciiCharactersAndLengthLimits`
 - 발달지원 직원을 등록하고 본인만 비밀번호를 변경한다: `onlyEmployeesCanChangeTheirOwnPassword`
+- 관리자는 직원 비밀번호를 임시 비밀번호로 초기화한다: `adminResetsAnEmployeePasswordToATemporaryOne`
 - 기존 비밀번호는 새 등록 규칙과 달라도 로그인할 수 있다: `existingPasswordsOutsideTheNewRegistrationRulesCanStillLogin`
 - 동시에 같은 이름을 등록해도 계정 하나만 생성된다: `concurrentSameNameRegistrationOnlyCreatesOneAccount`
 - 직원 카드와 프로필에 가입 활동을 표시한다: `employeeCardsAndProfilesShowRegisteredActivities`

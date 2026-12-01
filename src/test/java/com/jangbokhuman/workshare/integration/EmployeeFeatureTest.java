@@ -267,6 +267,29 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    @DisplayName("관리자는 직원 비밀번호를 임시 비밀번호로 초기화한다")
+    void adminResetsAnEmployeePasswordToATemporaryOne() throws Exception {
+        rosterService.registerEmployee("홍길동", "Initial1", "DEVELOPMENT_SUPPORT");
+        register("김민수");
+        String reset = "/admin/employees/" + employeeId("홍길동") + "/password";
+
+        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"password\": \"Temporary1\"}").with(csrf()).with(testUser("김민수", "STAFF")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"password\": \"short\"}").with(csrf()).with(testUser("admin", "ADMIN")))
+                .andExpect(status().is4xxClientError());
+        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"password\": \"Temporary1\"}").with(csrf()).with(testUser("admin", "ADMIN")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(loginRequest("홍길동", "Initial1").with(csrf()))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(loginRequest("홍길동", "Temporary1").with(csrf()))
+                .andExpect(status().isOk());
+    }
+
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder workGroupRequest(Long id, String workGroupCode) {
         return put("/admin/employees/" + id + "/work-group")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)

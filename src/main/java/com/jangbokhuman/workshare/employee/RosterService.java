@@ -62,6 +62,13 @@ public class RosterService {
         employee.changePasswordHash(passwordEncoder.encode(newPassword));
     }
 
+    public void resetPassword(Long employeeId, String temporaryPassword) {
+        validatePassword(temporaryPassword);
+        Employee employee = employeeRepository.findByIdForUpdate(employeeId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "직원이 없습니다."));
+        employee.changePasswordHash(passwordEncoder.encode(temporaryPassword));
+    }
+
     private void validatePassword(String password) {
         if (password == null || password.length() < 8 || password.length() > 20) {
             throw new BusinessException(ErrorCode.INVALID_INPUT, "비밀번호는 8~20자로 입력해주세요.");

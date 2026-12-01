@@ -462,6 +462,36 @@
         }
       }
     },
+    "/admin/employees/{id}/password" : {
+      "put" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "resetPassword",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordReset"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/admin/employees/{employeeId}/leave/{date}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
@@ -1783,6 +1813,16 @@
           }
         },
         "required" : [ "removedActivityNames" ]
+      },
+      "PasswordReset" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "password" ]
       },
       "AttendanceChange" : {
         "type" : "object",
