@@ -58,14 +58,6 @@
   line-height: 1.6;
 }
 
-.note {
-  margin-top: 14px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.7;
-  word-break: keep-all;
-}
-
 .request {
   padding: 16px 0;
   border-top: 1px solid var(--color-line);
@@ -140,10 +132,6 @@
   border-radius: 12px;
 }
 
-.selectedSlot {
-  background: var(--color-fill);
-}
-
 .slotLabel {
   display: flex;
   flex: 1;
@@ -168,27 +156,36 @@
   color: #986342;
 }
 
-.selectedMark {
-  flex-shrink: 0;
-  color: var(--color-green);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .small {
   min-height: 38px;
   padding: 0 14px;
   font-size: 14px;
 }
 
-.source {
-  font-size: 15px;
-}
-
 .exchangeForm {
   display: grid;
   gap: 12px;
-  margin-top: 14px;
+}
+
+.sideEmpty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.sideEmpty strong {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The send button stays in reach at the bottom of the sheet however long the list of candidates is. */
+.sheetActions {
+  position: sticky;
+  bottom: calc(-24px - var(--safe-bottom));
+  display: grid;
+  margin: 4px -22px calc(-24px - var(--safe-bottom));
+  padding: 12px 22px calc(24px + var(--safe-bottom));
+  background: var(--color-bg);
 }
 
 .search {

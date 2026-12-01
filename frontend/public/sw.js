@@ -5,7 +5,8 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("push", (event) => {
   const message = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(message.title || "장복인간", {
+    // An empty title is sent on purpose: the phone then shows only the app name above the body.
+    self.registration.showNotification(message.title ?? "장복인간", {
       body: message.body || "",
       icon: "/icon-192.png",
       badge: "/badge-96.png",

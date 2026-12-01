@@ -6,6 +6,7 @@ import { useDeferredValue, useState, type ReactNode } from "react";
 
 import { getErrorMessage } from "@/shared/api";
 import { formatDayLabel, formatWeekday, parseIsoDate } from "@/shared/lib/dates";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { notify } from "@/shared/ui/notify";
@@ -32,7 +33,7 @@ interface ExchangePageProps {
 export function MySupportPage({ sourceId, onSelectSource }: ExchangePageProps) {
   const { data: page } = useSuspenseQuery(exchangeQueryOptions(sourceId));
   const requestedSources = new Set(page.outgoing.map((request) => request.source.id));
-  const source = page.mine.find((slot) => slot.id === page.sourceId);
+  const source = sourceId === undefined ? undefined : page.mine.find((slot) => slot.id === sourceId && slot.editable);
 
   return (
     <div className={styles.page}>
@@ -49,49 +50,45 @@ export function MySupportPage({ sourceId, onSelectSource }: ExchangePageProps) {
           <p className={styles.muted}>등록된 식당지원 일정이 없어요.</p>
         ) : (
           <ul className={styles.mySlots}>
-            {page.mine.map((slot) => {
-              const selected = slot.id === page.sourceId;
-              return (
-                <li key={slot.id} className={clsx(selected && styles.selectedSlot)}>
-                  <DateTile date={slot.date} />
-                  <span className={styles.slotLabel}>
-                    {formatDayLabel(slot.date)}
-                    {!slot.editable && <span className={styles.badge}>마감</span>}
-                    {slot.editable && requestedSources.has(slot.id) && (
-                      <span className={clsx(styles.badge, styles.waiting)}>교환 요청 중</span>
-                    )}
-                  </span>
-                  {selected ? (
-                    <span className={styles.selectedMark}>선택됨</span>
-                  ) : (
-                    slot.editable && (
-                      <Button
-                        variant="secondary"
-                        className={styles.small}
-                        onClick={() => {
-                          onSelectSource(slot.id);
-                        }}
-                      >
+            {page.mine.map((slot) => (
+              <li key={slot.id}>
+                <DateTile date={slot.date} />
+                <span className={styles.slotLabel}>
+                  {formatDayLabel(slot.date)}
+                  {!slot.editable && <span className={styles.badge}>마감</span>}
+                  {slot.editable && requestedSources.has(slot.id) && (
+                    <span className={clsx(styles.badge, styles.waiting)}>교환 요청 중</span>
+                  )}
+                </span>
+                {slot.editable && (
+                  <BottomSheet
+                    title="지원일 바꾸기"
+                    open={slot.id === source?.id}
+                    onOpenChange={(open) => {
+                      onSelectSource(open ? slot.id : undefined);
+                    }}
+                    trigger={
+                      <Button variant="secondary" className={styles.small}>
                         바꾸기
                       </Button>
-                    )
-                  )}
-                </li>
-              );
-            })}
+                    }
+                  >
+                    {source && (
+                      <ExchangeForm
+                        source={source}
+                        candidates={page.candidates}
+                        onDone={() => {
+                          onSelectSource(undefined);
+                        }}
+                      />
+                    )}
+                  </BottomSheet>
+                )}
+              </li>
+            ))}
           </ul>
         )}
       </Card>
-
-      {source && (
-        <ExchangeForm
-          source={source}
-          candidates={page.candidates}
-          onDone={() => {
-            onSelectSource(undefined);
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -172,35 +169,45 @@ function ExchangeForm({ source, candidates, onDone }: { source: Slot; candidates
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim());
   const visible = candidates.filter((slot) => slot.name.includes(deferredQuery));
+  const target = candidates.find((slot) => slot.id === targetId);
 
   return (
-    <Card className={styles.card} aria-labelledby="exchange-title">
-      <h2 id="exchange-title">지원일 교환 요청</h2>
-      <p className={styles.source}>
-        <strong>{formatShortDate(source.date)}</strong>과 맞바꿀 상대 일정을 골라주세요.
-      </p>
+    <form
+      className={styles.exchangeForm}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (targetId === undefined) return;
+        send.mutate(
+          { sourceId: source.id, targetId },
+          {
+            onSuccess: () => {
+              notify.success("상대 직원에게 교환을 요청했어요. 수락 전까지 지원표는 그대로예요.");
+              onDone();
+            },
+            onError: (error) => notify.error(getErrorMessage(error)),
+          },
+        );
+      }}
+    >
+      <div className={styles.swap}>
+        <div className={styles.side}>
+          <span className={styles.owner}>넘기는 날 · 나</span>
+          <strong>{formatShortDate(source.date)}</strong>
+        </div>
+        <span className={styles.arrow} aria-label="맞교환">
+          ⇄
+        </span>
+        <div className={clsx(styles.side, !target && styles.sideEmpty)}>
+          <span className={styles.owner}>{target ? `받는 날 · ${target.name} 님` : "받는 날"}</span>
+          <strong>{target ? formatShortDate(target.date) : "골라주세요"}</strong>
+        </div>
+      </div>
       {candidates.length === 0 ? (
         <p className={styles.muted}>
           이 날짜와 바꿀 수 있는 상대 일정이 없어요. 상대가 휴가이거나 이미 다른 지원이 있는 날짜는 보이지 않아요.
         </p>
       ) : (
-        <form
-          className={styles.exchangeForm}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (targetId === undefined) return;
-            send.mutate(
-              { sourceId: source.id, targetId },
-              {
-                onSuccess: () => {
-                  notify.success("상대 직원에게 교환을 요청했어요. 수락 전까지 지원표는 그대로예요.");
-                  onDone();
-                },
-                onError: (error) => notify.error(getErrorMessage(error)),
-              },
-            );
-          }}
-        >
+        <>
           {candidates.length > 6 && (
             <input
               type="search"
@@ -232,12 +239,14 @@ function ExchangeForm({ source, candidates, onDone }: { source: Slot; candidates
             ))}
             {visible.length === 0 && <li className={styles.muted}>찾는 이름이 없어요.</li>}
           </ul>
-          <Button type="submit" disabled={targetId === undefined || send.isPending}>
-            교환 요청 보내기
-          </Button>
-        </form>
+          <div className={styles.sheetActions}>
+            <Button type="submit" loading={send.isPending} disabled={targetId === undefined}>
+              교환 요청 보내기
+            </Button>
+          </div>
+        </>
       )}
-    </Card>
+    </form>
   );
 }
 

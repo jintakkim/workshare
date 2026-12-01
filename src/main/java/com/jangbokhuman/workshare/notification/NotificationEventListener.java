@@ -114,7 +114,7 @@ class NotificationEventListener {
     void notifyProfileMessage(ProfileMessageCreated event) {
         String author = event.authorName() == null ? "누군가" : event.authorName() + " 님이";
         notificationService.send(NotificationType.PROFILE_MESSAGE, List.of(event.recipientId()), new PushMessage(
-                "새 한마디",
+                "",
                 author + " 내 프로필에 한마디를 남겼어요.",
                 "/employees/me",
                 "profile-message"
