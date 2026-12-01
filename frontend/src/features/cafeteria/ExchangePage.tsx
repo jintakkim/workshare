@@ -237,9 +237,6 @@ function ExchangeForm({ source, candidates, onDone }: { source: Slot; candidates
           </Button>
         </form>
       )}
-      <p className={styles.note}>
-        상대가 수락하면 두 지원일이 한 번에 바뀌어요. 수락 전까지는 기존 지원표가 그대로예요.
-      </p>
     </Card>
   );
 }
