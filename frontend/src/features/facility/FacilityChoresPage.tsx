@@ -65,8 +65,9 @@ export function FacilityChoresPage() {
     <div className={styles.page}>
       <PageHeading title="기계실 업무" />
       <p className={styles.lead}>
-        출근한 기계실 직원이 업무를 마치면 완료를 눌러주세요. 정한 시각 5분 뒤부터 완료할 때까지 5분마다 그때 출근한
-        기계실 직원에게 알림이 가요.
+        해당 업무를 마치면 완료를 눌러주세요.
+        <br />
+        제시간에 수행되지 않으면 5분마다 알람이 가요.
       </p>
 
       <section className={styles.section} aria-labelledby="today-title">
