@@ -41,7 +41,7 @@ const staffMenu: MenuEntry[] = [
     items: [
       { label: "식당지원표", href: "/cafeteria-support/schedule" },
       { label: "내 식당지원 일정", href: "/cafeteria-support" },
-      { label: "식당지원 교환", href: "/cafeteria-support/exchange" },
+      { label: "받은·보낸 요청", href: "/cafeteria-support/exchange" },
     ],
   },
   { label: "기계실 업무", href: "/facility-chores" },

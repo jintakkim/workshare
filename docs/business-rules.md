@@ -200,7 +200,7 @@
 | 내 월급 조회 | `/pay` |
 | 전체 휴가 일정 | `/leave/team` |
 | 내 식당지원 일정 | `/cafeteria-support` |
-| 식당지원 교환 | `/cafeteria-support/exchange` |
+| 받은·보낸 요청 | `/cafeteria-support/exchange` |
 | 식당지원표 | `/cafeteria-support/schedule` (관리자 입력: `/admin/cafeteria-support`) |
 | 직원 목록·프로필 | `/employees`, `/employees/{id}`, `/employees/me` |
 | 기계실 업무 | `/facility-chores` |

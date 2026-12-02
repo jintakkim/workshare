@@ -39,8 +39,8 @@ export function MySupportPage({ sourceId, onSelectSource }: ExchangePageProps) {
     <div className={styles.page}>
       <PageHeading title="식당지원" section="내 식당지원 일정" />
       <p className={styles.lead}>
-        바꾸고 싶은 날짜를 고르고 상대 일정을 선택하면 지원일 교환 요청이 전달돼요. 보낸 요청과 받은 요청은 식당지원
-        교환에서 볼 수 있어요.
+        바꾸고 싶은 날짜를 고르고 상대 일정을 선택하면 지원일 교환 요청이 전달돼요. 보낸 요청과 받은 요청은 받은·보낸
+        요청에서 볼 수 있어요.
       </p>
 
       <Card className={styles.card} aria-labelledby="mine-title">
@@ -107,7 +107,7 @@ export function ExchangeRequestsPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeading title="식당지원" section="식당지원 교환" />
+      <PageHeading title="식당지원" section="받은·보낸 요청" />
       <p className={styles.lead}>받은 요청은 두 날짜 모두 당일 08:49 전까지 수락해야 해요.</p>
 
       <Card className={clsx(styles.card, page.incoming.length > 0 && styles.inbox)} aria-labelledby="incoming-title">
