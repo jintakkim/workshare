@@ -10,6 +10,7 @@ export const ATTENDANCES: readonly { value: Attendance; label: string; halfDay: 
   { value: "VACATION", label: "연차", halfDay: false },
   { value: "SICK_LEAVE", label: "병가", halfDay: false },
   { value: "SPECIAL_LEAVE", label: "특별휴가", halfDay: false },
+  { value: "OFFICIAL_LEAVE", label: "공가", halfDay: false },
   { value: "TRAINING", label: "교육·훈련", halfDay: false },
 ];
 

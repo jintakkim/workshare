@@ -80,6 +80,7 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         leaveRequestService.save(id, LocalDate.of(2026, 11, 10), Attendance.TRAINING);
         leaveRequestService.save(id, LocalDate.of(2026, 11, 5), Attendance.SPECIAL_LEAVE);
         leaveRequestService.save(id, LocalDate.of(2026, 11, 6), Attendance.VACATION);
+        leaveRequestService.save(id, LocalDate.of(2026, 11, 11), Attendance.OFFICIAL_LEAVE);
         leaveRequestService.save(id, LocalDate.of(2026, 11, 9), Attendance.MORNING_HALF_DAY);
 
         LeaveHistoryService.LeaveHistory history = leaveHistoryService.getHistory(id);
@@ -87,8 +88,8 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         assertThat(history.annualLeaveDays()).isEqualTo(1.5);
         assertThat(history.counts())
                 .extracting(count -> count.attendance().getLabel() + " " + count.days())
-                .containsExactly("오전 반차 1", "연차 1", "특별휴가 1", "교육·훈련 1");
-        assertThat(history.entries()).hasSize(4).allSatisfy(entry -> assertThat(entry.upcoming()).isTrue());
+                .containsExactly("오전 반차 1", "연차 1", "특별휴가 1", "공가 1", "교육·훈련 1");
+        assertThat(history.entries()).hasSize(5).allSatisfy(entry -> assertThat(entry.upcoming()).isTrue());
     }
 
     @Test

@@ -47,6 +47,13 @@ export function LeaveHistoryPage() {
               <span>일</span>
             </dd>
           </div>
+          <div>
+            <dt>공가</dt>
+            <dd>
+              {countOf(history, "OFFICIAL_LEAVE")}
+              <span>일</span>
+            </dd>
+          </div>
         </dl>
         <p className={styles.hint}>연차는 반차를 0.5일로 세요. 앞으로 잡아 둔 휴가도 포함해요.</p>
       </section>

@@ -1507,7 +1507,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           }
         },
         "required" : [ "attendance" ]
@@ -1530,7 +1530,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "editable" : {
             "type" : "boolean"
@@ -1829,7 +1829,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           }
         },
         "required" : [ "attendance" ]
@@ -2343,7 +2343,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "photoVersion" : {
             "type" : [ "integer", "null" ],
@@ -2520,7 +2520,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "effect" : {
             "type" : "string"
@@ -2642,7 +2642,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "days" : {
             "type" : "integer",
@@ -2660,7 +2660,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "upcoming" : {
             "type" : "boolean"
@@ -2790,7 +2790,7 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "businessDay" : {
             "type" : "boolean"
@@ -2836,7 +2836,7 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           }
         },
         "required" : [ "attendance", "date", "holiday", "inMonth", "off", "selected", "today" ]

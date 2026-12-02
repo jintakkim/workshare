@@ -14,6 +14,7 @@ public enum Attendance {
     VACATION("연차", true, true),
     SICK_LEAVE("병가", true, true),
     SPECIAL_LEAVE("특별휴가", true, true),
+    OFFICIAL_LEAVE("공가", true, true),
     TRAINING("교육·훈련", true, true);
 
     private final String label;
