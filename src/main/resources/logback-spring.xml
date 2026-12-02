@@ -33,6 +33,23 @@
         </encoder>
     </appender>
 
+    <!-- One line per notification sent, kept for 30 days. -->
+    <appender name="NOTIFICATION_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${ERROR_LOG_DIR}/notification.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${ERROR_LOG_DIR}/notification.%d{yyyy-MM-dd, Asia/Seoul}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS, Asia/Seoul} %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <logger name="workshare.notification" level="INFO" additivity="false">
+        <appender-ref ref="NOTIFICATION_FILE"/>
+    </logger>
+
     <logger name="workshare.access" level="INFO" additivity="false">
         <appender-ref ref="ACCESS_FILE"/>
     </logger>
