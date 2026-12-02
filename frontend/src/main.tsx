@@ -20,6 +20,18 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+// The splash from index.html stays until the first screen has its data.
+const splash = document.getElementById("splash");
+if (splash) {
+  const unsubscribe = router.subscribe("onResolved", () => {
+    unsubscribe();
+    splash.classList.add("done");
+    setTimeout(() => {
+      splash.remove();
+    }, 200);
+  });
+}
+
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
