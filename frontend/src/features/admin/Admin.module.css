@@ -85,6 +85,16 @@
   color: #6f716b;
 }
 
+.byHours {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .choices {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

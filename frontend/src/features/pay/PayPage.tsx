@@ -5,7 +5,7 @@ import { ko } from "date-fns/locale";
 import { useEffect, useRef, useState } from "react";
 
 import { getErrorMessage } from "@/shared/api";
-import { getAttendanceLabel } from "@/shared/lib/attendance";
+import { getLeaveLabel } from "@/shared/lib/attendance";
 import { parseIsoDate } from "@/shared/lib/dates";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
@@ -99,15 +99,16 @@ export function PayPage({ month, onMonthChange }: PayPageProps) {
                 {payslip.daysOff.map((day) => (
                   <li key={day.date}>
                     <span className={styles.dayOffDate}>{formatDay(day.date)}</span>
-                    <span className={styles.badge}>{getAttendanceLabel(day.attendance)}</span>
+                    <span className={styles.badge}>{getLeaveLabel(day.attendance, day)}</span>
                     <small>{day.effect}</small>
                   </li>
                 ))}
               </ul>
             )}
             <p className={styles.note}>
-              반차는 교통비가 나와요. 오전 반차는 점심 전에 출근하지 않아 식비가 빠져요. 시간 연차는 교통비와 식비가
-              모두 나와요. 연차·병가·특별휴가·공가·교육·훈련은 교통비와 식비가 모두 빠지고, 봉급은 그대로예요.
+              반차는 교통비가 나와요. 오전 반차는 점심 전에 출근하지 않아 식비가 빠져요. 시간으로 쓴 연차·병가는
+              교통비와 식비가 모두 나와요. 연차·병가·특별휴가·공가·교육·훈련은 교통비와 식비가 모두 빠지고, 봉급은
+              그대로예요.
             </p>
           </section>
         )}

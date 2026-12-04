@@ -1569,7 +1569,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -1598,7 +1598,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -1981,7 +1981,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -2501,7 +2501,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -2684,13 +2684,19 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           },
           "effect" : {
             "type" : "string"
           }
         },
-        "required" : [ "attendance", "date", "effect" ]
+        "required" : [ "attendance", "date", "effect", "leaveEnd", "leaveStart" ]
       },
       "PayView" : {
         "type" : "object",
@@ -2806,7 +2812,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "days" : {
             "type" : "integer",
@@ -2824,7 +2830,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -2838,9 +2844,13 @@
           "annualLeaveDays" : {
             "type" : "number",
             "format" : "double"
+          },
+          "sickLeaveDays" : {
+            "type" : "number",
+            "format" : "double"
           }
         },
-        "required" : [ "annualLeaveDays", "attendance", "date", "leaveEnd", "leaveStart", "upcoming" ]
+        "required" : [ "annualLeaveDays", "attendance", "date", "leaveEnd", "leaveStart", "sickLeaveDays", "upcoming" ]
       },
       "LeaveAllowance" : {
         "type" : "object",
@@ -2990,7 +3000,7 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]
@@ -3042,7 +3052,7 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "leaveStart" : {
             "type" : [ "string", "null" ]

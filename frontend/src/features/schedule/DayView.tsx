@@ -1,11 +1,12 @@
 import { useState } from "react";
 
 import { getErrorMessage } from "@/shared/api";
-import { getAttendanceLabel, toLeaveTime, type Attendance } from "@/shared/lib/attendance";
+import { canTakeByHours, getLeaveKindLabel, toLeaveTime, type Attendance } from "@/shared/lib/attendance";
 import { formatDayLabel } from "@/shared/lib/dates";
 import { withDirection } from "@/shared/lib/korean";
 import { HourRangePicker } from "@/shared/ui/HourRangePicker";
 import { notify } from "@/shared/ui/notify";
+import { Switch } from "@/shared/ui/Switch";
 
 import { useSaveDay, type DayCell } from "./api";
 import styles from "./Calendar.module.css";
@@ -23,6 +24,7 @@ interface DayViewProps {
 interface Choice {
   date: string;
   value: Attendance;
+  byHours: boolean;
   start: number;
   end: number;
 }
@@ -42,6 +44,7 @@ function getSavedChoice(cell: DayCell): Choice {
   return {
     date: cell.date,
     value: cell.attendance,
+    byHours: Boolean(cell.leaveStart),
     start: toHour(cell.leaveStart, 9),
     end: toHour(cell.leaveEnd, 10),
   };
@@ -52,17 +55,22 @@ export function DayView({ cell, cellsByDate, onOpen, onClose }: DayViewProps) {
   const saved = getSavedChoice(cell);
   const [chosen, setChosen] = useState<Choice>(saved);
   const choice = chosen.date === cell.date ? chosen : saved;
-  const hourly = choice.value === "HOURLY_LEAVE";
+  // Annual and sick leave can be narrowed to some hours; the switch below the wheel opens the hour picker.
+  const hourlyAllowed = canTakeByHours(choice.value);
+  const byHours = hourlyAllowed && choice.byHours;
   const changed =
-    choice.value !== saved.value || (hourly && (choice.start !== saved.start || choice.end !== saved.end));
+    choice.value !== saved.value ||
+    byHours !== saved.byHours ||
+    (byHours && (choice.start !== saved.start || choice.end !== saved.end));
+  const locked = !cell.editable || save.isPending;
   const note = describe(cell);
   const submit = () => {
     save.mutate(
       {
         date: cell.date,
         attendance: choice.value,
-        leaveStart: hourly ? toLeaveTime(choice.start) : null,
-        leaveEnd: hourly ? toLeaveTime(choice.end) : null,
+        leaveStart: byHours ? toLeaveTime(choice.start) : null,
+        leaveEnd: byHours ? toLeaveTime(choice.end) : null,
       },
       {
         onSuccess: ({ warning }) => {
@@ -88,16 +96,29 @@ export function DayView({ cell, cellsByDate, onOpen, onClose }: DayViewProps) {
             <StatusWheel
               key={cell.date}
               value={choice.value}
-              locked={!cell.editable || save.isPending}
+              locked={locked}
               onChange={(value) => {
                 setChosen({ ...choice, value });
               }}
             />
-            {hourly && (
+            {hourlyAllowed && (
+              <div className={styles.byHours}>
+                <span>시간으로 쓰기</span>
+                <Switch
+                  checked={byHours}
+                  label="시간으로 쓰기"
+                  disabled={locked}
+                  onChange={() => {
+                    setChosen({ ...choice, byHours: !byHours });
+                  }}
+                />
+              </div>
+            )}
+            {byHours && (
               <HourRangePicker
                 start={choice.start}
                 end={choice.end}
-                disabled={!cell.editable || save.isPending}
+                disabled={locked}
                 onChange={({ start, end }) => {
                   setChosen({ ...choice, start, end });
                 }}
@@ -106,7 +127,7 @@ export function DayView({ cell, cellsByDate, onOpen, onClose }: DayViewProps) {
             {/* The button only appears once a different status is picked, so an untouched day shows nothing to press. */}
             {cell.editable && (changed || save.isPending) && (
               <button type="button" className={styles.save} disabled={save.isPending} onClick={submit}>
-                {save.isPending ? "저장하는 중…" : `${withDirection(getAttendanceLabel(choice.value))} 바꾸기`}
+                {save.isPending ? "저장하는 중…" : `${withDirection(getLeaveKindLabel(choice.value, byHours))} 바꾸기`}
               </button>
             )}
           </div>

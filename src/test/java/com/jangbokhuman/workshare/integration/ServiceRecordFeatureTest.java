@@ -51,7 +51,7 @@ class ServiceRecordFeatureTest extends BusinessFeatureTestSupport {
         assertThat(payslip.mealTotal()).isEqualTo(153_000);
         assertThat(payslip.total()).isEqualTo(1_407_000);
         assertThat(payslip.daysOff())
-                .extracting(ServicePayService.DayOff::getEffect)
+                .extracting(ServicePayService.DayOff::effect)
                 .containsExactly("교통비·식비 제외", "식비 제외", "모두 지급", "교통비·식비 제외", "교통비·식비 제외");
 
         employeeProfileService.changeDailyTransportFee(id, 4_500);

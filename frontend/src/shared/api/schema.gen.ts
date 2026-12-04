@@ -724,7 +724,7 @@ export interface components {
         };
         AttendanceRequest: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             leaveStart: string | null;
             leaveEnd: string | null;
         };
@@ -735,7 +735,7 @@ export interface components {
             off: boolean;
             holiday: string | null;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             leaveStart: string | null;
             leaveEnd: string | null;
             editable: boolean;
@@ -868,7 +868,7 @@ export interface components {
         };
         AttendanceChange: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             leaveStart: string | null;
             leaveEnd: string | null;
         };
@@ -1040,7 +1040,7 @@ export interface components {
             employeeId: number;
             employeeName: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             leaveStart: string | null;
             leaveEnd: string | null;
             /** Format: int64 */
@@ -1104,7 +1104,9 @@ export interface components {
             /** Format: date */
             date: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
             effect: string;
         };
         PayView: {
@@ -1153,7 +1155,7 @@ export interface components {
         };
         Count: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             /** Format: int64 */
             days: number;
         };
@@ -1161,12 +1163,14 @@ export interface components {
             /** Format: date */
             date: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             leaveStart: string | null;
             leaveEnd: string | null;
             upcoming: boolean;
             /** Format: double */
             annualLeaveDays: number;
+            /** Format: double */
+            sickLeaveDays: number;
         };
         LeaveAllowance: {
             label: string;
@@ -1217,7 +1221,7 @@ export interface components {
             month: string;
             days: components["schemas"]["LeaveDay"][];
             /** @enum {string|null} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
             leaveStart: string | null;
             leaveEnd: string | null;
             businessDay: boolean;
@@ -1237,7 +1241,7 @@ export interface components {
             off: boolean;
             holiday: string | null;
             /** @enum {string|null} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
             leaveStart: string | null;
             leaveEnd: string | null;
         };

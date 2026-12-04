@@ -12,9 +12,9 @@ final class CafeteriaSupportHours {
         return attendance.isAwayDuring(Attendance.DAY_START, Attendance.HALF_DAY_SPLIT);
     }
 
-    // Any day leave rules a person out when the roster is drawn up; hourly leave only when it falls in the morning.
+    // Any day leave rules a person out when the roster is drawn up; leave taken by the hour only when it falls in the morning.
     static boolean isUnavailable(DayAttendance attendance) {
-        if (attendance.attendance().isHourly()) {
+        if (attendance.isHourly()) {
             return isAwayDuringSupport(attendance);
         }
         return attendance.attendance() != Attendance.WORK;

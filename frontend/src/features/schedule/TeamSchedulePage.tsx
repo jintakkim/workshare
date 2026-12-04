@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQueries } from "@tanstack/react-query";
 import { clsx } from "clsx";
 
-import { getLeaveLabel, isHalfDay } from "@/shared/lib/attendance";
+import { getLeaveLabel, isPartialDay } from "@/shared/lib/attendance";
 import { formatDayLabel, parseIsoDate, type IsoDate } from "@/shared/lib/dates";
 import { AppLink } from "@/shared/ui/AppLink";
 import { Avatar } from "@/shared/ui/Avatar";
@@ -76,7 +76,7 @@ function TeamDayView({ cell, cellsByDate, onOpen, onClose }: OpenedDay<TeamCell>
                 <AppLink className={teamStyles.member} href={`/employees/${leave.employeeId}`}>
                   <Avatar employeeId={leave.employeeId} name={leave.employeeName} photoVersion={leave.photoVersion} />
                   <span className={teamStyles.memberName}>{leave.employeeName}</span>
-                  <span className={clsx(teamStyles.badge, isHalfDay(leave.attendance) && teamStyles.half)}>
+                  <span className={clsx(teamStyles.badge, isPartialDay(leave.attendance, leave) && teamStyles.half)}>
                     {getLeaveLabel(leave.attendance, leave)}
                   </span>
                 </AppLink>

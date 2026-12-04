@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.time.LocalTime;
 import java.util.*;
 
 class PreferenceShiftAllocationPolicyTest {
@@ -28,10 +27,7 @@ class PreferenceShiftAllocationPolicyTest {
             new PreferenceShiftAllocationPolicy(new Random(100));
 
     private SharingShopWorker worker(int id, Attendance attendance, Preference preference) {
-        DayAttendance dayAttendance = attendance.isHourly()
-                ? DayAttendance.create(attendance, LocalTime.of(9, 0), LocalTime.of(10, 0))
-                : DayAttendance.of(attendance);
-        return new SharingShopWorker((long) id, "직원" + id, dayAttendance, preference, false);
+        return new SharingShopWorker((long) id, "직원" + id, DayAttendance.of(attendance), preference, false);
     }
 
     private ShiftAllocation allocateWithStaffedFacility(List<SharingShopWorker> workers) {

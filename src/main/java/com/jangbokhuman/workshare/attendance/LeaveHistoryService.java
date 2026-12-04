@@ -50,7 +50,8 @@ public class LeaveHistoryService {
                         leave.getLeaveStart(),
                         leave.getLeaveEnd(),
                         leave.getWorkDate().isAfter(today),
-                        leave.getDayAttendance().getAnnualLeaveDays()
+                        leave.getDayAttendance().getAnnualLeaveDays(),
+                        leave.getDayAttendance().getSickLeaveDays()
                 ))
                 .toList();
         List<Count> counts = Arrays.stream(Attendance.values())
@@ -61,7 +62,7 @@ public class LeaveHistoryService {
         LocalDate secondYearStart = employee.getActiveFrom().plusYears(1);
         Map<Boolean, List<Entry>> entriesByFirstYear = entries.stream()
                 .collect(Collectors.partitioningBy(entry -> entry.date().isBefore(secondYearStart)));
-        long sickDays = entries.stream().filter(entry -> entry.attendance() == Attendance.SICK_LEAVE).count();
+        double sickDays = entries.stream().mapToDouble(Entry::sickLeaveDays).sum();
         List<LeaveAllowance> allowances = List.of(
                 createAllowance("1년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(true)), FIRST_YEAR_ANNUAL_LEAVE_DAYS),
                 createAllowance("2년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(false)), SECOND_YEAR_ANNUAL_LEAVE_DAYS),
@@ -88,7 +89,8 @@ public class LeaveHistoryService {
             @Nullable LocalTime leaveStart,
             @Nullable LocalTime leaveEnd,
             boolean upcoming,
-            double annualLeaveDays
+            double annualLeaveDays,
+            double sickLeaveDays
     ) {}
 
     // Annual leave is granted per service year (counted from the enlistment date); sick leave is a total for the whole service.

@@ -3,7 +3,7 @@ import { clsx } from "clsx";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 
-import { getLeaveLabel, isHalfDay, type Attendance } from "@/shared/lib/attendance";
+import { getLeaveLabel, isPartialDay, type Attendance } from "@/shared/lib/attendance";
 import { parseIsoDate } from "@/shared/lib/dates";
 import { PageHeading } from "@/shared/ui/PageHeading";
 
@@ -44,8 +44,8 @@ export function LeaveHistoryPage() {
           </div>
         </dl>
         <p className={styles.hint}>
-          연가는 소집일부터 1년씩 나눠 세고, 반차는 0.5일·시간 연차는 8시간을 1일로 쳐요. 병가는 복무 기간 전체로 세요.
-          앞으로 잡아 둔 휴가도 포함하고, 한도를 넘으면 빨간색으로 보여요.
+          연가는 소집일부터 1년씩 나눠 세고, 반차는 0.5일, 시간으로 쓴 연차·병가는 8시간을 1일로 쳐요. 병가는 복무 기간
+          전체로 세요. 앞으로 잡아 둔 휴가도 포함하고, 한도를 넘으면 빨간색으로 보여요.
         </p>
       </section>
       {history.entries.length === 0 ? (
@@ -72,7 +72,7 @@ function EntryList({ title, entries }: { title: string; entries: Entry[] }) {
           <li key={entry.date}>
             <span className={styles.date}>{format(parseIsoDate(entry.date), "M월 d일 (E)", { locale: ko })}</span>
             <span className={styles.year}>{format(parseIsoDate(entry.date), "yyyy")}</span>
-            <span className={clsx(styles.kind, isHalfDay(entry.attendance) && styles.half)}>
+            <span className={clsx(styles.kind, isPartialDay(entry.attendance, entry) && styles.half)}>
               {getLeaveLabel(entry.attendance, entry)}
             </span>
           </li>

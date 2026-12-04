@@ -12,6 +12,7 @@ import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTaskReader;
 import com.jangbokhuman.workshare.attendance.Attendance;
 import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.LeaveHistoryService;
+import com.jangbokhuman.workshare.attendance.ServicePayService;
 import com.jangbokhuman.workshare.employee.EmployeeProfileService;
 
 import org.junit.jupiter.api.DisplayName;
@@ -22,30 +23,32 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.List;
 
-@DisplayName("시간 연차와 휴가 한도")
+@DisplayName("시간 단위 연차·병가와 휴가 한도")
 class HourlyLeaveFeatureTest extends BusinessFeatureTestSupport {
     @Autowired LeaveHistoryService leaveHistoryService;
     @Autowired EmployeeProfileService employeeProfileService;
+    @Autowired ServicePayService servicePayService;
 
     @Test
-    @DisplayName("시간 연차는 1시간 단위로 저장하고, 내 일정에 시각과 함께 보인다")
+    @DisplayName("연차를 시간 단위로 저장하고, 내 일정에 시각과 함께 보인다")
     void savesHourlyLeaveWithItsHours() throws Exception {
         register("홍길동");
         LocalDate date = TODAY.plusDays(1);
 
         mockMvc.perform(hourlyRequest(date, "10:00", "12:00"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.day.attendance").value("HOURLY_LEAVE"))
+                .andExpect(jsonPath("$.day.attendance").value("VACATION"))
                 .andExpect(jsonPath("$.day.leaveStart").value("10:00:00"))
                 .andExpect(jsonPath("$.day.leaveEnd").value("12:00:00"));
         mockMvc.perform(hourlyRequest(date, "10:30", "12:00"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("시간 연차는 1시간 단위로 골라주세요."));
-        mockMvc.perform(hourlyRequest(date, null, null))
+                .andExpect(jsonPath("$.detail").value("시간은 1시간 단위로 골라주세요."));
+        mockMvc.perform(hourlyRequest(date, "10:00", null))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("시간 연차는 시작·끝 시각을 골라주세요."));
+                .andExpect(jsonPath("$.detail").value("시작·끝 시각을 모두 골라주세요."));
 
         leaveRequestService.save(employeeId("홍길동"), date, Attendance.VACATION);
         assertThat(leaveRequestRepository.findByEmployeeIdAndWorkDate(employeeId("홍길동"), date).orElseThrow().getLeaveStart()).isNull();
@@ -126,7 +129,7 @@ class HourlyLeaveFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("연가는 1년차 15일·2년차 13일, 병가는 복무 기간 전체 30일을 한도로 보고 넘으면 표시한다")
+    @DisplayName("연가는 1년차 15일·2년차 13일, 병가는 복무 기간 전체 30일을 한도로 보고 시간 단위는 8시간을 1일로 센다")
     void leaveHistoryComparesUseWithTheAllowances() {
         register("홍길동");
         Long id = employeeId("홍길동");
@@ -140,27 +143,49 @@ class HourlyLeaveFeatureTest extends BusinessFeatureTestSupport {
             }
             date = date.plusDays(1);
         }
-        leaveRequestService.save(id, LocalDate.of(2026, 10, 1), DayAttendance.create(Attendance.HOURLY_LEAVE, LocalTime.of(10, 0), LocalTime.of(12, 0)));
+        leaveRequestService.save(id, LocalDate.of(2026, 10, 1), DayAttendance.create(Attendance.VACATION, LocalTime.of(10, 0), LocalTime.of(12, 0)));
         leaveRequestService.save(id, LocalDate.of(2026, 10, 2), Attendance.SICK_LEAVE);
+        leaveRequestService.save(id, LocalDate.of(2026, 10, 5), DayAttendance.create(Attendance.SICK_LEAVE, LocalTime.of(13, 0), LocalTime.of(17, 0)));
 
         LeaveHistoryService.LeaveHistory history = leaveHistoryService.getHistory(id);
 
         assertThat(history.allowances())
                 .extracting(allowance -> allowance.label() + " " + allowance.usedDays() + "/" + allowance.limitDays() + " " + allowance.exceeded())
-                .containsExactly("1년차 연가 16.0/15 true", "2년차 연가 0.25/13 false", "병가 1.0/30 false");
+                .containsExactly("1년차 연가 16.0/15 true", "2년차 연가 0.25/13 false", "병가 1.5/30 false");
         assertThat(history.annualLeaveDays()).isEqualTo(16.25);
     }
 
+    @Test
+    @DisplayName("시간 단위 연차·병가를 쓴 날도 교통비와 식비가 나오고 봉급은 깎이지 않는다")
+    void hourlyLeaveKeepsPay() {
+        register("홍길동");
+        Long id = employeeId("홍길동");
+        employeeProfileService.changeServicePeriod(id, LocalDate.of(2025, 10, 1), null);
+        leaveRequestService.save(id, LocalDate.of(2026, 10, 1), DayAttendance.create(Attendance.VACATION, LocalTime.of(9, 0), LocalTime.of(11, 0)));
+        leaveRequestService.save(id, LocalDate.of(2026, 10, 2), DayAttendance.create(Attendance.SICK_LEAVE, LocalTime.of(14, 0), LocalTime.of(18, 0)));
+        leaveRequestService.save(id, LocalDate.of(2026, 10, 5), Attendance.VACATION);
+
+        ServicePayService.Payslip payslip = servicePayService.getPayslip(id, YearMonth.of(2026, 11));
+
+        assertThat(payslip.daysOff())
+                .extracting(dayOff -> dayOff.date().getDayOfMonth() + " " + dayOff.attendance() + " " + dayOff.effect())
+                .containsExactly("1 VACATION 모두 지급", "2 SICK_LEAVE 모두 지급", "5 VACATION 교통비·식비 제외");
+    }
+
     private void saveHourly(String name, String start, String end) {
-        leaveRequestService.save(employeeId(name), TODAY, DayAttendance.create(Attendance.HOURLY_LEAVE, LocalTime.parse(start), LocalTime.parse(end)));
+        leaveRequestService.save(employeeId(name), TODAY, DayAttendance.create(Attendance.VACATION, LocalTime.parse(start), LocalTime.parse(end)));
     }
 
     private MockHttpServletRequestBuilder hourlyRequest(LocalDate date, String start, String end) {
-        String times = start == null ? "" : ", \"leaveStart\": \"" + start + "\", \"leaveEnd\": \"" + end + "\"";
+        String times = ", \"leaveStart\": " + quote(start) + ", \"leaveEnd\": " + quote(end);
         return put("/schedule/days/" + date)
                 .with(testUser("홍길동", "STAFF"))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"attendance\": \"HOURLY_LEAVE\"" + times + "}");
+                .content("{\"attendance\": \"VACATION\"" + times + "}");
+    }
+
+    private static String quote(String time) {
+        return time == null ? "null" : "\"" + time + "\"";
     }
 }

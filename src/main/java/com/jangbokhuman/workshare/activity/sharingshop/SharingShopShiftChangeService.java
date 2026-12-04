@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.activity.sharingshop;
 
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.activity.Activity;
 import com.jangbokhuman.workshare.activity.AssignmentGuard;
 import com.jangbokhuman.workshare.activity.RosterReader;
@@ -9,7 +10,6 @@ import com.jangbokhuman.workshare.activity.TaskAssignmentRepository;
 import com.jangbokhuman.workshare.activity.WorkTask;
 import com.jangbokhuman.workshare.activity.WorkTaskRepository;
 import com.jangbokhuman.workshare.activity.Worker;
-import com.jangbokhuman.workshare.attendance.Attendance;
 import com.jangbokhuman.workshare.calendar.WorkPeriod;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.common.BusinessException;
@@ -65,7 +65,7 @@ public class SharingShopShiftChangeService {
                 candidates.put(worker.id(), new ShiftCandidate(
                         worker.id(),
                         worker.name(),
-                        worker.attendance().attendance() == Attendance.WORK ? null : worker.attendance().getLabel(),
+                        worker.attendance().equals(DayAttendance.WORK) ? null : worker.attendance().getLabel(),
                         worker.canWork(WorkPeriod.MORNING),
                         worker.canWork(WorkPeriod.EVENING)
                 ));

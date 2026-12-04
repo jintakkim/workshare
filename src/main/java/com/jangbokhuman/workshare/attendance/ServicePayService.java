@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
@@ -55,8 +56,8 @@ public class ServicePayService {
         if (from.isAfter(to)) {
             return Payslip.createEmpty(payMonth, workMonth, firstPayMonth, lastPayMonth, employee.getDailyTransportFee(), servicePaySettings.dailyMeal());
         }
-        Map<LocalDate, Attendance> attendanceByDate = leaveRequestRepository.findByEmployeeIdAndWorkDateBetween(employeeId, employee.getActiveFrom(), to).stream()
-                .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getAttendance));
+        Map<LocalDate, DayAttendance> attendanceByDate = leaveRequestRepository.findByEmployeeIdAndWorkDateBetween(employeeId, employee.getActiveFrom(), to).stream()
+                .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getDayAttendance));
         int serviceMonth = ServiceStatus.getServiceMonth(employee.getActiveFrom(), from);
         ServiceRank rank = ServiceRank.findByServiceMonth(serviceMonth);
         int monthlyPay = servicePaySettings.getMonthlyPay(rank);
@@ -66,10 +67,10 @@ public class ServicePayService {
         Set<LocalDate> workingDays = businessCalendar.findWorkingDays(from, to);
         List<DayOff> daysOff = findDaysOff(workingDays, attendanceByDate);
         int transportDays = (int) workingDays.stream()
-                .filter(date -> attendanceByDate.getOrDefault(date, Attendance.WORK).isTransportPaid())
+                .filter(date -> attendanceByDate.getOrDefault(date, DayAttendance.WORK).isTransportPaid())
                 .count();
         int mealDays = (int) workingDays.stream()
-                .filter(date -> attendanceByDate.getOrDefault(date, Attendance.WORK).isMealPaid())
+                .filter(date -> attendanceByDate.getOrDefault(date, DayAttendance.WORK).isMealPaid())
                 .count();
         long transportTotal = (long) transportDays * employee.getDailyTransportFee();
         long mealTotal = (long) mealDays * servicePaySettings.dailyMeal();
@@ -98,23 +99,28 @@ public class ServicePayService {
         );
     }
 
-    private int countUnpaidSickDays(Map<LocalDate, Attendance> attendanceByDate, LocalDate workMonthStart) {
-        List<LocalDate> sickDays = attendanceByDate.entrySet().stream()
-                .filter(entry -> entry.getValue() == Attendance.SICK_LEAVE)
-                .map(Map.Entry::getKey)
-                .sorted()
+    // Sick leave taken by the hour counts toward the 30 paid days, but only a whole sick day past them is unpaid.
+    private int countUnpaidSickDays(Map<LocalDate, DayAttendance> attendanceByDate, LocalDate workMonthStart) {
+        List<Map.Entry<LocalDate, DayAttendance>> sickDays = attendanceByDate.entrySet().stream()
+                .filter(entry -> entry.getValue().getSickLeaveDays() > 0)
+                .sorted(Map.Entry.comparingByKey())
                 .toList();
-        return (int) sickDays.stream()
-                .skip(PAID_SICK_LEAVE_DAYS)
-                .filter(date -> !date.isBefore(workMonthStart))
-                .count();
+        double usedDays = 0;
+        int unpaidDays = 0;
+        for (Map.Entry<LocalDate, DayAttendance> sickDay : sickDays) {
+            usedDays += sickDay.getValue().getSickLeaveDays();
+            if (usedDays > PAID_SICK_LEAVE_DAYS && !sickDay.getValue().isHourly() && !sickDay.getKey().isBefore(workMonthStart)) {
+                unpaidDays++;
+            }
+        }
+        return unpaidDays;
     }
 
-    private List<DayOff> findDaysOff(Set<LocalDate> workingDays, Map<LocalDate, Attendance> attendanceByDate) {
+    private List<DayOff> findDaysOff(Set<LocalDate> workingDays, Map<LocalDate, DayAttendance> attendanceByDate) {
         return workingDays.stream()
-                .filter(date -> attendanceByDate.getOrDefault(date, Attendance.WORK) != Attendance.WORK)
+                .filter(date -> !attendanceByDate.getOrDefault(date, DayAttendance.WORK).equals(DayAttendance.WORK))
                 .sorted(Comparator.naturalOrder())
-                .map(date -> new DayOff(date, attendanceByDate.get(date)))
+                .map(date -> DayOff.from(date, attendanceByDate.get(date)))
                 .toList();
     }
 
@@ -126,12 +132,28 @@ public class ServicePayService {
         return first.isBefore(second) ? first : second;
     }
 
-    public record DayOff(LocalDate date, Attendance attendance) {
-        public String getEffect() {
-            if (!attendance.isTransportPaid()) {
+    public record DayOff(
+            LocalDate date,
+            Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
+            String effect
+    ) {
+        static DayOff from(LocalDate date, DayAttendance dayAttendance) {
+            return new DayOff(
+                    date,
+                    dayAttendance.attendance(),
+                    dayAttendance.leaveStart(),
+                    dayAttendance.leaveEnd(),
+                    describeEffect(dayAttendance)
+            );
+        }
+
+        private static String describeEffect(DayAttendance dayAttendance) {
+            if (!dayAttendance.isTransportPaid()) {
                 return "교통비·식비 제외";
             }
-            return attendance.isMealPaid() ? "모두 지급" : "식비 제외";
+            return dayAttendance.isMealPaid() ? "모두 지급" : "식비 제외";
         }
     }
 

@@ -253,6 +253,19 @@
   transform-origin: 50% 50%;
 }
 
+.byHours {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 4px;
+  border-top: 1px solid var(--color-line);
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .save {
   width: 100%;
   min-height: 56px;
