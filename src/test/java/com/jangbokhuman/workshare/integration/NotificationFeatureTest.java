@@ -213,7 +213,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         assertThat(morningMessages).extracting(sent -> sent.message().body()).containsOnly("나눔가게 오전 업무 1분 전입니다.");
 
         acceptEveryPush();
-        now("15:59");
+        now("16:44");
         sharingShopShiftAnnouncer.remindEveningStart();
         List<Sent> eveningMessages = waitForMessages(evening.size());
         assertThat(eveningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(evening);
@@ -270,7 +270,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.announceToday();
         now("08:59");
         sharingShopShiftAnnouncer.remindMorningStart();
-        now("15:59");
+        now("16:44");
         sharingShopShiftAnnouncer.remindEveningStart();
         verify(pushSender, after(500).never()).send(any(), any());
     }
