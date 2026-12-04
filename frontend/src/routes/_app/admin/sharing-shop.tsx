@@ -23,5 +23,5 @@ function AdminSharingShopRoute() {
     },
     [navigate],
   );
-  return <SharingShopPage me={null} initialDate={date} onDateChange={handleDateChange} />;
+  return <SharingShopPage me={null} initialDate={date} onDateChange={handleDateChange} canEditShifts />;
 }

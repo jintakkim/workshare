@@ -1,9 +1,8 @@
 package com.jangbokhuman.workshare.activity.cafeteria;
 
 import com.jangbokhuman.workshare.activity.Activity;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.LeaveConflictReader;
-import com.jangbokhuman.workshare.calendar.WorkPeriod;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,9 +19,8 @@ public class CafeteriaSupportLeaveConflictReader implements LeaveConflictReader 
     private final CafeteriaSupportAssignmentRepository cafeteriaSupportAssignmentRepository;
 
     @Override
-    public List<String> findConflictingDuties(Long employeeId, LocalDate date, Attendance attendance) {
-        // Cafeteria support is a morning duty, so an afternoon half day off does not clash with it.
-        if (attendance.canWork(WorkPeriod.MORNING)) {
+    public List<String> findConflictingDuties(Long employeeId, LocalDate date, DayAttendance attendance) {
+        if (!CafeteriaSupportHours.isAwayDuringSupport(attendance)) {
             return List.of();
         }
         boolean assigned = cafeteriaSupportAssignmentRepository.findByWorkDate(date).stream()

@@ -338,6 +338,68 @@
         }
       }
     },
+    "/admin/sharing-shop/days/{date}" : {
+      "get" : {
+        "tags" : [ "sharing-shop-admin-api-controller" ],
+        "operationId" : "getShifts",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShiftEditor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "sharing-shop-admin-api-controller" ],
+        "operationId" : "saveShifts",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShiftChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShiftEditor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/notifications/{type}" : {
       "put" : {
         "tags" : [ "notification-admin-api-controller" ],
@@ -1507,10 +1569,16 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "attendance" ]
+        "required" : [ "attendance", "leaveEnd", "leaveStart" ]
       },
       "DayCell" : {
         "type" : "object",
@@ -1530,13 +1598,19 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           },
           "editable" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "attendance", "date", "editable", "holiday", "off", "today" ]
+        "required" : [ "attendance", "date", "editable", "holiday", "leaveEnd", "leaveStart", "off", "today" ]
       },
       "SavedDay" : {
         "type" : "object",
@@ -1756,6 +1830,84 @@
         },
         "required" : [ "anonymous", "authorId", "authorName", "authorPhotoVersion", "content", "deletable", "edited", "id", "mine", "writtenAt" ]
       },
+      "ShiftChange" : {
+        "type" : "object",
+        "properties" : {
+          "morning" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "evening" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "evening", "morning" ]
+      },
+      "ShiftCandidate" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "morningAvailable" : {
+            "type" : "boolean"
+          },
+          "eveningAvailable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "eveningAvailable", "id", "morningAvailable", "name", "note" ]
+      },
+      "ShiftEditor" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "blockReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "morning" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "evening" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ShiftCandidate"
+            }
+          }
+        },
+        "required" : [ "blockReason", "candidates", "date", "editable", "evening", "morning" ]
+      },
       "SettingChange" : {
         "type" : "object",
         "properties" : {
@@ -1829,10 +1981,16 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "attendance" ]
+        "required" : [ "attendance", "leaveEnd", "leaveStart" ]
       },
       "LeaveSaved" : {
         "type" : "object",
@@ -2343,14 +2501,20 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           },
           "photoVersion" : {
             "type" : [ "integer", "null" ],
             "format" : "int64"
           }
         },
-        "required" : [ "attendance", "employeeId", "employeeName", "photoVersion" ]
+        "required" : [ "attendance", "employeeId", "employeeName", "leaveEnd", "leaveStart", "photoVersion" ]
       },
       "TeamDay" : {
         "type" : "object",
@@ -2418,10 +2582,10 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "morningHours" : {
+          "morningStart" : {
             "type" : "string"
           },
-          "eveningHours" : {
+          "eveningStart" : {
             "type" : "string"
           },
           "participants" : {
@@ -2461,7 +2625,7 @@
             }
           }
         },
-        "required" : [ "date", "evening", "eveningHours", "eveningSlots", "excluded", "leaves", "morning", "morningHours", "morningSlots", "offReason", "participants", "phase", "refreshAt", "serverNow", "today", "warnings", "workingDay" ]
+        "required" : [ "date", "evening", "eveningSlots", "eveningStart", "excluded", "leaves", "morning", "morningSlots", "morningStart", "offReason", "participants", "phase", "refreshAt", "serverNow", "today", "warnings", "workingDay" ]
       },
       "Member" : {
         "type" : "object",
@@ -2520,7 +2684,7 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "effect" : {
             "type" : "string"
@@ -2642,7 +2806,7 @@
         "properties" : {
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
           },
           "days" : {
             "type" : "integer",
@@ -2660,13 +2824,43 @@
           },
           "attendance" : {
             "type" : "string",
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           },
           "upcoming" : {
             "type" : "boolean"
+          },
+          "annualLeaveDays" : {
+            "type" : "number",
+            "format" : "double"
           }
         },
-        "required" : [ "attendance", "date", "upcoming" ]
+        "required" : [ "annualLeaveDays", "attendance", "date", "leaveEnd", "leaveStart", "upcoming" ]
+      },
+      "LeaveAllowance" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "usedDays" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "limitDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exceeded" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "exceeded", "label", "limitDays", "usedDays" ]
       },
       "LeaveHistory" : {
         "type" : "object",
@@ -2686,9 +2880,15 @@
           "annualLeaveDays" : {
             "type" : "number",
             "format" : "double"
+          },
+          "allowances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaveAllowance"
+            }
           }
         },
-        "required" : [ "annualLeaveDays", "counts", "entries" ]
+        "required" : [ "allowances", "annualLeaveDays", "counts", "entries" ]
       },
       "ScheduleWeek" : {
         "type" : "object",
@@ -2790,7 +2990,13 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           },
           "businessDay" : {
             "type" : "boolean"
@@ -2810,7 +3016,7 @@
             "format" : "date"
           }
         },
-        "required" : [ "attendance", "businessDay", "cutoff", "date", "days", "editable", "employees", "month", "nextMonth", "previousMonth", "selectedEmployeeId" ]
+        "required" : [ "attendance", "businessDay", "cutoff", "date", "days", "editable", "employees", "leaveEnd", "leaveStart", "month", "nextMonth", "previousMonth", "selectedEmployeeId" ]
       },
       "LeaveDay" : {
         "type" : "object",
@@ -2836,10 +3042,16 @@
           },
           "attendance" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+            "enum" : [ "WORK", "MORNING_HALF_DAY", "AFTERNOON_HALF_DAY", "HOURLY_LEAVE", "VACATION", "SICK_LEAVE", "SPECIAL_LEAVE", "OFFICIAL_LEAVE", "TRAINING" ]
+          },
+          "leaveStart" : {
+            "type" : [ "string", "null" ]
+          },
+          "leaveEnd" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "attendance", "date", "holiday", "inMonth", "off", "selected", "today" ]
+        "required" : [ "attendance", "date", "holiday", "inMonth", "leaveEnd", "leaveStart", "off", "selected", "today" ]
       },
       "StaffOption" : {
         "type" : "object",

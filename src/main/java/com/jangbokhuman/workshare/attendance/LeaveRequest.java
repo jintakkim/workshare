@@ -27,6 +27,10 @@ public class LeaveRequest {
     @Column(nullable = false, length = 24)
     private Attendance attendance;
 
+    private LocalTime leaveStart;
+
+    private LocalTime leaveEnd;
+
     @Column(nullable = false)
     private Instant updatedAt;
 
@@ -35,8 +39,14 @@ public class LeaveRequest {
         this.workDate = workDate;
     }
 
-    public void update(Attendance attendance, Instant now) {
-        this.attendance = attendance;
+    public void update(DayAttendance dayAttendance, Instant now) {
+        this.attendance = dayAttendance.attendance();
+        this.leaveStart = dayAttendance.leaveStart();
+        this.leaveEnd = dayAttendance.leaveEnd();
         this.updatedAt = now;
+    }
+
+    public DayAttendance getDayAttendance() {
+        return new DayAttendance(attendance, leaveStart, leaveEnd);
     }
 }

@@ -1,7 +1,7 @@
 package com.jangbokhuman.workshare.activity.sharingshop;
 
 import com.jangbokhuman.workshare.calendar.WorkPeriod;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 
 import java.security.SecureRandom;
 import java.util.*;
@@ -45,6 +45,29 @@ public final class PreferenceShiftAllocationPolicy {
                 ? bestPlans.getFirst() : bestPlans.get(randomGenerator.nextInt(bestPlans.size()));
         int present = (int) workers.stream().filter(worker -> !worker.attendance().isAbsent()).count();
         return createAllocation(workers, selected, coverage, requiresTwoPerShift(quota, present));
+    }
+
+    // Warnings for shifts an administrator picked by hand, judged by the same rules as a draw.
+    public ShiftAllocation createChosenAllocation(
+            List<SharingShopWorker> workers,
+            ShiftQuota quota,
+            FacilityCoverage coverage,
+            Set<Long> morningIds,
+            Set<Long> eveningIds
+    ) {
+        Set<SharingShopWorker> morning = new LinkedHashSet<>();
+        Set<SharingShopWorker> evening = new LinkedHashSet<>();
+        for (SharingShopWorker worker : workers) {
+            if (morningIds.contains(worker.id())) {
+                morning.add(worker);
+            }
+            if (eveningIds.contains(worker.id())) {
+                evening.add(worker);
+            }
+        }
+        int doubleShifts = (int) morning.stream().filter(evening::contains).count();
+        int present = (int) workers.stream().filter(worker -> !worker.attendance().isAbsent()).count();
+        return createAllocation(workers, new ShiftPlan(morning, evening, doubleShifts), coverage, requiresTwoPerShift(quota, present));
     }
 
     public ShiftQuota getPlannedQuota(List<SharingShopWorker> workers, ShiftQuota quota, FacilityCoverage coverage) {
@@ -271,7 +294,7 @@ public final class PreferenceShiftAllocationPolicy {
 
     private record FacilityReservation(Long morningId, Long eveningId) {}
 
-    private record FacilityWorkerProfile(Attendance attendance, Preference preference) {}
+    private record FacilityWorkerProfile(DayAttendance attendance, Preference preference) {}
 
     private record Candidates(
             List<SharingShopWorker> morningOnly,

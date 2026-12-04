@@ -6,6 +6,7 @@ import com.jangbokhuman.workshare.activity.cafeteria.CafeteriaSupportExchangeReq
 import com.jangbokhuman.workshare.activity.facility.FacilityChoreOverdue;
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopShiftReminded;
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopShiftsAnnounced;
+import com.jangbokhuman.workshare.activity.sharingshop.SharingShopShiftsChanged;
 import com.jangbokhuman.workshare.calendar.WorkPeriod;
 import com.jangbokhuman.workshare.employee.Employee;
 import com.jangbokhuman.workshare.employee.EmployeeRepository;
@@ -50,6 +51,22 @@ class NotificationEventListener {
                 .collect(Collectors.groupingBy(entry -> describe(entry.getValue()), Collectors.mapping(Map.Entry::getKey, Collectors.toList())));
         employeeIdsByShift.forEach((shift, employeeIds) -> notificationService.send(NotificationType.SHARING_SHOP_SHIFT, employeeIds, new PushMessage(
                 "오늘 나눔가게 " + shift + " 활동에 배정되었어요.",
+                "/sharing-shop",
+                "sharing-shop-" + event.workDate()
+        )));
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    void notifySharingShopShiftsChanged(SharingShopShiftsChanged event) {
+        Map<String, List<Long>> employeeIdsByMessage = event.periodsByEmployeeId().entrySet().stream()
+                .collect(Collectors.groupingBy(
+                        entry -> entry.getValue().isEmpty()
+                                ? "오늘 나눔가게 배정에서 빠졌어요."
+                                : "오늘 나눔가게 배정이 바뀌었어요. " + describe(entry.getValue()) + " 활동을 맡아요.",
+                        Collectors.mapping(Map.Entry::getKey, Collectors.toList())
+                ));
+        employeeIdsByMessage.forEach((body, employeeIds) -> notificationService.send(NotificationType.SHARING_SHOP_SHIFT, employeeIds, new PushMessage(
+                body,
                 "/sharing-shop",
                 "sharing-shop-" + event.workDate()
         )));
@@ -114,11 +131,10 @@ class NotificationEventListener {
     }
 
     private String describe(Set<WorkPeriod> periods) {
-        if (periods.contains(WorkPeriod.MORNING) && periods.contains(WorkPeriod.EVENING)) {
-            return "종일(" + WorkPeriod.MORNING.getStartTime() + "~" + WorkPeriod.EVENING.getEndTime() + ")";
-        }
-        WorkPeriod period = periods.iterator().next();
-        return period.getLabel() + "(" + period.getTimeRange() + ")";
+        return periods.stream()
+                .sorted()
+                .map(period -> period.getLabel() + "(" + period.getStartLabel() + ")")
+                .collect(Collectors.joining("·"));
     }
 
     private String getName(Long employeeId) {

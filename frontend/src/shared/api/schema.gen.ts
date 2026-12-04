@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/sharing-shop/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShifts"];
+        put: operations["saveShifts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/notifications/{type}": {
         parameters: {
             query?: never;
@@ -708,7 +724,9 @@ export interface components {
         };
         AttendanceRequest: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
         };
         DayCell: {
             /** Format: date */
@@ -717,7 +735,9 @@ export interface components {
             off: boolean;
             holiday: string | null;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
             editable: boolean;
         };
         SavedDay: {
@@ -804,6 +824,27 @@ export interface components {
             mine: boolean;
             deletable: boolean;
         };
+        ShiftChange: {
+            morning: number[];
+            evening: number[];
+        };
+        ShiftCandidate: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            note: string | null;
+            morningAvailable: boolean;
+            eveningAvailable: boolean;
+        };
+        ShiftEditor: {
+            /** Format: date */
+            date: string;
+            editable: boolean;
+            blockReason: string | null;
+            morning: number[];
+            evening: number[];
+            candidates: components["schemas"]["ShiftCandidate"][];
+        };
         SettingChange: {
             enabled: boolean;
         };
@@ -827,7 +868,9 @@ export interface components {
         };
         AttendanceChange: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
         };
         LeaveSaved: {
             warning: string | null;
@@ -997,7 +1040,9 @@ export interface components {
             employeeId: number;
             employeeName: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
             /** Format: int64 */
             photoVersion: number | null;
         };
@@ -1029,8 +1074,8 @@ export interface components {
             morningSlots: number;
             /** Format: int32 */
             eveningSlots: number;
-            morningHours: string;
-            eveningHours: string;
+            morningStart: string;
+            eveningStart: string;
             participants: components["schemas"]["Member"][];
             leaves: components["schemas"]["Member"][];
             morning: components["schemas"]["Member"][];
@@ -1059,7 +1104,7 @@ export interface components {
             /** Format: date */
             date: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             effect: string;
         };
         PayView: {
@@ -1108,7 +1153,7 @@ export interface components {
         };
         Count: {
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
             /** Format: int64 */
             days: number;
         };
@@ -1116,14 +1161,27 @@ export interface components {
             /** Format: date */
             date: string;
             /** @enum {string} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
+            leaveStart: string | null;
+            leaveEnd: string | null;
             upcoming: boolean;
+            /** Format: double */
+            annualLeaveDays: number;
+        };
+        LeaveAllowance: {
+            label: string;
+            /** Format: double */
+            usedDays: number;
+            /** Format: int32 */
+            limitDays: number;
+            exceeded: boolean;
         };
         LeaveHistory: {
             counts: components["schemas"]["Count"][];
             entries: components["schemas"]["Entry"][];
             /** Format: double */
             annualLeaveDays: number;
+            allowances: components["schemas"]["LeaveAllowance"][];
         };
         ScheduleWeek: {
             /** Format: date */
@@ -1159,7 +1217,9 @@ export interface components {
             month: string;
             days: components["schemas"]["LeaveDay"][];
             /** @enum {string|null} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            leaveStart: string | null;
+            leaveEnd: string | null;
             businessDay: boolean;
             editable: boolean;
             cutoff: string;
@@ -1177,7 +1237,9 @@ export interface components {
             off: boolean;
             holiday: string | null;
             /** @enum {string|null} */
-            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "HOURLY_LEAVE" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING" | null;
+            leaveStart: string | null;
+            leaveEnd: string | null;
         };
         StaffOption: {
             /** Format: int64 */
@@ -1496,6 +1558,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageView"][];
+                };
+            };
+        };
+    };
+    getShifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftEditor"];
+                };
+            };
+        };
+    };
+    saveShifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftEditor"];
                 };
             };
         };

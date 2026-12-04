@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap, type components } from "@/shared/api";
-import type { Attendance } from "@/shared/lib/attendance";
+import type { LeaveChoice } from "@/shared/lib/attendance";
 import type { IsoDate } from "@/shared/lib/dates";
 
 export type ScheduleMonth = components["schemas"]["ScheduleMonth"];
@@ -35,8 +35,8 @@ export const teamScheduleQueryOptions = (date: IsoDate | undefined) =>
 export function useSaveDay() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ date, attendance }: { date: IsoDate; attendance: Attendance }) =>
-      unwrap(api.PUT("/schedule/days/{date}", { params: { path: { date } }, body: { attendance } })),
+    mutationFn: ({ date, ...body }: { date: IsoDate } & LeaveChoice) =>
+      unwrap(api.PUT("/schedule/days/{date}", { params: { path: { date } }, body })),
     onSuccess: ({ day }) => {
       queryClient.setQueryData<ScheduleMonth[]>(scheduleKeys.months, (months) =>
         months?.map((month) => ({

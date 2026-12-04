@@ -43,7 +43,7 @@ public class LeaveCalendarService {
         CalendarMonth calendarMonth = CalendarMonth.of(selectedDate);
         Optional<Employee> employee = employeeId == null ? Optional.empty() : employeeRepository.findById(employeeId);
         Map<LocalDate, String> holidayNames = findHolidayNames(calendarMonth);
-        Map<LocalDate, Attendance> attendanceByDate = employee
+        Map<LocalDate, DayAttendance> attendanceByDate = employee
                 .map(found -> findAttendanceByDate(found.getId(), calendarMonth))
                 .orElse(Map.of());
         LocalDate today = workTime.getToday();
@@ -55,9 +55,12 @@ public class LeaveCalendarService {
                         date.equals(selectedDate),
                         BusinessCalendar.isWeekend(date) || holidayNames.containsKey(date),
                         holidayNames.get(date),
-                        attendanceByDate.get(date))
+                        Optional.ofNullable(attendanceByDate.get(date)).map(DayAttendance::attendance).orElse(null),
+                        Optional.ofNullable(attendanceByDate.get(date)).map(DayAttendance::leaveStart).orElse(null),
+                        Optional.ofNullable(attendanceByDate.get(date)).map(DayAttendance::leaveEnd).orElse(null))
                 )
                 .toList();
+        DayAttendance selectedAttendance = attendanceByDate.getOrDefault(selectedDate, DayAttendance.WORK);
         boolean businessDay = businessCalendar.isWorkingDay(selectedDate);
         return new LeaveCalendar(
                 selectedDate,
@@ -65,7 +68,9 @@ public class LeaveCalendarService {
                 cells,
                 employee.map(Employee::getName).orElse(null),
                 employee.map(Employee::getId).orElse(null),
-                attendanceByDate.getOrDefault(selectedDate, Attendance.WORK),
+                selectedAttendance.attendance(),
+                selectedAttendance.leaveStart(),
+                selectedAttendance.leaveEnd(),
                 businessDay,
                 businessDay && canChangeLeave(employee, selectedDate),
                 workSettings.leaveCutoff(),
@@ -82,9 +87,9 @@ public class LeaveCalendarService {
         LocalDate end = selfScheduleRange.getLastMonth().atEndOfMonth();
         Map<LocalDate, String> holidayNames = holidayRepository.findByDateBetweenOrderByDate(start, end).stream()
                 .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
-        Map<LocalDate, Attendance> attendanceByDate = employee
+        Map<LocalDate, DayAttendance> attendanceByDate = employee
                 .map(found -> leaveRequestRepository.findByEmployeeIdAndWorkDateBetween(found.getId(), start, end).stream()
-                        .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getAttendance)))
+                        .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getDayAttendance)))
                 .orElse(Map.of());
         LocalDate today = workTime.getToday();
         List<ScheduleMonth> months = new ArrayList<>();
@@ -92,12 +97,15 @@ public class LeaveCalendarService {
             List<DayCell> cells = month.atDay(1).datesUntil(month.atEndOfMonth().plusDays(1))
                     .map(date -> {
                         boolean off = BusinessCalendar.isWeekend(date) || holidayNames.containsKey(date);
+                        DayAttendance attendance = attendanceByDate.getOrDefault(date, DayAttendance.WORK);
                         return new DayCell(
                                 date,
                                 date.equals(today),
                                 off,
                                 holidayNames.get(date),
-                                attendanceByDate.getOrDefault(date, Attendance.WORK),
+                                attendance.attendance(),
+                                attendance.leaveStart(),
+                                attendance.leaveEnd(),
                                 !off && canChangeLeave(employee, date)
                         );
                     })
@@ -119,9 +127,9 @@ public class LeaveCalendarService {
                 .collect(Collectors.toMap(Holiday::getDate, Holiday::getName));
     }
 
-    private Map<LocalDate, Attendance> findAttendanceByDate(Long employeeId, CalendarMonth calendarMonth) {
+    private Map<LocalDate, DayAttendance> findAttendanceByDate(Long employeeId, CalendarMonth calendarMonth) {
         return leaveRequestRepository.findByEmployeeIdAndWorkDateBetween(employeeId, calendarMonth.getGridStart(), calendarMonth.getGridEnd()).stream()
-                .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getAttendance));
+                .collect(Collectors.toMap(LeaveRequest::getWorkDate, LeaveRequest::getDayAttendance));
     }
 
     private boolean canChangeLeave(Optional<Employee> employee, LocalDate date) {
@@ -129,7 +137,16 @@ public class LeaveCalendarService {
                 && employee.map(found -> found.isActiveOn(date)).orElse(false);
     }
 
-    public record DayCell(LocalDate date, boolean today, boolean off, @Nullable String holiday, Attendance attendance, boolean editable) {}
+    public record DayCell(
+            LocalDate date,
+            boolean today,
+            boolean off,
+            @Nullable String holiday,
+            Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
+            boolean editable
+    ) {}
 
     public record ScheduleMonth(YearMonth month, int leadingBlanks, List<DayCell> cells) {}
 
@@ -140,7 +157,9 @@ public class LeaveCalendarService {
             boolean selected,
             boolean off,
             String holiday,
-            Attendance attendance
+            Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd
     ) {}
 
     public record LeaveCalendar(
@@ -150,6 +169,8 @@ public class LeaveCalendarService {
             String myName,
             Long myId,
             Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
             boolean businessDay,
             boolean editable,
             LocalTime cutoff,

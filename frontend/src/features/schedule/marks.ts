@@ -1,4 +1,4 @@
-import { getAttendanceLabel, isHalfDay } from "@/shared/lib/attendance";
+import { getLeaveMark, isHalfDay } from "@/shared/lib/attendance";
 import { parseIsoDate, toIsoDate, type IsoDate } from "@/shared/lib/dates";
 
 import type { DayCell } from "./api";
@@ -6,7 +6,7 @@ import type { CalendarCell, DayMark } from "./DayCellButton";
 
 export function getMyMark(cell: DayCell): DayMark | undefined {
   if (cell.attendance === "WORK") return undefined;
-  return { text: getAttendanceLabel(cell.attendance), half: isHalfDay(cell.attendance) };
+  return { text: getLeaveMark(cell.attendance, cell), half: isHalfDay(cell.attendance) };
 }
 
 // The same stretch the staff calendar covers: three months back and three ahead of this month.

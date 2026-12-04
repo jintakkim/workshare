@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.attendance;
 
+import java.time.LocalTime;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.common.ErrorCode;
@@ -39,8 +40,9 @@ public class ScheduleApiController {
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @Valid @RequestBody AttendanceRequest request
     ) {
-        leaveRequestService.saveOwnSchedule(principal.getEmployeeId(), date, request.attendance());
-        List<String> duties = leaveRequestService.findConflictingDuties(principal.getEmployeeId(), date, request.attendance());
+        DayAttendance attendance = DayAttendance.create(request.attendance(), request.leaveStart(), request.leaveEnd());
+        leaveRequestService.saveOwnSchedule(principal.getEmployeeId(), date, attendance);
+        List<String> duties = leaveRequestService.findConflictingDuties(principal.getEmployeeId(), date, attendance);
         String warning = duties.isEmpty()
                 ? null
                 : date.getMonthValue() + "월 " + date.getDayOfMonth() + "일은 " + String.join(", ", duties)
@@ -62,7 +64,11 @@ public class ScheduleApiController {
         return teamLeaveCalendarService.getCalendar(date == null ? workTime.getToday() : date);
     }
 
-    public record AttendanceRequest(@NotNull Attendance attendance) {}
+    public record AttendanceRequest(
+            @NotNull Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd
+    ) {}
 
     public record SavedDay(LeaveCalendarService.DayCell day, @Nullable String warning) {}
 }

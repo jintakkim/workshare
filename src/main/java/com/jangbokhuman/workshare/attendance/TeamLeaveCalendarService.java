@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.attendance;
 
+import java.time.LocalTime;
 import com.jangbokhuman.workshare.calendar.BusinessCalendar;
 import com.jangbokhuman.workshare.calendar.CalendarMonth;
 import com.jangbokhuman.workshare.calendar.Holiday;
@@ -82,6 +83,8 @@ public class TeamLeaveCalendarService {
                                         leaveRequest.getEmployeeId(),
                                         employeesById.get(leaveRequest.getEmployeeId()).getName(),
                                         leaveRequest.getAttendance(),
+                                        leaveRequest.getLeaveStart(),
+                                        leaveRequest.getLeaveEnd(),
                                         photoVersions.get(leaveRequest.getEmployeeId())
                                 ),
                                 Collectors.toCollection(ArrayList::new)
@@ -118,7 +121,14 @@ public class TeamLeaveCalendarService {
             int leaveCount
     ) {}
 
-    public record StaffLeave(Long employeeId, String employeeName, Attendance attendance, @Nullable Long photoVersion) {}
+    public record StaffLeave(
+            Long employeeId,
+            String employeeName,
+            Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
+            @Nullable Long photoVersion
+    ) {}
 
     public record Month(
             LocalDate selectedDate,

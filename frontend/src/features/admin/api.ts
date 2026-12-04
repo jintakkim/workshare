@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap, type components } from "@/shared/api";
-import type { Attendance } from "@/shared/lib/attendance";
+import type { LeaveChoice } from "@/shared/lib/attendance";
 
 export type AdminLeave = components["schemas"]["AdminLeave"];
 export type AdminEmployees = components["schemas"]["AdminEmployees"];
@@ -68,11 +68,11 @@ function useAdminMutation<TInput, TResult>(send: (input: TInput) => Promise<TRes
 }
 
 export const useSaveEmployeeLeave = () =>
-  useAdminMutation(({ employeeId, date, attendance }: { employeeId: number; date: string; attendance: Attendance }) =>
+  useAdminMutation(({ employeeId, date, ...body }: { employeeId: number; date: string } & LeaveChoice) =>
     unwrap(
       api.PUT("/admin/employees/{employeeId}/leave/{date}", {
         params: { path: { employeeId, date } },
-        body: { attendance },
+        body,
       }),
     ),
   );

@@ -7,7 +7,7 @@ import com.jangbokhuman.workshare.calendar.WorkPeriod;
 import com.jangbokhuman.workshare.employee.Employee;
 import com.jangbokhuman.workshare.employee.EmployeeRepository;
 import com.jangbokhuman.workshare.employee.WorkGroupType;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.LeaveRequest;
 import com.jangbokhuman.workshare.attendance.LeaveRequestRepository;
 
@@ -63,8 +63,8 @@ public class SharingShopStaffing {
         Map<Long, ActivityExclusionReader.ActivityExclusion> exclusions = activityExclusionReader
                 .getExclusionsOn(Activity.SHARING_SHOP, workDate).stream()
                 .collect(Collectors.toMap(ActivityExclusionReader.ActivityExclusion::employeeId, exclusion -> exclusion, (first, second) -> first));
-        Map<Long, Attendance> attendanceById = leaveRequestRepository.findByWorkDate(workDate).stream()
-                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getAttendance));
+        Map<Long, DayAttendance> attendanceById = leaveRequestRepository.findByWorkDate(workDate).stream()
+                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getDayAttendance));
         return new FacilityCoverage(
                 countOnDuty(facilityIds, WorkPeriod.MORNING, exclusions, attendanceById),
                 countOnDuty(facilityIds, WorkPeriod.EVENING, exclusions, attendanceById)
@@ -75,11 +75,11 @@ public class SharingShopStaffing {
             Set<Long> facilityIds,
             WorkPeriod period,
             Map<Long, ActivityExclusionReader.ActivityExclusion> exclusions,
-            Map<Long, Attendance> attendanceById
+            Map<Long, DayAttendance> attendanceById
     ) {
         return (int) facilityIds.stream()
                 .filter(id -> exclusions.get(id) == null || !exclusions.get(id).isAwayDuring(period))
-                .filter(id -> attendanceById.getOrDefault(id, Attendance.WORK).canWork(period))
+                .filter(id -> attendanceById.getOrDefault(id, DayAttendance.WORK).canWork(period))
                 .count();
     }
 

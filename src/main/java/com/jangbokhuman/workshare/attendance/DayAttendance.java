@@ -1,0 +1,115 @@
+package com.jangbokhuman.workshare.attendance;
+
+import com.jangbokhuman.workshare.calendar.WorkPeriod;
+import com.jangbokhuman.workshare.common.BusinessException;
+import com.jangbokhuman.workshare.common.ErrorCode;
+
+import org.springframework.lang.Nullable;
+
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.Objects;
+
+// One employee's status on one day: the kind of leave and, for hourly leave, the hours away.
+public record DayAttendance(Attendance attendance, @Nullable LocalTime leaveStart, @Nullable LocalTime leaveEnd) {
+    public static final DayAttendance WORK = new DayAttendance(Attendance.WORK, null, null);
+    private static final double HOURS_PER_DAY = 8.0;
+
+    public DayAttendance {
+        Objects.requireNonNull(attendance);
+        if (attendance.isHourly() != (leaveStart != null && leaveEnd != null) || (leaveStart == null) != (leaveEnd == null)) {
+            throw new IllegalArgumentException("시간 연차만 시작·끝 시각을 가진다.");
+        }
+    }
+
+    public static DayAttendance of(Attendance attendance) {
+        return new DayAttendance(attendance, null, null);
+    }
+
+    public static DayAttendance create(Attendance attendance, @Nullable LocalTime leaveStart, @Nullable LocalTime leaveEnd) {
+        if (attendance == null) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "근무 상태를 선택하세요.");
+        }
+        if (!attendance.isHourly()) {
+            return of(attendance);
+        }
+        if (leaveStart == null || leaveEnd == null) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "시간 연차는 시작·끝 시각을 골라주세요.");
+        }
+        if (!isOnTheHour(leaveStart) || !isOnTheHour(leaveEnd)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "시간 연차는 1시간 단위로 골라주세요.");
+        }
+        if (!leaveStart.isBefore(leaveEnd) || leaveStart.isBefore(Attendance.DAY_START) || leaveEnd.isAfter(Attendance.DAY_END)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "시간 연차는 09:00부터 18:00 사이로 골라주세요.");
+        }
+        return new DayAttendance(attendance, leaveStart, leaveEnd);
+    }
+
+    private static boolean isOnTheHour(LocalTime time) {
+        return time.getMinute() == 0 && time.getSecond() == 0 && time.getNano() == 0;
+    }
+
+    public boolean isAwayAt(LocalTime time) {
+        return isAwayDuring(time, time.plusNanos(1));
+    }
+
+    // True when any part of [from, to) falls in the time this status keeps the employee away.
+    public boolean isAwayDuring(LocalTime from, LocalTime to) {
+        LocalTime awayStart = getAwayStart();
+        LocalTime awayEnd = getAwayEnd();
+        return awayStart != null && awayEnd != null && from.isBefore(awayEnd) && awayStart.isBefore(to);
+    }
+
+    // A sharing shop shift takes a few minutes from its start, so only the start time has to be free.
+    public boolean canWork(WorkPeriod period) {
+        return period.getStartTime() != null && !isAwayAt(period.getStartTime());
+    }
+
+    public boolean isAbsent() {
+        return attendance.isAbsent();
+    }
+
+    public boolean isMealPaid() {
+        return attendance.isMealPaid();
+    }
+
+    public boolean isTransportPaid() {
+        return attendance.isTransportPaid();
+    }
+
+    public String getLabel() {
+        if (attendance.isHourly()) {
+            return attendance.getLabel() + " " + leaveStart + "~" + leaveEnd;
+        }
+        return attendance.getLabel();
+    }
+
+    public double getAnnualLeaveDays() {
+        return switch (attendance) {
+            case VACATION -> 1.0;
+            case MORNING_HALF_DAY, AFTERNOON_HALF_DAY -> 0.5;
+            case HOURLY_LEAVE -> Duration.between(leaveStart, leaveEnd).toMinutes() / 60.0 / HOURS_PER_DAY;
+            default -> 0.0;
+        };
+    }
+
+    private @Nullable LocalTime getAwayStart() {
+        if (attendance.isHourly()) {
+            return leaveStart;
+        }
+        if (attendance.isMorningAbsent()) {
+            return Attendance.DAY_START;
+        }
+        return attendance.isAfternoonAbsent() ? Attendance.HALF_DAY_SPLIT : null;
+    }
+
+    private @Nullable LocalTime getAwayEnd() {
+        if (attendance.isHourly()) {
+            return leaveEnd;
+        }
+        if (attendance.isAfternoonAbsent()) {
+            return Attendance.DAY_END;
+        }
+        return attendance.isMorningAbsent() ? Attendance.HALF_DAY_SPLIT : null;
+    }
+}

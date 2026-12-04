@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.activity.sharingshop;
 
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.calendar.WorkPeriod;
 import com.jangbokhuman.workshare.attendance.Attendance;
 
@@ -9,16 +10,28 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.time.LocalTime;
 import java.util.*;
 
 class PreferenceShiftAllocationPolicyTest {
     private static final FacilityCoverage STAFFED_FACILITY = new FacilityCoverage(1, 1);
+    // The five whole- and half-day states the slot-count oracle below is written for.
+    private static final Attendance[] DAY_ATTENDANCES = {
+        Attendance.WORK,
+        Attendance.MORNING_HALF_DAY,
+        Attendance.AFTERNOON_HALF_DAY,
+        Attendance.VACATION,
+        Attendance.SICK_LEAVE
+    };
 
     private final PreferenceShiftAllocationPolicy preferenceShiftAllocationPolicy =
             new PreferenceShiftAllocationPolicy(new Random(100));
 
     private SharingShopWorker worker(int id, Attendance attendance, Preference preference) {
-        return new SharingShopWorker((long) id, "직원" + id, attendance, preference, false);
+        DayAttendance dayAttendance = attendance.isHourly()
+                ? DayAttendance.create(attendance, LocalTime.of(9, 0), LocalTime.of(10, 0))
+                : DayAttendance.of(attendance);
+        return new SharingShopWorker((long) id, "직원" + id, dayAttendance, preference, false);
     }
 
     private ShiftAllocation allocateWithStaffedFacility(List<SharingShopWorker> workers) {
@@ -130,7 +143,7 @@ class PreferenceShiftAllocationPolicyTest {
 
     @Test
     void aSingleFacilityWorkerStillCoversBothShiftsAndReportsTheShortage() {
-        SharingShopWorker worker = new SharingShopWorker(1L, "홍길동", Attendance.WORK, Preference.ANY, true);
+        SharingShopWorker worker = new SharingShopWorker(1L, "홍길동", DayAttendance.WORK, Preference.ANY, true);
         ShiftAllocation result = preferenceShiftAllocationPolicy.allocate(List.of(worker), new ShiftQuota(1, 1), new FacilityCoverage(1, 1));
         assertThat(result.assignments().getFirst().periods())
                 .containsExactlyInAnyOrder(WorkPeriod.MORNING, WorkPeriod.EVENING);
@@ -139,7 +152,7 @@ class PreferenceShiftAllocationPolicyTest {
 
     @Test
     void twoWorkersBothWorkEveryShiftEvenWhenTheFacilityIsLeftUnstaffed() {
-        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", Attendance.WORK, Preference.MORNING, true);
+        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", DayAttendance.WORK, Preference.MORNING, true);
         List<SharingShopWorker> workers = List.of(facilityWorker, worker(2, Attendance.WORK, Preference.EVENING));
         ShiftAllocation result = preferenceShiftAllocationPolicy.allocate(workers, new ShiftQuota(1, 1), new FacilityCoverage(1, 1));
 
@@ -152,7 +165,7 @@ class PreferenceShiftAllocationPolicyTest {
 
     @Test
     void threeWorkersFillTwoPerShiftWithOneDoubleShiftBeforeFacilityCover() {
-        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", Attendance.WORK, Preference.MORNING, true);
+        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", DayAttendance.WORK, Preference.MORNING, true);
         List<SharingShopWorker> workers = List.of(
                 facilityWorker,
                 worker(2, Attendance.WORK, Preference.MORNING),
@@ -171,7 +184,7 @@ class PreferenceShiftAllocationPolicyTest {
 
     @Test
     void fourWorkersSplitTwoAndTwoWithoutADoubleShiftForTheFacility() {
-        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", Attendance.WORK, Preference.ANY, true);
+        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", DayAttendance.WORK, Preference.ANY, true);
         List<SharingShopWorker> workers = List.of(
                 facilityWorker,
                 worker(2, Attendance.WORK, Preference.ANY),
@@ -188,8 +201,8 @@ class PreferenceShiftAllocationPolicyTest {
     @Test
     void fourWorkersWithTwoFacilityWorkersKeepTheFacilityStaffedAllDay() {
         List<SharingShopWorker> workers = List.of(
-                new SharingShopWorker(1L, "기계실1", Attendance.WORK, Preference.MORNING, true),
-                new SharingShopWorker(2L, "기계실2", Attendance.WORK, Preference.MORNING, true),
+                new SharingShopWorker(1L, "기계실1", DayAttendance.WORK, Preference.MORNING, true),
+                new SharingShopWorker(2L, "기계실2", DayAttendance.WORK, Preference.MORNING, true),
                 worker(3, Attendance.WORK, Preference.ANY),
                 worker(4, Attendance.WORK, Preference.ANY));
         ShiftAllocation result = preferenceShiftAllocationPolicy.allocate(workers, new ShiftQuota(2, 2), new FacilityCoverage(2, 2));
@@ -202,7 +215,7 @@ class PreferenceShiftAllocationPolicyTest {
 
     @Test
     void fiveWorkersKeepTheSoleFacilityWorkerOnDutyAllDay() {
-        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", Attendance.WORK, Preference.ANY, true);
+        SharingShopWorker facilityWorker = new SharingShopWorker(1L, "기계실", DayAttendance.WORK, Preference.ANY, true);
         List<SharingShopWorker> workers = List.of(
                 facilityWorker,
                 worker(2, Attendance.WORK, Preference.ANY),
@@ -248,7 +261,7 @@ class PreferenceShiftAllocationPolicyTest {
         assertThat(count(result, WorkPeriod.MORNING)).isEqualTo(500);
         assertThat(count(result, WorkPeriod.EVENING)).isEqualTo(500);
         assertThat(result.assignments())
-                .filteredOn(a -> a.worker().attendance() != Attendance.VACATION)
+                .filteredOn(a -> a.worker().attendance().attendance() != Attendance.VACATION)
                 .allMatch(ShiftAllocation.Assignment::isPreferenceMatched);
         assertThat(result.assignments())
                 .filteredOn(a -> a.worker().attendance().isAbsent())
@@ -266,7 +279,7 @@ class PreferenceShiftAllocationPolicyTest {
                 int state = rest % 15;
                 rest /= 15;
                 staff.add(
-                        worker(i, Attendance.values()[state / 3], Preference.values()[state % 3]));
+                        worker(i, DAY_ATTENDANCES[state / 3], Preference.values()[state % 3]));
             }
             int present = (int) staff.stream().filter(w -> !w.attendance().isAbsent()).count();
             if (present == 2 || present == 3) {
@@ -276,20 +289,20 @@ class PreferenceShiftAllocationPolicyTest {
             int morningOnly =
                     (int)
                             staff.stream()
-                                    .filter(w -> w.attendance() == Attendance.AFTERNOON_HALF_DAY)
+                                    .filter(w -> w.attendance().attendance() == Attendance.AFTERNOON_HALF_DAY)
                                     .count();
             int eveningOnly =
                     (int)
                             staff.stream()
-                                    .filter(w -> w.attendance() == Attendance.MORNING_HALF_DAY)
+                                    .filter(w -> w.attendance().attendance() == Attendance.MORNING_HALF_DAY)
                                     .count();
             int full = present - morningOnly - eveningOnly;
             for (ShiftAllocation.Assignment a : result.assignments()) {
                 if (a.worker().attendance().isAbsent() && !a.periods().isEmpty())
                     throw new AssertionError("휴가 배정");
-                if (a.worker().attendance() == Attendance.AFTERNOON_HALF_DAY
+                if (a.worker().attendance().attendance() == Attendance.AFTERNOON_HALF_DAY
                         && a.periods().contains(WorkPeriod.EVENING)) throw new AssertionError("오후 반차 배정");
-                if (a.worker().attendance() == Attendance.MORNING_HALF_DAY
+                if (a.worker().attendance().attendance() == Attendance.MORNING_HALF_DAY
                         && a.periods().contains(WorkPeriod.MORNING)) throw new AssertionError("오전 반차 배정");
                 if (present > 1 && a.periods().size() > 1) throw new AssertionError("중복 근무 배정");
             }
@@ -303,7 +316,7 @@ class PreferenceShiftAllocationPolicyTest {
                             staff.stream()
                                     .filter(
                                             w ->
-                                                    w.attendance() == Attendance.AFTERNOON_HALF_DAY
+                                                    w.attendance().attendance() == Attendance.AFTERNOON_HALF_DAY
                                                             && w.preference() == Preference.MORNING)
                                     .count();
             int eveningHalfPreference =
@@ -311,7 +324,7 @@ class PreferenceShiftAllocationPolicyTest {
                             staff.stream()
                                     .filter(
                                             w ->
-                                                    w.attendance() == Attendance.MORNING_HALF_DAY
+                                                    w.attendance().attendance() == Attendance.MORNING_HALF_DAY
                                                             && w.preference() == Preference.EVENING)
                                     .count();
             int pm =
@@ -319,7 +332,7 @@ class PreferenceShiftAllocationPolicyTest {
                             staff.stream()
                                     .filter(
                                             w ->
-                                                    w.attendance() == Attendance.WORK
+                                                    w.attendance().attendance() == Attendance.WORK
                                                             && w.preference() == Preference.MORNING)
                                     .count();
             int pe =
@@ -327,7 +340,7 @@ class PreferenceShiftAllocationPolicyTest {
                             staff.stream()
                                     .filter(
                                             w ->
-                                                    w.attendance() == Attendance.WORK
+                                                    w.attendance().attendance() == Attendance.WORK
                                                             && w.preference() == Preference.EVENING)
                                     .count();
             int minMorning = morningOnly;

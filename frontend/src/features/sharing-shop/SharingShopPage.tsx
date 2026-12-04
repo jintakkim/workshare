@@ -22,9 +22,10 @@ interface SharingShopPageProps {
   me: number | null;
   initialDate: IsoDate | undefined;
   onDateChange: (date: IsoDate, isToday: boolean) => void;
+  canEditShifts?: boolean;
 }
 
-export function SharingShopPage({ me, initialDate, onDateChange }: SharingShopPageProps) {
+export function SharingShopPage({ me, initialDate, onDateChange, canEditShifts = false }: SharingShopPageProps) {
   const queryClient = useQueryClient();
   const { data: today } = useSuspenseQuery(todayQueryOptions);
   const dates = useMemo(
@@ -166,7 +167,12 @@ export function SharingShopPage({ me, initialDate, onDateChange }: SharingShopPa
         className={clsx(styles.content, entrance.key > 0 && styles.entering)}
         data-direction={entrance.direction}
       >
-        <DayContent date={shownDate} me={me} resultTime={formatClockTime(today.allocationResultTime)} />
+        <DayContent
+          date={shownDate}
+          me={me}
+          resultTime={formatClockTime(today.allocationResultTime)}
+          canEditShifts={canEditShifts}
+        />
       </div>
     </div>
   );

@@ -165,7 +165,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.announceToday();
         List<Sent> shopMessages = waitForMessages(2);
         assertThat(shopMessages).extracting(Sent::name).containsExactlyInAnyOrder("홍길동", "김민수");
-        assertThat(shopMessages).extracting(sent -> sent.message().body()).containsOnly("오늘 나눔가게 종일(09:00~16:45) 활동에 배정되었어요.");
+        assertThat(shopMessages).extracting(sent -> sent.message().body()).containsOnly("오늘 나눔가게 오전(09:00)·오후(16:00) 활동에 배정되었어요.");
 
         acceptEveryPush();
         now("08:55");
@@ -213,11 +213,47 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         assertThat(morningMessages).extracting(sent -> sent.message().body()).containsOnly("나눔가게 오전 업무 1분 전입니다.");
 
         acceptEveryPush();
-        now("16:44");
-        sharingShopShiftAnnouncer.remindEveningEnd();
+        now("15:59");
+        sharingShopShiftAnnouncer.remindEveningStart();
         List<Sent> eveningMessages = waitForMessages(evening.size());
         assertThat(eveningMessages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(evening);
         assertThat(eveningMessages).extracting(sent -> sent.message().body()).containsOnly("나눔가게 오후 업무 1분 전입니다.");
+    }
+
+    @Test
+    @DisplayName("관리자가 나눔가게 배정을 바꾸면 맡은 활동이 바뀐 직원에게만 알린다")
+    void shiftChangesNotifyOnlyTheEmployeesWhoseShiftsChanged() throws Exception {
+        register("홍길동");
+        register("김민수");
+        register("이서연");
+        register("박지훈");
+        register("최유진");
+        subscribe("홍길동", "김민수", "이서연", "박지훈", "최유진");
+        now("08:50");
+        dailyAllocationService.allocateTodayIfDue();
+        Set<String> morning = assigneeNames(WorkPeriod.MORNING);
+        Set<String> evening = assigneeNames(WorkPeriod.EVENING);
+        String stays = morning.stream().filter(name -> !evening.contains(name)).sorted().findFirst().orElseThrow();
+        String moves = evening.stream().filter(name -> !morning.contains(name)).sorted().findFirst().orElseThrow();
+        Set<String> removed = new HashSet<>(morning);
+        removed.addAll(evening);
+        removed.removeAll(Set.of(stays, moves));
+
+        now("10:00");
+        mockMvc.perform(put("/admin/sharing-shop/days/" + TODAY)
+                        .with(testUser("관리자", "ADMIN"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"morning\": [" + employeeId(stays) + ", " + employeeId(moves) + "], \"evening\": [" + employeeId(moves) + "]}"))
+                .andExpect(status().isOk());
+
+        Set<String> changed = new HashSet<>(removed);
+        changed.add(moves);
+        List<Sent> messages = waitForMessages(changed.size());
+        assertThat(messages).extracting(Sent::name).containsExactlyInAnyOrderElementsOf(changed);
+        assertThat(messages).allSatisfy(sent -> assertThat(sent.message().body()).isEqualTo(sent.name().equals(moves)
+                ? "오늘 나눔가게 배정이 바뀌었어요. 오전(09:00)·오후(16:00) 활동을 맡아요."
+                : "오늘 나눔가게 배정에서 빠졌어요."));
     }
 
     @Test
@@ -234,8 +270,8 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         sharingShopShiftAnnouncer.announceToday();
         now("08:59");
         sharingShopShiftAnnouncer.remindMorningStart();
-        now("16:44");
-        sharingShopShiftAnnouncer.remindEveningEnd();
+        now("15:59");
+        sharingShopShiftAnnouncer.remindEveningStart();
         verify(pushSender, after(500).never()).send(any(), any());
     }
 
@@ -333,9 +369,9 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
 
     private static String describeShift(boolean morning, boolean evening) {
         if (morning && evening) {
-            return "종일(09:00~16:45)";
+            return "오전(09:00)·오후(16:00)";
         }
-        return morning ? "오전(09:00~14:00)" : "오후(14:00~16:45)";
+        return morning ? "오전(09:00)" : "오후(16:00)";
     }
 
     private void registerFacility(String... names) {

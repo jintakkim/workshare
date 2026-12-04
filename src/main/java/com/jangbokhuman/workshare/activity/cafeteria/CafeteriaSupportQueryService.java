@@ -127,7 +127,7 @@ public class CafeteriaSupportQueryService {
 
     private Map<LocalDate, Set<Long>> findOnLeaveIdsByDate(YearMonth month) {
         return leaveRequestRepository.findByWorkDateBetweenAndAttendanceNot(month.atDay(1), month.atEndOfMonth(), Attendance.WORK).stream()
-                .filter(leave -> !leave.getAttendance().isFullDayAvailable())
+                .filter(leave -> CafeteriaSupportHours.isUnavailable(leave.getDayAttendance()))
                 .collect(Collectors.groupingBy(
                         LeaveRequest::getWorkDate,
                         Collectors.mapping(LeaveRequest::getEmployeeId, Collectors.toSet())

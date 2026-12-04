@@ -12,6 +12,8 @@
 | 동시 저장·대상 행 잠금·중복 수락 | [ConcurrencyFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/ConcurrencyFeatureTest.java) | 4 |
 | 활동·직원별 가입과 당일 배정 분리 | [ActivityRegistrationFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/ActivityRegistrationFeatureTest.java) | 5 |
 | 직원별 나눔가게 시간대 선호도 | [SharingShopTimePreferenceFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SharingShopTimePreferenceFeatureTest.java) | 4 |
+| 시간 연차와 휴가 한도 | [HourlyLeaveFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/HourlyLeaveFeatureTest.java) | 5 |
+| 관리자의 나눔가게 배정 수정 | [SharingShopShiftChangeFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SharingShopShiftChangeFeatureTest.java) | 3 |
 | 휴가·근무일·마감 | [LeaveFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/LeaveFeatureTest.java) | 7 |
 | 배정·설정·확정 기록 | [AllocationFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/AllocationFeatureTest.java) | 12 |
 | 직원·직군·프로필 | [EmployeeFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/EmployeeFeatureTest.java) | 15 |
@@ -65,6 +67,25 @@
 - 추첨 후 탈퇴·재가입은 즉시 반영하고 확정 배정은 보존하며 이전 선호도를 복구하지 않는다.
 - 3층에서 식당으로 옮기면 나눔가게 가입·선호도를 삭제하고 확정 배정은 유지한다. 직군을 되돌려도 자동 재가입하지 않는다.
 - 가입과 식당 이동이 동시에 발생해도 식당 직원의 가입이 남지 않는다.
+
+### 시간 연차와 휴가 한도
+
+[HourlyLeaveFeatureTest.java](../src/test/java/com/jangbokhuman/workshare/integration/HourlyLeaveFeatureTest.java)
+
+- 시간 연차를 1시간 단위로 저장하고 시각을 함께 돌려준다. 30분 단위나 시각 없는 요청은 거절한다: `savesHourlyLeaveWithItsHours`
+- 나눔가게는 09:00·16:00 시작 시각에 휴가 중인 사람만 그 시간대에서 뺀다: `sharingShopOnlyExcludesHourlyLeaveCoveringTheShiftStart`
+- 배정 뒤 16:00에 걸친 시간 연차만 늦은 휴가 경고를 띄운다: `lateHourlyLeaveWarnsOnlyWhenItCoversTheShiftStart`
+- 식당지원일에는 오전에 걸친 시간 연차만 겹친다고 알린다: `hourlyLeaveClashesWithCafeteriaSupportOnlyInTheMorning`
+- 1년차 15일·2년차 13일 연가, 전체 30일 병가 한도와 비교해 넘으면 표시한다: `leaveHistoryComparesUseWithTheAllowances`
+
+### 관리자의 나눔가게 배정 수정
+
+[SharingShopShiftChangeFeatureTest.java](../src/test/java/com/jangbokhuman/workshare/integration/SharingShopShiftChangeFeatureTest.java)
+
+- 공개된 오늘 배정의 오전·오후 담당자를 바꾸고 시간대 인원과 경고를 바뀐 배정으로 다시 정한다: `administratorReplacesTodaysShifts`
+- 반차로 빠진 담당자를 바꾸면 늦은 휴가 경고가 사라진다: `replacingAnAssigneeOnLeaveClearsTheWarning`
+- 공개 전, 오늘이 아닌 날, 근무하지 않는 시간대, 식당지원으로 빠진 직원, 한 시간대 중복, 직원 계정의 요청은 거절하고 배정을 그대로 둔다: `rejectsChangesOutsideTheRules`
+- 담당이 바뀐 직원에게만 바뀐 활동이나 빠졌다는 알림을 보낸다: `NotificationFeatureTest.shiftChangesNotifyOnlyTheEmployeesWhoseShiftsChanged`
 
 ### 직원별 나눔가게 시간대 선호도
 

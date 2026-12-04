@@ -7,6 +7,7 @@ type DayResponse = components["schemas"]["Day"];
 export type Member = components["schemas"]["Member"];
 export type TimePreference = components["schemas"]["Settings"]["timePreference"];
 export type TimePreferenceSettings = components["schemas"]["Settings"];
+export type ShiftEditor = components["schemas"]["ShiftEditor"];
 
 export interface Day extends DayResponse {
   // How far the server's clock is ahead of this device, so the countdown ends when the server releases results.
@@ -62,5 +63,21 @@ export function useSaveTimePreference() {
     onSuccess: (settings) => {
       queryClient.setQueryData(sharingShopKeys.timePreference(), settings);
     },
+  });
+}
+
+export const shiftEditorQueryOptions = (date: IsoDate) =>
+  queryOptions({
+    queryKey: [...sharingShopKeys.all, "shift-editor", date] as const,
+    queryFn: () => unwrap(api.GET("/admin/sharing-shop/days/{date}", { params: { path: { date } } })),
+    staleTime: 0,
+  });
+
+export function useSaveShifts(date: IsoDate) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { morning: number[]; evening: number[] }) =>
+      unwrap(api.PUT("/admin/sharing-shop/days/{date}", { params: { path: { date } }, body })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: sharingShopKeys.all }),
   });
 }

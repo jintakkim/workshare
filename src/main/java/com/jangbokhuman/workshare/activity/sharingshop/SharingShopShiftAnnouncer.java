@@ -37,7 +37,7 @@ public class SharingShopShiftAnnouncer {
         remindToday(WorkPeriod.MORNING);
     }
 
-    public void remindEveningEnd() {
+    public void remindEveningStart() {
         remindToday(WorkPeriod.EVENING);
     }
 

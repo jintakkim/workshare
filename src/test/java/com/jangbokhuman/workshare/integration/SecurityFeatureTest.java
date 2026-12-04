@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.integration;
 
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.activity.Activity;
 import com.jangbokhuman.workshare.activity.ParticipationDeniedException;
 import com.jangbokhuman.workshare.activity.sharingshop.SharingShopTaskReader;
@@ -174,7 +175,7 @@ class SecurityFeatureTest extends BusinessFeatureTestSupport {
                                                 new Worker(
                                                         cookId,
                                                         "강수진",
-                                                        Attendance.WORK))))
+                                                        DayAttendance.WORK))))
                 .isInstanceOf(ParticipationDeniedException.class);
         dailyAllocationService.allocateTodayIfDue();
         assertThat(

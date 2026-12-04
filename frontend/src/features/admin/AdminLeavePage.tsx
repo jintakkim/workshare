@@ -1,10 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { clsx } from "clsx";
+import { useState } from "react";
 
 import { getErrorMessage } from "@/shared/api";
-import { ATTENDANCES, getAttendanceLabel, isHalfDay } from "@/shared/lib/attendance";
+import { ATTENDANCES, getLeaveMark, isHalfDay, toLeaveTime, type Attendance } from "@/shared/lib/attendance";
 import { formatClockTime, formatDayLabel } from "@/shared/lib/dates";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { HourRangePicker } from "@/shared/ui/HourRangePicker";
 import { MonthGrid } from "@/shared/ui/MonthGrid";
 import { notify } from "@/shared/ui/notify";
 import { PageHeading } from "@/shared/ui/PageHeading";
@@ -24,8 +27,33 @@ export function AdminLeavePage({ employeeId, date, onChange }: AdminLeavePagePro
     placeholderData: keepPreviousData,
   });
   const save = useSaveEmployeeLeave();
+  // Hourly leave needs its hours before it can be saved, so picking it opens the hour picker first.
+  const [hourlyFor, setHourlyFor] = useState<string | null>(null);
   if (!view) return null;
   const selectedName = view.employees.find((employee) => employee.id === view.selectedEmployeeId)?.name;
+  const dayKey = `${view.selectedEmployeeId ?? ""}-${view.date}`;
+  const showHourly = view.attendance === "HOURLY_LEAVE" || hourlyFor === dayKey;
+
+  const saveLeave = (attendance: Attendance, hours?: { start: number; end: number }) => {
+    if (view.selectedEmployeeId === null) return;
+    save.mutate(
+      {
+        employeeId: view.selectedEmployeeId,
+        date: view.date,
+        attendance,
+        leaveStart: hours ? toLeaveTime(hours.start) : null,
+        leaveEnd: hours ? toLeaveTime(hours.end) : null,
+      },
+      {
+        onSuccess: ({ warning }) => {
+          setHourlyFor(null);
+          if (warning) notify.error(warning);
+          else notify.success("직원의 근무 상태를 저장했어요.");
+        },
+        onError: (error) => notify.error(getErrorMessage(error)),
+      },
+    );
+  };
 
   const reason = !view.businessDay
     ? "주말·휴일에는 휴가를 넣지 않아요."
@@ -79,7 +107,7 @@ export function AdminLeavePage({ employeeId, date, onChange }: AdminLeavePagePro
               renderMark={(day) =>
                 day.attendance && day.attendance !== "WORK" ? (
                   <span className={clsx(styles.mark, isHalfDay(day.attendance) && styles.halfMark)}>
-                    {getAttendanceLabel(day.attendance)}
+                    {getLeaveMark(day.attendance, day)}
                   </span>
                 ) : (
                   day.holiday && <span className={styles.mark}>{day.holiday || "휴일"}</span>
@@ -99,20 +127,19 @@ export function AdminLeavePage({ employeeId, date, onChange }: AdminLeavePagePro
                 <button
                   key={attendance.value}
                   type="button"
-                  aria-pressed={attendance.value === view.attendance}
+                  aria-pressed={
+                    attendance.value === "HOURLY_LEAVE"
+                      ? showHourly
+                      : attendance.value === view.attendance && !showHourly
+                  }
                   disabled={!view.editable || save.isPending}
                   onClick={() => {
-                    if (view.selectedEmployeeId === null || attendance.value === view.attendance) return;
-                    save.mutate(
-                      { employeeId: view.selectedEmployeeId, date: view.date, attendance: attendance.value },
-                      {
-                        onSuccess: ({ warning }) => {
-                          if (warning) notify.error(warning);
-                          else notify.success("직원의 근무 상태를 저장했어요.");
-                        },
-                        onError: (error) => notify.error(getErrorMessage(error)),
-                      },
-                    );
+                    if (attendance.value === "HOURLY_LEAVE") {
+                      setHourlyFor(dayKey);
+                      return;
+                    }
+                    setHourlyFor(null);
+                    if (attendance.value !== view.attendance) saveLeave(attendance.value);
                   }}
                 >
                   {attendance.label}
@@ -120,13 +147,52 @@ export function AdminLeavePage({ employeeId, date, onChange }: AdminLeavePagePro
               ))}
             </div>
           )}
+          {view.selectedEmployeeId !== null && showHourly && (
+            <HourlyLeaveForm
+              key={`${dayKey}-${view.leaveStart ?? ""}-${view.leaveEnd ?? ""}`}
+              initialStart={view.leaveStart ? Number(view.leaveStart.slice(0, 2)) : 9}
+              initialEnd={view.leaveEnd ? Number(view.leaveEnd.slice(0, 2)) : 10}
+              disabled={!view.editable || save.isPending}
+              onSave={(hours) => {
+                saveLeave("HOURLY_LEAVE", hours);
+              }}
+            />
+          )}
           <p className={styles.muted} style={{ marginTop: 14 }}>
             {view.editable
-              ? "연차·병가는 하루 업무에서 빠진다. 오전 반차는 오후만, 오후 반차는 오전만 배정한다. 취소하려면 정상 출근을 누른다."
+              ? "연차·병가는 하루 업무에서 빠진다. 오전 반차는 오후만, 오후 반차는 오전만 배정한다. 시간 연차는 나눔가게 시작 시각(09:00·16:00)에 걸친 시간대만 뺀다. 취소하려면 정상 출근을 누른다."
               : reason}
           </p>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function HourlyLeaveForm({
+  initialStart,
+  initialEnd,
+  disabled,
+  onSave,
+}: {
+  initialStart: number;
+  initialEnd: number;
+  disabled: boolean;
+  onSave: (hours: { start: number; end: number }) => void;
+}) {
+  const [hours, setHours] = useState({ start: initialStart, end: initialEnd });
+  return (
+    <div>
+      <HourRangePicker start={hours.start} end={hours.end} disabled={disabled} onChange={setHours} />
+      <Button
+        style={{ width: "100%", marginTop: 12 }}
+        disabled={disabled}
+        onClick={() => {
+          onSave(hours);
+        }}
+      >
+        시간 연차 저장
+      </Button>
     </div>
   );
 }

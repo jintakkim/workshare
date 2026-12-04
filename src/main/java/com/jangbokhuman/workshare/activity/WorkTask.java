@@ -88,15 +88,37 @@ public class WorkTask {
         if (assignedAt != null) {
             throw new IllegalStateException("확정된 업무는 다시 추첨할 수 없습니다.");
         }
-        if (allocation.workers().size() > requiredWorkers
-                || allocation.workers().stream().anyMatch(worker -> !worker.canWork(period))
-                || allocation.workers().stream().map(Worker::id).distinct().count() != allocation.workers().size()
+        if (allocation.workers().size() > requiredWorkers) {
+            throw new IllegalArgumentException("업무 배정이 인원·출근 조건을 위반했습니다.");
+        }
+        validateWorkers(allocation.workers());
+        warnings.addAll(allocation.warnings());
+        assignedAt = now;
+        return createAssignments(allocation.workers());
+    }
+
+    // An administrator replaces who does a confirmed task; the caller removes the previous assignments.
+    public List<TaskAssignment> changeAssignees(TaskAllocation allocation) {
+        if (assignedAt == null) {
+            throw new IllegalStateException("배정되지 않은 업무의 담당자는 바꿀 수 없습니다.");
+        }
+        validateWorkers(allocation.workers());
+        requiredWorkers = allocation.workers().size();
+        warnings.clear();
+        warnings.addAll(allocation.warnings());
+        return createAssignments(allocation.workers());
+    }
+
+    private void validateWorkers(List<Worker> workers) {
+        if (workers.stream().anyMatch(worker -> !worker.canWork(period))
+                || workers.stream().map(Worker::id).distinct().count() != workers.size()
         ) {
             throw new IllegalArgumentException("업무 배정이 인원·출근 조건을 위반했습니다.");
         }
-        warnings.addAll(allocation.warnings());
-        assignedAt = now;
-        return allocation.workers().stream()
+    }
+
+    private List<TaskAssignment> createAssignments(List<Worker> workers) {
+        return workers.stream()
                 .sorted(Comparator.comparing(Worker::name).thenComparing(Worker::id))
                 .map(worker -> new TaskAssignment(this, worker))
                 .toList();

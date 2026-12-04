@@ -1,5 +1,7 @@
 package com.jangbokhuman.workshare.activity;
 
+import java.time.LocalTime;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.Attendance;
 
 import jakarta.persistence.*;
@@ -31,10 +33,20 @@ public class TaskAssignment {
     @Column(nullable = false, length = 24)
     private Attendance attendance;
 
+    private LocalTime leaveStart;
+
+    private LocalTime leaveEnd;
+
     TaskAssignment(WorkTask task, Worker worker) {
         this.task = task;
         employeeId = worker.id();
         name = worker.name();
-        attendance = worker.attendance();
+        attendance = worker.attendance().attendance();
+        leaveStart = worker.attendance().leaveStart();
+        leaveEnd = worker.attendance().leaveEnd();
+    }
+
+    public DayAttendance getDayAttendance() {
+        return new DayAttendance(attendance, leaveStart, leaveEnd);
     }
 }

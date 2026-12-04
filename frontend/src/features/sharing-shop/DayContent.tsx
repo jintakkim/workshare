@@ -10,6 +10,7 @@ import { Avatar } from "@/shared/ui/Avatar";
 
 import { dayQueryOptions, type Day, type Member } from "./api";
 import styles from "./DayContent.module.css";
+import { ShiftEditSheet } from "./ShiftEditSheet";
 
 const NORMAL_ATTENDANCE = "정상 출근";
 
@@ -17,9 +18,10 @@ interface DayContentProps {
   date: IsoDate;
   me: number | null;
   resultTime: string;
+  canEditShifts?: boolean;
 }
 
-export function DayContent({ date, me, resultTime }: DayContentProps) {
+export function DayContent({ date, me, resultTime, canEditShifts = false }: DayContentProps) {
   const { data: day, error, isPending, refetch, isRefetching } = useQuery(dayQueryOptions(date));
 
   if (isPending) return <DaySkeleton />;
@@ -33,10 +35,17 @@ export function DayContent({ date, me, resultTime }: DayContentProps) {
       </div>
     );
   }
-  return <DayDetails day={day} me={me} resultTime={resultTime} />;
+  return <DayDetails day={day} me={me} resultTime={resultTime} canEditShifts={canEditShifts} />;
 }
 
-function DayDetails({ day, me, resultTime }: { day: Day; me: number | null; resultTime: string }) {
+interface DayDetailsProps {
+  day: Day;
+  me: number | null;
+  resultTime: string;
+  canEditShifts: boolean;
+}
+
+function DayDetails({ day, me, resultTime, canEditShifts }: DayDetailsProps) {
   if (day.phase === "OFF") {
     return (
       <State>
@@ -93,6 +102,11 @@ function DayDetails({ day, me, resultTime }: { day: Day; me: number | null; resu
         {day.leaves.length > 0 && <Roster title="휴가" people={day.leaves} me={me} />}
         {day.excluded.length > 0 && <Roster title="다른 업무로 제외" people={day.excluded} me={me} />}
       </div>
+      {canEditShifts && day.phase === "READY" && day.date === day.today && (
+        <div className={styles.actions}>
+          <ShiftEditSheet date={day.date} />
+        </div>
+      )}
     </>
   );
 }

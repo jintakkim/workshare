@@ -115,7 +115,7 @@ public class CafeteriaSupportAvailabilityChecker {
 
     private boolean isOnLeave(CafeteriaSupportAvailability availability, Long employeeId, LocalDate date) {
         return availability.findAttendance(employeeId, date)
-                .map(attendance -> !attendance.isFullDayAvailable())
+                .map(CafeteriaSupportHours::isUnavailable)
                 .orElse(false);
     }
 

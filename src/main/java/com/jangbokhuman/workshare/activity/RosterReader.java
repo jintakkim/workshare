@@ -1,6 +1,6 @@
 package com.jangbokhuman.workshare.activity;
 
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.LeaveRequest;
 import com.jangbokhuman.workshare.attendance.LeaveRequestRepository;
 import com.jangbokhuman.workshare.employee.Employee;
@@ -44,8 +44,8 @@ public class RosterReader {
     }
 
     private List<Worker> findRegisteredWorkers(Activity activity, LocalDate date) {
-        Map<Long, Attendance> attendanceByEmployeeId = leaveRequestRepository.findByWorkDate(date).stream()
-                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getAttendance));
+        Map<Long, DayAttendance> attendanceByEmployeeId = leaveRequestRepository.findByWorkDate(date).stream()
+                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getDayAttendance));
         return activityRegistrationRepository.findByActivityCodeOrderByEmployeeIdAsc(activity).stream()
                 .map(ActivityRegistration::getEmployee)
                 .filter(employee -> employee.isActiveOn(date))
@@ -53,7 +53,7 @@ public class RosterReader {
                 .map(employee -> new Worker(
                         employee.getId(),
                         employee.getName(),
-                        attendanceByEmployeeId.getOrDefault(employee.getId(), Attendance.WORK))
+                        attendanceByEmployeeId.getOrDefault(employee.getId(), DayAttendance.WORK))
                 )
                 .toList();
     }

@@ -30,24 +30,25 @@ public class LeaveRequestService {
     private final List<LeaveConflictReader> leaveConflictReaders;
 
     @Transactional(readOnly = true)
-    public List<String> findConflictingDuties(Long employeeId, LocalDate date, Attendance attendance) {
+    public List<String> findConflictingDuties(Long employeeId, LocalDate date, DayAttendance attendance) {
         return leaveConflictReaders.stream()
                 .flatMap(reader -> reader.findConflictingDuties(employeeId, date, attendance).stream())
                 .toList();
     }
 
-    public void saveOwnSchedule(Long employeeId, LocalDate date, Attendance attendance) {
+    public void saveOwnSchedule(Long employeeId, LocalDate date, DayAttendance attendance) {
         leaveRequestValidator.validateSelfScheduleRange(date);
         save(employeeId, date, attendance);
     }
 
     public void save(Long employeeId, LocalDate date, Attendance attendance) {
+        save(employeeId, date, DayAttendance.create(attendance, null, null));
+    }
+
+    public void save(Long employeeId, LocalDate date, DayAttendance attendance) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "등록된 직원이 없습니다."));
         leaveRequestValidator.validateLeaveRequest(employee, date);
-        if (attendance == null) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT, "근무 상태를 선택하세요.");
-        }
         LeaveRequest leaveRequest = leaveRequestRepository.findByEmployeeIdAndWorkDate(employee.getId(), date)
                 .orElseGet(() -> new LeaveRequest(employee.getId(), date));
         leaveRequest.update(attendance, workTime.getInstant());
@@ -64,7 +65,7 @@ public class LeaveRequestService {
         for (LocalDate date : trainingDays) {
             LeaveRequest leaveRequest = leaveRequestRepository.findByEmployeeIdAndWorkDate(employee.getId(), date)
                     .orElseGet(() -> new LeaveRequest(employee.getId(), date));
-            leaveRequest.update(Attendance.TRAINING, workTime.getInstant());
+            leaveRequest.update(DayAttendance.of(Attendance.TRAINING), workTime.getInstant());
             leaveRequestRepository.save(leaveRequest);
         }
         return trainingDays.size();

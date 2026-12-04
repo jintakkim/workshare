@@ -1,7 +1,7 @@
 package com.jangbokhuman.workshare.activity.cafeteria;
 
 import com.jangbokhuman.workshare.employee.Employee;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.LeaveRequest;
 
 import java.time.LocalDate;
@@ -28,10 +28,10 @@ record CafeteriaSupportAvailability(
         return registeredEmployeeIds.contains(employeeId);
     }
 
-    Optional<Attendance> findAttendance(Long employeeId, LocalDate date) {
+    Optional<DayAttendance> findAttendance(Long employeeId, LocalDate date) {
         return leavesByEmployeeId.getOrDefault(employeeId, List.of()).stream()
                 .filter(leave -> leave.getWorkDate().equals(date))
-                .map(LeaveRequest::getAttendance)
+                .map(LeaveRequest::getDayAttendance)
                 .findFirst();
     }
 

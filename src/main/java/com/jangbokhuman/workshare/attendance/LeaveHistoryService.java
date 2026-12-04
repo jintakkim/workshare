@@ -1,5 +1,7 @@
 package com.jangbokhuman.workshare.attendance;
 
+import java.time.LocalTime;
+import org.springframework.lang.Nullable;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.common.ErrorCode;
@@ -15,11 +17,17 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class LeaveHistoryService {
+    private static final int FIRST_YEAR_ANNUAL_LEAVE_DAYS = 15;
+    private static final int SECOND_YEAR_ANNUAL_LEAVE_DAYS = 13;
+    private static final int SICK_LEAVE_DAYS = 30;
+
     private final EmployeeRepository employeeRepository;
     private final LeaveRequestRepository leaveRequestRepository;
     private final WorkTime workTime;
@@ -36,29 +44,55 @@ public class LeaveHistoryService {
                 .stream()
                 .filter(leave -> leave.getAttendance() != Attendance.WORK)
                 .sorted(Comparator.comparing(LeaveRequest::getWorkDate).reversed())
-                .map(leave -> new Entry(leave.getWorkDate(), leave.getAttendance(), leave.getWorkDate().isAfter(today)))
+                .map(leave -> new Entry(
+                        leave.getWorkDate(),
+                        leave.getAttendance(),
+                        leave.getLeaveStart(),
+                        leave.getLeaveEnd(),
+                        leave.getWorkDate().isAfter(today),
+                        leave.getDayAttendance().getAnnualLeaveDays()
+                ))
                 .toList();
         List<Count> counts = Arrays.stream(Attendance.values())
                 .filter(attendance -> attendance != Attendance.WORK)
                 .map(attendance -> new Count(attendance, entries.stream().filter(entry -> entry.attendance() == attendance).count()))
                 .filter(count -> count.days() > 0)
                 .toList();
-        return new LeaveHistory(counts, entries, countAnnualLeaveDays(entries));
+        LocalDate secondYearStart = employee.getActiveFrom().plusYears(1);
+        Map<Boolean, List<Entry>> entriesByFirstYear = entries.stream()
+                .collect(Collectors.partitioningBy(entry -> entry.date().isBefore(secondYearStart)));
+        long sickDays = entries.stream().filter(entry -> entry.attendance() == Attendance.SICK_LEAVE).count();
+        List<LeaveAllowance> allowances = List.of(
+                createAllowance("1년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(true)), FIRST_YEAR_ANNUAL_LEAVE_DAYS),
+                createAllowance("2년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(false)), SECOND_YEAR_ANNUAL_LEAVE_DAYS),
+                createAllowance("병가", sickDays, SICK_LEAVE_DAYS)
+        );
+        return new LeaveHistory(counts, entries, countAnnualLeaveDays(entries), allowances);
     }
 
     private double countAnnualLeaveDays(List<Entry> entries) {
         return entries.stream()
-                .mapToDouble(entry -> switch (entry.attendance()) {
-                    case VACATION -> 1.0;
-                    case MORNING_HALF_DAY, AFTERNOON_HALF_DAY -> 0.5;
-                    default -> 0.0;
-                })
+                .mapToDouble(Entry::annualLeaveDays)
                 .sum();
+    }
+
+    private static LeaveAllowance createAllowance(String label, double usedDays, int limitDays) {
+        return new LeaveAllowance(label, usedDays, limitDays, usedDays > limitDays);
     }
 
     public record Count(Attendance attendance, long days) {}
 
-    public record Entry(LocalDate date, Attendance attendance, boolean upcoming) {}
+    public record Entry(
+            LocalDate date,
+            Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
+            boolean upcoming,
+            double annualLeaveDays
+    ) {}
 
-    public record LeaveHistory(List<Count> counts, List<Entry> entries, double annualLeaveDays) {}
+    // Annual leave is granted per service year (counted from the enlistment date); sick leave is a total for the whole service.
+    public record LeaveAllowance(String label, double usedDays, int limitDays, boolean exceeded) {}
+
+    public record LeaveHistory(List<Count> counts, List<Entry> entries, double annualLeaveDays, List<LeaveAllowance> allowances) {}
 }

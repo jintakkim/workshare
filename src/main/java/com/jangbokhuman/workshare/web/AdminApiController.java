@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.web;
 
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.activity.ActivityManagementService;
 import com.jangbokhuman.workshare.activity.ActivityRegistrationService;
 import com.jangbokhuman.workshare.attendance.Attendance;
@@ -60,9 +61,21 @@ public class AdminApiController {
                 calendar.date(),
                 calendar.month(),
                 calendar.cells().stream()
-                        .map(cell -> new LeaveDay(cell.date(), cell.inMonth(), cell.today(), cell.selected(), cell.off(), cell.holiday(), cell.attendance()))
+                        .map(cell -> new LeaveDay(
+                                cell.date(),
+                                cell.inMonth(),
+                                cell.today(),
+                                cell.selected(),
+                                cell.off(),
+                                cell.holiday(),
+                                cell.attendance(),
+                                cell.leaveStart(),
+                                cell.leaveEnd()
+                        ))
                         .toList(),
                 calendar.attendance(),
+                calendar.leaveStart(),
+                calendar.leaveEnd(),
                 calendar.businessDay(),
                 calendar.editable(),
                 calendar.cutoff(),
@@ -77,8 +90,9 @@ public class AdminApiController {
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @Valid @RequestBody AttendanceChange request
     ) {
-        leaveRequestService.save(employeeId, date, request.attendance());
-        List<String> duties = leaveRequestService.findConflictingDuties(employeeId, date, request.attendance());
+        DayAttendance attendance = DayAttendance.create(request.attendance(), request.leaveStart(), request.leaveEnd());
+        leaveRequestService.save(employeeId, date, attendance);
+        List<String> duties = leaveRequestService.findConflictingDuties(employeeId, date, attendance);
         String warning = duties.isEmpty()
                 ? null
                 : rosterService.getEmployeeView(employeeId).name() + " 님은 " + date.getMonthValue() + "월 "
@@ -209,7 +223,9 @@ public class AdminApiController {
             boolean selected,
             boolean off,
             @Nullable String holiday,
-            @Nullable Attendance attendance
+            @Nullable Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd
     ) {}
 
     public record AdminLeave(
@@ -219,6 +235,8 @@ public class AdminApiController {
             YearMonth month,
             List<LeaveDay> days,
             @Nullable Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd,
             boolean businessDay,
             boolean editable,
             LocalTime cutoff,
@@ -226,7 +244,11 @@ public class AdminApiController {
             LocalDate nextMonth
     ) {}
 
-    public record AttendanceChange(@NotNull Attendance attendance) {}
+    public record AttendanceChange(
+            @NotNull Attendance attendance,
+            @Nullable LocalTime leaveStart,
+            @Nullable LocalTime leaveEnd
+    ) {}
 
     public record LeaveSaved(@Nullable String warning) {}
 

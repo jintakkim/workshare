@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-// Times follow WorkPeriod: results are public at 08:50, the morning shift starts at 09:00 and the afternoon shift ends at 16:45.
+// Times follow WorkPeriod: results are public at 08:50, the morning shift starts at 09:00 and the afternoon shift at 16:00.
 @Component
 @RequiredArgsConstructor
 public class SharingShopShiftScheduler {
@@ -21,8 +21,8 @@ public class SharingShopShiftScheduler {
         sharingShopShiftAnnouncer.remindMorningStart();
     }
 
-    @Scheduled(cron = "0 44 16 * * *", zone = "${app.zone}")
-    public void remindEveningEnd() {
-        sharingShopShiftAnnouncer.remindEveningEnd();
+    @Scheduled(cron = "0 59 15 * * *", zone = "${app.zone}")
+    public void remindEveningStart() {
+        sharingShopShiftAnnouncer.remindEveningStart();
     }
 }

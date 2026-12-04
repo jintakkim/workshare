@@ -1,5 +1,6 @@
 package com.jangbokhuman.workshare.activity.facility;
 
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.attendance.Attendance;
 import com.jangbokhuman.workshare.attendance.LeaveRequest;
 import com.jangbokhuman.workshare.attendance.LeaveRequestRepository;
@@ -115,14 +116,14 @@ public class FacilityChoreService {
 
     // Facility staff in service that day who are neither on leave nor busy elsewhere, like cafeteria support, when the chore is due.
     private Set<Long> findOnDutyStaffIds(LocalDate date, FacilityChore chore) {
-        Map<Long, Attendance> attendances = leaveRequestRepository.findByWorkDate(date).stream()
-                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getAttendance));
+        Map<Long, DayAttendance> attendances = leaveRequestRepository.findByWorkDate(date).stream()
+                .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getDayAttendance));
         Set<Long> awayIds = facilityChoreAwayReaders.stream()
                 .flatMap(reader -> reader.findAwayEmployeeIds(date, chore.getPeriod()).stream())
                 .collect(Collectors.toSet());
         return employeeRepository.findByWorkGroup(WorkGroupType.FACILITY_SUPPORT).stream()
                 .filter(employee -> employee.isActiveOn(date))
-                .filter(employee -> attendances.getOrDefault(employee.getId(), Attendance.WORK).canWork(chore.getPeriod()))
+                .filter(employee -> !attendances.getOrDefault(employee.getId(), DayAttendance.WORK).isAwayAt(chore.getDueTime()))
                 .filter(employee -> !awayIds.contains(employee.getId()))
                 .map(Employee::getId)
                 .collect(Collectors.toSet());

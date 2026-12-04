@@ -34,6 +34,11 @@
   font-weight: 700;
 }
 
+.over dt,
+.over dd {
+  color: var(--color-danger);
+}
+
 .hint {
   margin-top: 12px;
   color: var(--color-subtle);

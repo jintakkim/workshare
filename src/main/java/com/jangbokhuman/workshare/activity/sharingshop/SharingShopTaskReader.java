@@ -5,7 +5,7 @@ import com.jangbokhuman.workshare.activity.TaskAssignment;
 import com.jangbokhuman.workshare.activity.TaskAssignmentRepository;
 import com.jangbokhuman.workshare.activity.WorkTask;
 import com.jangbokhuman.workshare.activity.WorkTaskRepository;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.calendar.WorkPeriod;
 
 import lombok.RequiredArgsConstructor;
@@ -46,7 +46,7 @@ public class SharingShopTaskReader {
                 .map(assignment -> new AssigneeView(
                         assignment.getEmployeeId(),
                         assignment.getName(),
-                        assignment.getAttendance())
+                        assignment.getDayAttendance())
                 )
                 .toList();
         return new TaskView(
@@ -60,7 +60,7 @@ public class SharingShopTaskReader {
         );
     }
 
-    public record AssigneeView(Long employeeId, String name, Attendance attendance) {}
+    public record AssigneeView(Long employeeId, String name, DayAttendance attendance) {}
 
     public record TaskView(
             String code,

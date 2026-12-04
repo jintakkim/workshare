@@ -3,7 +3,7 @@ package com.jangbokhuman.workshare.activity.sharingshop;
 import com.jangbokhuman.workshare.activity.Activity;
 import com.jangbokhuman.workshare.activity.RosterReader;
 import com.jangbokhuman.workshare.activity.Worker;
-import com.jangbokhuman.workshare.attendance.Attendance;
+import com.jangbokhuman.workshare.attendance.DayAttendance;
 import com.jangbokhuman.workshare.calendar.BusinessCalendar;
 import com.jangbokhuman.workshare.calendar.Holiday;
 import com.jangbokhuman.workshare.calendar.HolidayRepository;
@@ -60,8 +60,8 @@ public class SharingShopQueryService {
                 getOffReason(date),
                 slots.morning(),
                 slots.evening(),
-                WorkPeriod.MORNING.getTimeRange(),
-                WorkPeriod.EVENING.getTimeRange(),
+                WorkPeriod.MORNING.getStartLabel(),
+                WorkPeriod.EVENING.getStartLabel(),
                 toMembers(roster.workers().stream().filter(worker -> !worker.attendance().isAbsent()), photoVersions),
                 toMembers(roster.workers().stream().filter(worker -> worker.attendance().isAbsent()), photoVersions),
                 resultReleased ? shiftTasks.getMorningAssignees(photoVersions) : List.of(),
@@ -126,7 +126,7 @@ public class SharingShopQueryService {
     private List<String> getLateChangeWarnings(RosterReader.DayRoster roster, ShiftTasks shiftTasks) {
         Map<Long, String> exclusionReasons = roster.excluded().stream()
                 .collect(Collectors.toMap(excluded -> excluded.worker().id(), RosterReader.ExcludedWorker::reason, (first, second) -> first));
-        Map<Long, Attendance> currentAttendance = roster.workers().stream()
+        Map<Long, DayAttendance> currentAttendance = roster.workers().stream()
                 .collect(Collectors.toMap(Worker::id, Worker::attendance, (first, second) -> first));
         return Stream.concat(shiftTasks.morning().stream(), shiftTasks.evening().stream())
                 .flatMap(task -> task.assignees().stream()
@@ -148,14 +148,14 @@ public class SharingShopQueryService {
             WorkPeriod period,
             SharingShopTaskReader.AssigneeView assignee,
             Map<Long, String> exclusionReasons,
-            Map<Long, Attendance> currentAttendance
+            Map<Long, DayAttendance> currentAttendance
     ) {
         String prefix = period.getLabel() + " 담당 " + assignee.name() + " 님이 ";
         if (exclusionReasons.containsKey(assignee.employeeId())) {
             String reason = exclusionReasons.get(assignee.employeeId());
             return Optional.of(prefix + reason + getDirectionParticle(reason) + " 빠졌어요. 대신할 사람을 정해주세요.");
         }
-        Attendance attendance = currentAttendance.getOrDefault(assignee.employeeId(), Attendance.WORK);
+        DayAttendance attendance = currentAttendance.getOrDefault(assignee.employeeId(), DayAttendance.WORK);
         if (!attendance.canWork(period)) {
             return Optional.of(prefix + attendance.getLabel() + "예요. 대신할 사람을 정해주세요.");
         }
@@ -256,8 +256,8 @@ public class SharingShopQueryService {
             String offReason,
             int morningSlots,
             int eveningSlots,
-            String morningHours,
-            String eveningHours,
+            String morningStart,
+            String eveningStart,
             List<Member> participants,
             List<Member> leaves,
             List<Member> morning,
