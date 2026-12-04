@@ -17,8 +17,6 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -59,13 +57,17 @@ public class LeaveHistoryService {
                 .map(attendance -> new Count(attendance, entries.stream().filter(entry -> entry.attendance() == attendance).count()))
                 .filter(count -> count.days() > 0)
                 .toList();
+        // Only the service year the employee is in now is shown: its leave is what is left to plan.
         LocalDate secondYearStart = employee.getActiveFrom().plusYears(1);
-        Map<Boolean, List<Entry>> entriesByFirstYear = entries.stream()
-                .collect(Collectors.partitioningBy(entry -> entry.date().isBefore(secondYearStart)));
+        boolean firstYear = today.isBefore(secondYearStart);
+        List<Entry> thisYearEntries = entries.stream()
+                .filter(entry -> entry.date().isBefore(secondYearStart) == firstYear)
+                .toList();
         double sickDays = entries.stream().mapToDouble(Entry::sickLeaveDays).sum();
         List<LeaveAllowance> allowances = List.of(
-                createAllowance("1년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(true)), FIRST_YEAR_ANNUAL_LEAVE_DAYS),
-                createAllowance("2년차 연가", countAnnualLeaveDays(entriesByFirstYear.get(false)), SECOND_YEAR_ANNUAL_LEAVE_DAYS),
+                firstYear
+                        ? createAllowance("1년차 연가", countAnnualLeaveDays(thisYearEntries), FIRST_YEAR_ANNUAL_LEAVE_DAYS)
+                        : createAllowance("2년차 연가", countAnnualLeaveDays(thisYearEntries), SECOND_YEAR_ANNUAL_LEAVE_DAYS),
                 createAllowance("병가", sickDays, SICK_LEAVE_DAYS)
         );
         return new LeaveHistory(counts, entries, countAnnualLeaveDays(entries), allowances);

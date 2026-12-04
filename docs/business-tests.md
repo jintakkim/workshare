@@ -76,7 +76,7 @@
 - 나눔가게는 09:00·16:00 시작 시각에 휴가 중인 사람만 그 시간대에서 뺀다: `sharingShopOnlyExcludesHourlyLeaveCoveringTheShiftStart`
 - 배정 뒤 16:00에 걸친 시간 연차만 늦은 휴가 경고를 띄운다: `lateHourlyLeaveWarnsOnlyWhenItCoversTheShiftStart`
 - 식당지원일에는 오전에 걸친 시간 연차만 겹친다고 알린다: `hourlyLeaveClashesWithCafeteriaSupportOnlyInTheMorning`
-- 1년차 15일·2년차 13일 연가, 전체 30일 병가 한도와 비교해 넘으면 표시하고, 시간 병가는 8시간을 1일로 센다: `leaveHistoryComparesUseWithTheAllowances`
+- 지금 복무 연차의 연가(1년차 15일·2년차 13일)와 전체 30일 병가 한도와 비교해 넘으면 표시하고, 시간 병가는 8시간을 1일로 센다: `leaveHistoryComparesUseWithTheAllowances`
 - 시간 단위 연차·병가를 쓴 날도 교통비·식비가 나온다: `hourlyLeaveKeepsPay`
 
 ### 관리자의 나눔가게 배정 수정

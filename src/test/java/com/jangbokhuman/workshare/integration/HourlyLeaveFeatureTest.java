@@ -129,11 +129,11 @@ class HourlyLeaveFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("연가는 1년차 15일·2년차 13일, 병가는 복무 기간 전체 30일을 한도로 보고 시간 단위는 8시간을 1일로 센다")
+    @DisplayName("지금 복무 연차의 연가(1년차 15일·2년차 13일)와 전체 30일 병가를 한도로 보고, 시간 단위는 8시간을 1일로 센다")
     void leaveHistoryComparesUseWithTheAllowances() {
         register("홍길동");
         Long id = employeeId("홍길동");
-        employeeProfileService.changeServicePeriod(id, LocalDate.of(2025, 10, 1), null);
+        employeeProfileService.changeServicePeriod(id, LocalDate.of(2025, 12, 1), null);
         LocalDate date = LocalDate.of(2026, 9, 1);
         int saved = 0;
         while (saved < 16) {
@@ -146,13 +146,19 @@ class HourlyLeaveFeatureTest extends BusinessFeatureTestSupport {
         leaveRequestService.save(id, LocalDate.of(2026, 10, 1), DayAttendance.create(Attendance.VACATION, LocalTime.of(10, 0), LocalTime.of(12, 0)));
         leaveRequestService.save(id, LocalDate.of(2026, 10, 2), Attendance.SICK_LEAVE);
         leaveRequestService.save(id, LocalDate.of(2026, 10, 5), DayAttendance.create(Attendance.SICK_LEAVE, LocalTime.of(13, 0), LocalTime.of(17, 0)));
+        leaveRequestService.save(id, LocalDate.of(2026, 12, 2), Attendance.VACATION);
 
         LeaveHistoryService.LeaveHistory history = leaveHistoryService.getHistory(id);
 
         assertThat(history.allowances())
                 .extracting(allowance -> allowance.label() + " " + allowance.usedDays() + "/" + allowance.limitDays() + " " + allowance.exceeded())
-                .containsExactly("1년차 연가 16.0/15 true", "2년차 연가 0.25/13 false", "병가 1.5/30 false");
-        assertThat(history.annualLeaveDays()).isEqualTo(16.25);
+                .containsExactly("1년차 연가 16.25/15 true", "병가 1.5/30 false");
+        assertThat(history.annualLeaveDays()).isEqualTo(17.25);
+
+        testClock.set(LocalDate.of(2026, 12, 2).atTime(9, 0));
+        assertThat(leaveHistoryService.getHistory(id).allowances())
+                .extracting(allowance -> allowance.label() + " " + allowance.usedDays() + "/" + allowance.limitDays() + " " + allowance.exceeded())
+                .containsExactly("2년차 연가 1.0/13 false", "병가 1.5/30 false");
     }
 
     @Test

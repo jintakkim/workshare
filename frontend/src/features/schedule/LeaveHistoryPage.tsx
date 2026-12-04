@@ -36,16 +36,16 @@ export function LeaveHistoryPage() {
             </div>
           ))}
           <div>
-            <dt>공가</dt>
+            <dt>특별휴가</dt>
             <dd>
-              {countOf(history, "OFFICIAL_LEAVE")}
+              {countOf(history, "SPECIAL_LEAVE")}
               <span>일</span>
             </dd>
           </div>
         </dl>
         <p className={styles.hint}>
-          연가는 소집일부터 1년씩 나눠 세고, 반차는 0.5일, 시간으로 쓴 연차·병가는 8시간을 1일로 쳐요. 병가는 복무 기간
-          전체로 세요. 앞으로 잡아 둔 휴가도 포함하고, 한도를 넘으면 빨간색으로 보여요.
+          연가는 소집일부터 1년 단위로 지금 연차 것만 세요. 반차는 0.5일, 시간으로 쓴 연차·병가는 8시간을 1일로 쳐요.
+          병가는 복무 기간 전체로 세요. 앞으로 잡아 둔 휴가도 포함하고, 한도를 넘으면 빨간색으로 보여요.
         </p>
       </section>
       {history.entries.length === 0 ? (
