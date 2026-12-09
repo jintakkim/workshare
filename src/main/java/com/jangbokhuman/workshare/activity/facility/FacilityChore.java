@@ -1,7 +1,5 @@
 package com.jangbokhuman.workshare.activity.facility;
 
-import com.jangbokhuman.workshare.attendance.Attendance;
-import com.jangbokhuman.workshare.calendar.WorkPeriod;
 import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.common.ErrorCode;
 
@@ -27,11 +25,6 @@ public enum FacilityChore {
 
     public LocalTime getFirstReminderTime() {
         return dueTime.plus(REMINDER_INTERVAL);
-    }
-
-    // The half of the day the chore falls in decides who is away on other work, such as morning cafeteria support.
-    public WorkPeriod getPeriod() {
-        return dueTime.isBefore(Attendance.HALF_DAY_SPLIT) ? WorkPeriod.MORNING : WorkPeriod.EVENING;
     }
 
     public static FacilityChore getByCode(String code) {

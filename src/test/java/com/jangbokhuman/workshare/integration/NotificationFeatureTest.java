@@ -50,7 +50,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("기계실 업무는 정한 시각 5분 뒤부터 완료 전까지 휴가·식당지원이 아닌 기계실 직원에게만 알린다")
+    @DisplayName("기계실 업무는 정한 시각 5분 뒤부터 완료 전까지 휴가가 아닌 기계실 직원에게만 알리고, 식당지원을 맡은 기계실 직원도 포함한다")
     void overdueFacilityChoresRemindOnlyFacilityStaffAtWork() throws Exception {
         registerFacility("홍길동", "김민수", "이서연", "최유진");
         register("박지훈");
@@ -63,14 +63,19 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         facilityChoreService.remindOverdueChores();
         now("09:05");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(2)).extracting(Sent::name).containsOnly("홍길동");
-        assertThat(sentMessages()).extracting(sent -> sent.message().body())
-                .containsExactlyInAnyOrder("보일러 켜기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.", "2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
+        assertThat(waitForMessages(4)).extracting(Sent::name).containsOnly("홍길동", "최유진");
+        assertThat(sentMessages()).extracting(sent -> sent.name() + " " + sent.message().body())
+                .containsExactlyInAnyOrder(
+                        "홍길동 보일러 켜기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
+                        "홍길동 2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
+                        "최유진 보일러 켜기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
+                        "최유진 2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요."
+                );
 
         mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("박지훈", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
-        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("최유진", "STAFF")).with(csrf()))
+        mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("이서연", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("오늘 기계실에 있는 기계실 직원만 완료할 수 있어요."));
         mockMvc.perform(post("/facility-chores/BOILER_ON/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
@@ -83,16 +88,18 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         acceptEveryPush();
         now("09:10");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(1)).extracting(sent -> sent.message().body()).containsExactly("2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
+        assertThat(waitForMessages(2)).extracting(sent -> sent.message().body()).containsOnly("2층 영상 틀기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
 
         acceptEveryPush();
-        mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("홍길동", "STAFF")).with(csrf()));
+        mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("최유진", "STAFF")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.chores[?(@.code == 'SECOND_FLOOR_VIDEO')].completedBy").value("최유진"));
         now("13:35");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(1)).singleElement().satisfies(sent -> {
-            assertThat(sent.name()).isEqualTo("홍길동");
-            assertThat(sent.message().body()).isEqualTo("보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
-        });
+        assertThat(waitForMessages(2)).extracting(sent -> sent.name() + " " + sent.message().body()).containsExactlyInAnyOrder(
+                "홍길동 보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
+                "최유진 보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요."
+        );
 
         testClock.set(TODAY.plusDays(1).atTime(8, 0));
         mockMvc.perform(get("/facility-chores").with(testUser("박지훈", "STAFF")))

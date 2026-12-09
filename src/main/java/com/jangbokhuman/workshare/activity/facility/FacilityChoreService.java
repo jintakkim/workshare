@@ -39,7 +39,6 @@ public class FacilityChoreService {
     private final BusinessCalendar businessCalendar;
     private final WorkTime workTime;
     private final ApplicationEventPublisher applicationEventPublisher;
-    private final List<FacilityChoreAwayReader> facilityChoreAwayReaders;
 
     @Transactional(readOnly = true)
     public Board getBoard(Long viewerId) {
@@ -114,17 +113,13 @@ public class FacilityChoreService {
         }
     }
 
-    // Facility staff in service that day who are neither on leave nor busy elsewhere, like cafeteria support, when the chore is due.
+    // Facility staff in service that day who are not on leave when the chore is due. Cafeteria support does not take them off chores.
     private Set<Long> findOnDutyStaffIds(LocalDate date, FacilityChore chore) {
         Map<Long, DayAttendance> attendances = leaveRequestRepository.findByWorkDate(date).stream()
                 .collect(Collectors.toMap(LeaveRequest::getEmployeeId, LeaveRequest::getDayAttendance));
-        Set<Long> awayIds = facilityChoreAwayReaders.stream()
-                .flatMap(reader -> reader.findAwayEmployeeIds(date, chore.getPeriod()).stream())
-                .collect(Collectors.toSet());
         return employeeRepository.findByWorkGroup(WorkGroupType.FACILITY_SUPPORT).stream()
                 .filter(employee -> employee.isActiveOn(date))
                 .filter(employee -> !attendances.getOrDefault(employee.getId(), DayAttendance.WORK).isAwayAt(chore.getDueTime()))
-                .filter(employee -> !awayIds.contains(employee.getId()))
                 .map(Employee::getId)
                 .collect(Collectors.toSet());
     }
