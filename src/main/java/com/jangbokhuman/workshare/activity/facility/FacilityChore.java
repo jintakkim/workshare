@@ -15,7 +15,7 @@ import java.util.Arrays;
 public enum FacilityChore {
     BOILER_ON("보일러 켜기", LocalTime.of(8, 30), LocalTime.of(9, 0)),
     SECOND_FLOOR_VIDEO("2층 영상 틀기", LocalTime.of(8, 30), LocalTime.of(9, 0)),
-    BOILER_OFF("보일러 끄기", LocalTime.of(13, 0), LocalTime.of(13, 30));
+    BOILER_OFF("보일러 끄기", LocalTime.of(15, 0), LocalTime.of(15, 30));
 
     public static final Duration REMINDER_INTERVAL = Duration.ofMinutes(5);
 

@@ -12,7 +12,7 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public enum NotificationType {
     BOILER_ON_OVERDUE("보일러 켜기", "09:05부터 완료할 때까지 5분마다 출근한 기계실 직원에게"),
-    BOILER_OFF_OVERDUE("보일러 끄기", "13:35부터 완료할 때까지 5분마다 출근한 기계실 직원에게"),
+    BOILER_OFF_OVERDUE("보일러 끄기", "15:35부터 완료할 때까지 5분마다 출근한 기계실 직원에게"),
     SECOND_FLOOR_VIDEO_OVERDUE("2층 영상 틀기", "09:05부터 완료할 때까지 5분마다 출근한 기계실 직원에게"),
     SHARING_SHOP_SHIFT("나눔가게 배정 완료", "08:50에 그날 나눔가게 담당자에게 맡은 오전·오후 활동을, 관리자가 배정을 바꾸면 바뀐 직원에게 바뀐 내용을"),
     SHARING_SHOP_MORNING_START("나눔가게 오전 업무", "08:59에 그날 오전 나눔가게 담당자에게 09:00 업무 1분 전을"),

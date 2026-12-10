@@ -94,10 +94,11 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         mockMvc.perform(post("/facility-chores/SECOND_FLOOR_VIDEO/completions").with(testUser("최유진", "STAFF")).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chores[?(@.code == 'SECOND_FLOOR_VIDEO')].completedBy").value("최유진"));
-        now("13:35");
+        now("15:35");
         facilityChoreService.remindOverdueChores();
-        assertThat(waitForMessages(2)).extracting(sent -> sent.name() + " " + sent.message().body()).containsExactlyInAnyOrder(
+        assertThat(waitForMessages(3)).extracting(sent -> sent.name() + " " + sent.message().body()).containsExactlyInAnyOrder(
                 "홍길동 보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
+                "이서연 보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
                 "최유진 보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요."
         );
 
@@ -110,7 +111,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
-    @DisplayName("보일러 켜기·2층 영상 틀기는 08:30부터, 보일러 끄기는 13:00부터 완료할 수 있다")
+    @DisplayName("보일러 켜기·2층 영상 틀기는 08:30부터, 보일러 끄기는 15:00부터 완료할 수 있다")
     void facilityChoresOpenAtTheirTime() throws Exception {
         registerFacility("홍길동");
 
@@ -130,9 +131,9 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
                 .andExpect(status().isOk());
         mockMvc.perform(post("/facility-chores/BOILER_OFF/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.detail").value("보일러 끄기는 13:00부터 완료할 수 있어요."));
+                .andExpect(jsonPath("$.detail").value("보일러 끄기는 15:00부터 완료할 수 있어요."));
 
-        now("13:00");
+        now("15:00");
         mockMvc.perform(post("/facility-chores/BOILER_OFF/completions").with(testUser("홍길동", "STAFF")).with(csrf()))
                 .andExpect(status().isOk());
     }
@@ -356,7 +357,7 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
         subscribe("홍길동");
         clearInvocations(pushSender);
         when(pushSender.send(any(), any())).thenReturn(false);
-        now("13:35");
+        now("15:35");
         facilityChoreService.remindOverdueChores();
         verify(pushSender, timeout(WAIT_MILLIS).atLeastOnce()).send(any(), any());
         long deadline = System.currentTimeMillis() + WAIT_MILLIS;
