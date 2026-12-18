@@ -180,22 +180,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/employees/{id}/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["resetPassword"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/employees/{employeeId}/leave/{date}": {
         parameters: {
             query?: never;
@@ -366,6 +350,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["saveTrainingDays"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/employees/{id}/temporary-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createTemporaryPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -863,9 +863,6 @@ export interface components {
         WorkGroupChanged: {
             removedActivityNames: string[];
         };
-        PasswordReset: {
-            password: string;
-        };
         AttendanceChange: {
             /** @enum {string} */
             attendance: "WORK" | "MORNING_HALF_DAY" | "AFTERNOON_HALF_DAY" | "VACATION" | "SICK_LEAVE" | "SPECIAL_LEAVE" | "OFFICIAL_LEAVE" | "TRAINING";
@@ -1014,6 +1011,9 @@ export interface components {
         TrainingSaved: {
             /** Format: int32 */
             savedDays: number;
+        };
+        TemporaryPassword: {
+            password: string;
         };
         TodayResponse: {
             /** Format: date */
@@ -1710,30 +1710,6 @@ export interface operations {
             };
         };
     };
-    resetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordReset"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     saveLeave: {
         parameters: {
             query?: never;
@@ -2121,6 +2097,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainingSaved"];
+                };
+            };
+        };
+    };
+    createTemporaryPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryPassword"];
                 };
             };
         };

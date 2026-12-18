@@ -12,6 +12,7 @@ import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +26,10 @@ public class RosterService {
             .comparing((EmployeeView view) -> view.serviceStatus().rank()).reversed()
             .thenComparing(EmployeeView::activeFrom)
             .thenComparing(EmployeeView::name);
+    // Letters and digits that are easy to tell apart when read aloud or copied by hand: no 0/O, 1/l/I.
+    private static final String TEMPORARY_PASSWORD_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    private static final int TEMPORARY_PASSWORD_LENGTH = 10;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final EmployeeRepository employeeRepository;
     private final WorkTime workTime;
@@ -62,11 +67,15 @@ public class RosterService {
         employee.changePasswordHash(passwordEncoder.encode(newPassword));
     }
 
-    public void resetPassword(Long employeeId, String temporaryPassword) {
-        validatePassword(temporaryPassword);
+    public String createTemporaryPassword(Long employeeId) {
         Employee employee = employeeRepository.findByIdForUpdate(employeeId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "직원이 없습니다."));
+        StringBuilder temporaryPassword = new StringBuilder(TEMPORARY_PASSWORD_LENGTH);
+        for (int i = 0; i < TEMPORARY_PASSWORD_LENGTH; i++) {
+            temporaryPassword.append(TEMPORARY_PASSWORD_CHARACTERS.charAt(RANDOM.nextInt(TEMPORARY_PASSWORD_CHARACTERS.length())));
+        }
         employee.changePasswordHash(passwordEncoder.encode(temporaryPassword));
+        return temporaryPassword.toString();
     }
 
     private void validatePassword(String password) {

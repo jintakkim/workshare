@@ -53,6 +53,7 @@ const adminMenu: MenuEntry[] = [
   { label: "휴가 일정", href: "/admin/leave" },
   { label: "전체 일정", href: "/leave/team" },
   { label: "직원", href: "/admin/employees" },
+  { label: "비밀번호 초기화", href: "/admin/passwords" },
   { label: "휴일", href: "/admin/holidays" },
   {
     label: "나눔가게 활동",

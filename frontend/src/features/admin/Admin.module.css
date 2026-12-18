@@ -212,3 +212,22 @@
   color: white;
   box-shadow: 0 10px 30px -12px #17282180;
 }
+
+.temporaryPassword {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-fill);
+}
+
+.temporaryPassword strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}

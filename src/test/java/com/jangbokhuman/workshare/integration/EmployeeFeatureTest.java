@@ -272,21 +272,19 @@ class EmployeeFeatureTest extends BusinessFeatureTestSupport {
     void adminResetsAnEmployeePasswordToATemporaryOne() throws Exception {
         rosterService.registerEmployee("홍길동", "Initial1", "DEVELOPMENT_SUPPORT");
         register("김민수");
-        String reset = "/admin/employees/" + employeeId("홍길동") + "/password";
+        String reset = "/admin/employees/" + employeeId("홍길동") + "/temporary-password";
 
-        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"password\": \"Temporary1\"}").with(csrf()).with(testUser("김민수", "STAFF")))
+        mockMvc.perform(post(reset).with(csrf()).with(testUser("김민수", "STAFF")))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"password\": \"short\"}").with(csrf()).with(testUser("admin", "ADMIN")))
-                .andExpect(status().is4xxClientError());
-        mockMvc.perform(put(reset).contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"password\": \"Temporary1\"}").with(csrf()).with(testUser("admin", "ADMIN")))
-                .andExpect(status().isNoContent());
+        String response = mockMvc.perform(post(reset).with(csrf()).with(testUser("admin", "ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.password").value(org.hamcrest.Matchers.matchesPattern("[A-Za-z2-9]{10}")))
+                .andReturn().getResponse().getContentAsString();
+        String temporaryPassword = com.jayway.jsonpath.JsonPath.read(response, "$.password");
 
         mockMvc.perform(loginRequest("홍길동", "Initial1").with(csrf()))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(loginRequest("홍길동", "Temporary1").with(csrf()))
+        mockMvc.perform(loginRequest("홍길동", temporaryPassword).with(csrf()))
                 .andExpect(status().isOk());
     }
 

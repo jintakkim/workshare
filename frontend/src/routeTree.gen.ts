@@ -20,6 +20,7 @@ import { Route as AppAdminCafeteriaSupportRouteImport } from './routes/_app/admi
 import { Route as AppAdminHolidaysRouteImport } from './routes/_app/admin/holidays'
 import { Route as AppAdminLeaveRouteImport } from './routes/_app/admin/leave'
 import { Route as AppAdminNotificationsRouteImport } from './routes/_app/admin/notifications'
+import { Route as AppAdminPasswordsRouteImport } from './routes/_app/admin/passwords'
 import { Route as AppAdminSharingShopRouteImport } from './routes/_app/admin/sharing-shop'
 import { Route as AppCafeteriaSupportIndexRouteImport } from './routes/_app/cafeteria-support/index'
 import { Route as AppCafeteriaSupportExchangeRouteImport } from './routes/_app/cafeteria-support/exchange'
@@ -91,6 +92,11 @@ const AppAdminLeaveRoute = AppAdminLeaveRouteImport.update({
 const AppAdminNotificationsRoute = AppAdminNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminPasswordsRoute = AppAdminPasswordsRouteImport.update({
+  id: '/passwords',
+  path: '/passwords',
   getParentRoute: () => AppAdminRouteRoute,
 } as any)
 const AppAdminSharingShopRoute = AppAdminSharingShopRouteImport.update({
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/admin/holidays': typeof AppAdminHolidaysRoute
   '/admin/leave': typeof AppAdminLeaveRoute
   '/admin/notifications': typeof AppAdminNotificationsRoute
+  '/admin/passwords': typeof AppAdminPasswordsRoute
   '/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/admin/holidays': typeof AppAdminHolidaysRoute
   '/admin/leave': typeof AppAdminLeaveRoute
   '/admin/notifications': typeof AppAdminNotificationsRoute
+  '/admin/passwords': typeof AppAdminPasswordsRoute
   '/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/_app/admin/holidays': typeof AppAdminHolidaysRoute
   '/_app/admin/leave': typeof AppAdminLeaveRoute
   '/_app/admin/notifications': typeof AppAdminNotificationsRoute
+  '/_app/admin/passwords': typeof AppAdminPasswordsRoute
   '/_app/admin/sharing-shop': typeof AppAdminSharingShopRoute
   '/_app/cafeteria-support/exchange': typeof AppCafeteriaSupportExchangeRoute
   '/_app/cafeteria-support/schedule': typeof AppCafeteriaSupportScheduleRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin/holidays'
     | '/admin/leave'
     | '/admin/notifications'
+    | '/admin/passwords'
     | '/admin/sharing-shop'
     | '/cafeteria-support/exchange'
     | '/cafeteria-support/schedule'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/admin/holidays'
     | '/admin/leave'
     | '/admin/notifications'
+    | '/admin/passwords'
     | '/admin/sharing-shop'
     | '/cafeteria-support/exchange'
     | '/cafeteria-support/schedule'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/_app/admin/holidays'
     | '/_app/admin/leave'
     | '/_app/admin/notifications'
+    | '/_app/admin/passwords'
     | '/_app/admin/sharing-shop'
     | '/_app/cafeteria-support/exchange'
     | '/_app/cafeteria-support/schedule'
@@ -446,6 +458,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/admin/notifications'
       preLoaderRoute: typeof AppAdminNotificationsRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/passwords': {
+      id: '/_app/admin/passwords'
+      path: '/passwords'
+      fullPath: '/admin/passwords'
+      preLoaderRoute: typeof AppAdminPasswordsRouteImport
       parentRoute: typeof AppAdminRouteRoute
     }
     '/_app/admin/sharing-shop': {
@@ -575,6 +594,7 @@ interface AppAdminRouteRouteChildren {
   AppAdminHolidaysRoute: typeof AppAdminHolidaysRoute
   AppAdminLeaveRoute: typeof AppAdminLeaveRoute
   AppAdminNotificationsRoute: typeof AppAdminNotificationsRoute
+  AppAdminPasswordsRoute: typeof AppAdminPasswordsRoute
   AppAdminSharingShopRoute: typeof AppAdminSharingShopRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppAdminActivitiesCodeRoute: typeof AppAdminActivitiesCodeRoute
@@ -588,6 +608,7 @@ const AppAdminRouteRouteChildren: AppAdminRouteRouteChildren = {
   AppAdminHolidaysRoute: AppAdminHolidaysRoute,
   AppAdminLeaveRoute: AppAdminLeaveRoute,
   AppAdminNotificationsRoute: AppAdminNotificationsRoute,
+  AppAdminPasswordsRoute: AppAdminPasswordsRoute,
   AppAdminSharingShopRoute: AppAdminSharingShopRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppAdminActivitiesCodeRoute: AppAdminActivitiesCodeRoute,

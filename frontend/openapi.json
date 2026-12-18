@@ -524,36 +524,6 @@
         }
       }
     },
-    "/admin/employees/{id}/password" : {
-      "put" : {
-        "tags" : [ "admin-api-controller" ],
-        "operationId" : "resetPassword",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PasswordReset"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "No Content"
-          }
-        }
-      }
-    },
     "/admin/employees/{employeeId}/leave/{date}" : {
       "put" : {
         "tags" : [ "admin-api-controller" ],
@@ -1017,6 +987,33 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/TrainingSaved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/employees/{id}/temporary-password" : {
+      "post" : {
+        "tags" : [ "admin-api-controller" ],
+        "operationId" : "createTemporaryPassword",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TemporaryPassword"
                 }
               }
             }
@@ -1966,16 +1963,6 @@
         },
         "required" : [ "removedActivityNames" ]
       },
-      "PasswordReset" : {
-        "type" : "object",
-        "properties" : {
-          "password" : {
-            "type" : "string",
-            "minLength" : 1
-          }
-        },
-        "required" : [ "password" ]
-      },
       "AttendanceChange" : {
         "type" : "object",
         "properties" : {
@@ -2432,6 +2419,15 @@
           }
         },
         "required" : [ "savedDays" ]
+      },
+      "TemporaryPassword" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "password" ]
       },
       "TodayResponse" : {
         "type" : "object",

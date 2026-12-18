@@ -127,10 +127,9 @@ public class AdminApiController {
         return new WorkGroupChanged(rosterService.changeWorkGroup(id, request.workGroupCode()));
     }
 
-    @PutMapping("/employees/{id}/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void resetPassword(@PathVariable Long id, @Valid @RequestBody PasswordReset request) {
-        rosterService.resetPassword(id, request.password());
+    @PostMapping("/employees/{id}/temporary-password")
+    public TemporaryPassword createTemporaryPassword(@PathVariable Long id) {
+        return new TemporaryPassword(rosterService.createTemporaryPassword(id));
     }
 
     @PostMapping("/employees/{id}/trainings")
@@ -266,7 +265,7 @@ public class AdminApiController {
             List<ActivityManagementService.WorkGroupChangeImpact> workGroupChangeImpacts
     ) {}
 
-    public record PasswordReset(@NotBlank String password) {}
+    public record TemporaryPassword(String password) {}
 
     public record WorkGroupChange(@NotBlank String workGroupCode) {}
 
