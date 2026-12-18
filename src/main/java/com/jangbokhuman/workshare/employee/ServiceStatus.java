@@ -1,11 +1,27 @@
 package com.jangbokhuman.workshare.employee;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
+// The getters come after the components in a fixed order; reflection lists methods in no set order, which made
+// the exported API description differ between machines.
+@JsonPropertyOrder({
+        "rank",
+        "payGrade",
+        "serviceStartDate",
+        "serviceEndDate",
+        "daysLeft",
+        "startEpochMilli",
+        "endEpochMilli",
+        "progressPercent",
+        "rankLabel",
+        "dayCountLabel"
+})
 public record ServiceStatus(
         ServiceRank rank,
         int payGrade,
