@@ -1,12 +1,28 @@
 name: workshare
+# The server is shared with other apps, so each container has a memory ceiling and bounded logs.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
 services:
   app:
     build: .
     restart: unless-stopped
+    # Above the heap there must be room for decoding a large photo and for the HEIC converter process.
+    mem_limit: 1g
+    logging: *logging
     depends_on:
       mysql:
         condition: service_healthy
     environment:
+      JDK_JAVA_OPTIONS: >-
+        -XX:+UseSerialGC
+        -Xms64m
+        -Xmx256m
+        -XX:ReservedCodeCacheSize=96m
+        -XX:ActiveProcessorCount=2
+      MALLOC_ARENA_MAX: 2
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_DATABASE: ${MYSQL_DATABASE:-workshare}
@@ -30,6 +46,8 @@ services:
   mysql:
     image: mysql:8.4.8
     restart: unless-stopped
+    mem_limit: 512m
+    logging: *logging
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-workshare}
       MYSQL_USER: ${MYSQL_USER:-ted}
@@ -41,6 +59,13 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --default-time-zone=+00:00
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=64M
+      - --innodb-log-buffer-size=8M
+      - --max-connections=50
+      - --table-open-cache=400
+      - --table-definition-cache=400
+      - --mysqlx=OFF
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:

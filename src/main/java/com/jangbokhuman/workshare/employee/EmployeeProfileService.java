@@ -44,8 +44,13 @@ public class EmployeeProfileService {
     public void savePhoto(Long employeeId, MultipartFile file) {
         validateEmployeeExists(employeeId);
         validatePhotoSize(file);
-        byte[] thumbnail = profilePhotoConverter.convertToJpegThumbnail(readBytes(file));
+        byte[] thumbnail = createThumbnail(file);
         employeePhotoRepository.save(new EmployeePhoto(employeeId, thumbnail, workTime.getInstant()));
+    }
+
+    // One photo at a time: decoding a large one takes hundreds of MB, and several at once would exceed the container's memory.
+    private synchronized byte[] createThumbnail(MultipartFile file) {
+        return profilePhotoConverter.convertToJpegThumbnail(readBytes(file));
     }
 
     private void validateEmployeeExists(Long employeeId) {

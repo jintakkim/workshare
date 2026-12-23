@@ -77,6 +77,12 @@ HTTPS 뒤에서 운영하면 `.env`에 `SERVER_SERVLET_SESSION_COOKIE_SECURE=tru
 
 **Actions → WorkShare CI and deploy → Run workflow → `main`** 을 실행하면 테스트를 통과한 `main`을 서버에 배포합니다.
 
+배포는 앱 컨테이너만 바꿉니다. `compose.yaml`의 MySQL 설정을 바꿨다면 배포 뒤 서버에서 한 번 실행합니다. DB가 다시 뜨는 동안 앱 요청이 잠깐 실패합니다.
+
+```bash
+docker compose up -d mysql
+```
+
 처음 한 번은 서버에 self-hosted runner(라벨 `workshare-production`)를 등록하고, 저장소 변수 `WORKSHARE_DEPLOY_DIR`에 서버의 `workshare` 폴더 절대 경로를 넣어야 합니다.
 
 React 화면(`frontend/`)은 서버 배포가 끝난 뒤 Cloudflare Pages에 올라갑니다. 처음 한 번은 아래를 준비합니다. `CLOUDFLARE_PAGES_PROJECT`가 비어 있으면 이 단계는 건너뜁니다.
