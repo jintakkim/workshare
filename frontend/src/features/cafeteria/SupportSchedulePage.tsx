@@ -34,6 +34,9 @@ export function SupportSchedulePage({ today, weekStart, me, onWeekChange }: Supp
       .flatMap((result) => result.data?.weeks.flatMap((week) => week.days) ?? [])
       .map((day) => [day.date, day.people]),
   );
+  const holidayNames = new Map(
+    months.flatMap((result) => result.data?.holidays ?? []).map((holiday) => [holiday.date, holiday.name]),
+  );
   const loading = months.some((result) => result.isPlaceholderData || result.isPending);
   const thisWeek = getWeekStart(today);
   const days = getPageDays(weekStart);
@@ -119,6 +122,7 @@ export function SupportSchedulePage({ today, weekStart, me, onWeekChange }: Supp
       >
         {days.map((date) => {
           const people = peopleByDate.get(date) ?? [];
+          const holidayName = holidayNames.get(date);
           const isToday = date === today;
           return (
             <section
@@ -135,7 +139,9 @@ export function SupportSchedulePage({ today, weekStart, me, onWeekChange }: Supp
                 <span className={styles.weekday}>{format(parseIsoDate(date), "E", { locale: ko })}</span>
                 <span className={styles.number}>{parseIsoDate(date).getDate()}</span>
               </div>
-              {people.length === 0 ? (
+              {holidayName !== undefined ? (
+                <p className={styles.empty}>{holidayName ? `쉬는 날 · ${holidayName}` : "쉬는 날"}</p>
+              ) : people.length === 0 ? (
                 <p className={styles.empty}>담당자가 없어요</p>
               ) : (
                 <ul className={styles.people}>

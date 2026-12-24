@@ -32,7 +32,8 @@ public class CafeteriaSupportApiController {
         return new SupportSchedule(
                 selectedMonth,
                 workTime.getToday(),
-                cafeteriaSupportQueryService.getScheduleWeeks(selectedMonth)
+                cafeteriaSupportQueryService.getScheduleWeeks(selectedMonth),
+                cafeteriaSupportQueryService.getHolidays(selectedMonth)
         );
     }
 
@@ -68,5 +69,10 @@ public class CafeteriaSupportApiController {
 
     public record ExchangeRequest(@NotNull Long sourceId, @NotNull Long targetId) {}
 
-    public record SupportSchedule(YearMonth month, LocalDate today, List<CafeteriaSupportQueryService.ScheduleWeek> weeks) {}
+    public record SupportSchedule(
+            YearMonth month,
+            LocalDate today,
+            List<CafeteriaSupportQueryService.ScheduleWeek> weeks,
+            List<CafeteriaSupportQueryService.SupportHoliday> holidays
+    ) {}
 }

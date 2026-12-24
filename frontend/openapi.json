@@ -2932,6 +2932,19 @@
         },
         "required" : [ "date", "people" ]
       },
+      "SupportHoliday" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "name" ]
+      },
       "SupportPerson" : {
         "type" : "object",
         "properties" : {
@@ -2964,9 +2977,15 @@
             "items" : {
               "$ref" : "#/components/schemas/ScheduleWeek"
             }
+          },
+          "holidays" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupportHoliday"
+            }
           }
         },
-        "required" : [ "month", "today", "weeks" ]
+        "required" : [ "holidays", "month", "today", "weeks" ]
       },
       "AdminLeave" : {
         "type" : "object",

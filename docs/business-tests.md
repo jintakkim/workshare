@@ -17,7 +17,7 @@
 | 휴가·근무일·마감 | [LeaveFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/LeaveFeatureTest.java) | 7 |
 | 배정·설정·확정 기록 | [AllocationFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/AllocationFeatureTest.java) | 12 |
 | 직원·직군·프로필 | [EmployeeFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/EmployeeFeatureTest.java) | 15 |
-| 지원표·맞교환 | [SupportFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SupportFeatureTest.java) | 12 |
+| 지원표·맞교환 | [SupportFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SupportFeatureTest.java) | 14 |
 | 식당지원 명단 정리·휴가 겹침 경고 | [CafeteriaSupportRosterCleanupFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/CafeteriaSupportRosterCleanupFeatureTest.java) | 4 |
 | 로그인·권한·본인 확인 | [SecurityFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/SecurityFeatureTest.java) | 9 |
 | enum 활동·가입·참여 제한 | [ActivityFeatureTest](../src/test/java/com/jangbokhuman/workshare/integration/ActivityFeatureTest.java) | 7 |
@@ -156,6 +156,7 @@
 - 관리자 표 수정은 관련 요청을 무효화하며 동시 수락은 한 번만 처리한다: `adminRosterEditsInvalidateRelatedRequestsAndConcurrentAcceptsOnlySucceedOnce`
 - 수락할 때 새 휴가·다른 지원 충돌을 다시 검사하고 상대는 거절할 수 있다: `exchangeAcceptanceRechecksNewLeaveAndOtherSupportConflictsAndCanBeRejected`
 - 두 직원 모두 맡을 수 있는 날짜만 교환 후보로 보여준다: `exchangeChoicesOnlyShowDatesBothEmployeesCanActuallyTake`
+- 휴일로 지정하면 지원표와 교환에서 빠지고 휴일을 풀면 다시 나온다: `holidaysHideSupportFromScheduleAndExchangeUntilRemoved`
 - 월별 지원표는 한 번에 저장·롤백하고 관리자와 직원 접근 권한을 구분한다: `monthlySupportSaveIsTransactionalAndSupportPagesAreRoleProtected`
 - 직원과 관리자는 일반 화면에서 월별 식당지원표를 조회한다. 직원은 맞교환 화면으로 이동할 수 있고, 날짜별 실제 지원 인원은 기준과 다를 수 있다. `staffAndAdministratorsCanReadTheMonthlyCafeteriaSchedule`
 

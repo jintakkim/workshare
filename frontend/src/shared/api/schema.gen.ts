@@ -1199,6 +1199,11 @@ export interface components {
             date: string;
             people: components["schemas"]["SupportPerson"][];
         };
+        SupportHoliday: {
+            /** Format: date */
+            date: string;
+            name: string;
+        };
         SupportPerson: {
             /** Format: int64 */
             employeeId: number;
@@ -1211,6 +1216,7 @@ export interface components {
             /** Format: date */
             today: string;
             weeks: components["schemas"]["ScheduleWeek"][];
+            holidays: components["schemas"]["SupportHoliday"][];
         };
         AdminLeave: {
             employees: components["schemas"]["StaffOption"][];

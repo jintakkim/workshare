@@ -296,6 +296,41 @@ class SupportFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
+    @DisplayName("휴일로 지정하면 지원표와 교환에서 빠지고 휴일을 풀면 다시 나온다")
+    void holidaysHideSupportFromScheduleAndExchangeUntilRemoved() throws Exception {
+        register("홍길동");
+        register("김민수");
+        LocalDate holiday = TODAY.plusDays(1);
+        supportOn(TODAY, "홍길동");
+        supportOn(holiday, "김민수");
+        Long source = supportEntry(TODAY, "홍길동");
+        Long target = supportEntry(holiday, "김민수");
+        cafeteriaSupportExchangeService.request(employeeId("홍길동"), source, target);
+        Long request = cafeteriaSupportExchangeRequestRepository.findAll().getFirst().getId();
+
+        holidayService.addHoliday(holiday, "크리스마스");
+
+        mockMvc.perform(get("/cafeteria-support/schedule").param("month", "2026-11").with(testUser("김민수", "STAFF")))
+                .andExpect(jsonPath("$.weeks[*].days[*].date").value(org.hamcrest.Matchers.contains(TODAY.toString())))
+                .andExpect(jsonPath("$.holidays[0].date").value(holiday.toString()))
+                .andExpect(jsonPath("$.holidays[0].name").value("크리스마스"));
+        mockMvc.perform(get("/admin/cafeteria-support").param("month", "2026-11").with(testUser("admin", "ADMIN")))
+                .andExpect(jsonPath("$.days[4].working").value(false))
+                .andExpect(jsonPath("$.days[4].selected").isEmpty());
+        CafeteriaSupportExchangeService.ExchangePage recipientPage = cafeteriaSupportExchangeService.getExchangePage(employeeId("김민수"), null);
+        assertThat(recipientPage.mine()).isEmpty();
+        assertThat(recipientPage.incoming()).isEmpty();
+        assertThat(cafeteriaSupportExchangeService.getExchangePage(employeeId("홍길동"), null).candidates()).isEmpty();
+        assertThatThrownBy(() -> cafeteriaSupportExchangeService.accept(employeeId("김민수"), request)).hasMessageContaining("휴일");
+
+        holidayService.removeHoliday(holiday);
+
+        CafeteriaSupportExchangeService.ExchangePage restoredPage = cafeteriaSupportExchangeService.getExchangePage(employeeId("김민수"), null);
+        assertThat(restoredPage.mine()).hasSize(1);
+        assertThat(restoredPage.incoming()).hasSize(1);
+    }
+
+    @Test
     @DisplayName("지원 교환 화면은 오늘부터 달력 기준 3개월 뒤까지 조회한다")
     void exchangePageIncludesOnlyThreeCalendarMonths() {
         register("홍길동");

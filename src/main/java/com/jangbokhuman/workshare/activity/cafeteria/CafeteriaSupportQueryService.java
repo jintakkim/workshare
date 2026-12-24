@@ -7,6 +7,7 @@ import com.jangbokhuman.workshare.attendance.Attendance;
 import com.jangbokhuman.workshare.attendance.LeaveRequest;
 import com.jangbokhuman.workshare.attendance.LeaveRequestRepository;
 import com.jangbokhuman.workshare.calendar.BusinessCalendar;
+import com.jangbokhuman.workshare.calendar.HolidayRepository;
 import com.jangbokhuman.workshare.employee.Employee;
 import com.jangbokhuman.workshare.employee.EmployeePhotoRepository;
 import com.jangbokhuman.workshare.employee.EmployeeRepository;
@@ -42,18 +43,19 @@ public class CafeteriaSupportQueryService {
     private final DailyActivityParticipationPolicy dailyActivityParticipationPolicy;
     private final CafeteriaSupportDeadline cafeteriaSupportDeadline;
     private final BusinessCalendar businessCalendar;
+    private final HolidayRepository holidayRepository;
 
     public Month getMonth(YearMonth month) {
         List<Employee> staff = employeeRepository.findAll().stream()
                 .sorted(Comparator.comparing(Employee::getName))
                 .toList();
-        Map<LocalDate, Set<Long>> assignedIdsByDate = findAssignments(month).stream()
+        Set<LocalDate> workingDays = findWorkingDays(month);
+        Map<LocalDate, Set<Long>> assignedIdsByDate = findAssignments(month, workingDays).stream()
                 .collect(Collectors.groupingBy(
                         CafeteriaSupportAssignment::getWorkDate,
                         Collectors.mapping(CafeteriaSupportAssignment::getEmployeeId, Collectors.toSet())
                 ));
         Set<Long> registeredIds = activityRegistrationRepository.findEmployeeIdsByActivityCode(Activity.CAFETERIA_SUPPORT);
-        Set<LocalDate> workingDays = businessCalendar.findWorkingDays(month.atDay(1), month.atEndOfMonth());
         Map<LocalDate, Set<Long>> onLeaveIdsByDate = findOnLeaveIdsByDate(month);
         List<Day> days = Stream.iterate(month.atDay(1), date -> !date.isAfter(month.atEndOfMonth()), date -> date.plusDays(1))
                 .map(date -> createDay(
@@ -84,8 +86,14 @@ public class CafeteriaSupportQueryService {
                 .toList();
     }
 
+    public List<SupportHoliday> getHolidays(YearMonth month) {
+        return holidayRepository.findByDateBetweenOrderByDate(month.atDay(1), month.atEndOfMonth()).stream()
+                .map(holiday -> new SupportHoliday(holiday.getDate(), holiday.getName()))
+                .toList();
+    }
+
     private List<SupportDay> getSchedule(YearMonth month) {
-        List<CafeteriaSupportAssignment> assignments = findAssignments(month);
+        List<CafeteriaSupportAssignment> assignments = findAssignments(month, findWorkingDays(month));
         Map<Long, String> namesById = employeeRepository.findAllById(
                         assignments.stream().map(CafeteriaSupportAssignment::getEmployeeId).distinct().toList()
                 )
@@ -121,8 +129,15 @@ public class CafeteriaSupportQueryService {
         return first.isBefore(second) ? first : second;
     }
 
-    private List<CafeteriaSupportAssignment> findAssignments(YearMonth month) {
-        return cafeteriaSupportAssignmentRepository.findByWorkDateBetweenOrderByWorkDateAsc(month.atDay(1), month.atEndOfMonth());
+    private Set<LocalDate> findWorkingDays(YearMonth month) {
+        return businessCalendar.findWorkingDays(month.atDay(1), month.atEndOfMonth());
+    }
+
+    // Assignments on a day turned into a holiday stay saved, so removing the holiday brings them back.
+    private List<CafeteriaSupportAssignment> findAssignments(YearMonth month, Set<LocalDate> workingDays) {
+        return cafeteriaSupportAssignmentRepository.findByWorkDateBetweenOrderByWorkDateAsc(month.atDay(1), month.atEndOfMonth()).stream()
+                .filter(assignment -> workingDays.contains(assignment.getWorkDate()))
+                .toList();
     }
 
     private Map<LocalDate, Set<Long>> findOnLeaveIdsByDate(YearMonth month) {
@@ -192,6 +207,8 @@ public class CafeteriaSupportQueryService {
     public record SupportDay(LocalDate date, List<SupportPerson> people) {}
 
     public record SupportPerson(Long employeeId, String name, @Nullable Long photoVersion) {}
+
+    public record SupportHoliday(LocalDate date, String name) {}
 
     public record ScheduleWeek(LocalDate start, LocalDate end, List<SupportDay> days) {}
 }

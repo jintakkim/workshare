@@ -1,6 +1,7 @@
 package com.jangbokhuman.workshare.activity.cafeteria;
 
 import com.jangbokhuman.workshare.activity.Activity;
+import com.jangbokhuman.workshare.calendar.BusinessCalendar;
 import com.jangbokhuman.workshare.calendar.WorkTime;
 import com.jangbokhuman.workshare.common.BusinessException;
 import com.jangbokhuman.workshare.common.ErrorCode;
@@ -39,6 +40,7 @@ public class CafeteriaSupportExchangeService {
     private final EmployeeRepository employeeRepository;
     private final CafeteriaSupportAvailabilityChecker cafeteriaSupportAvailabilityChecker;
     private final CafeteriaSupportDeadline cafeteriaSupportDeadline;
+    private final BusinessCalendar businessCalendar;
     private final WorkTime workTime;
     private final WorkSettings workSettings;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -131,8 +133,16 @@ public class CafeteriaSupportExchangeService {
         CafeteriaSupportAssignment target = exchange.target();
         cafeteriaSupportDeadline.validateChange(source.getWorkDate());
         cafeteriaSupportDeadline.validateChange(target.getWorkDate());
+        if (!isOnWorkingDays(exchange)) {
+            throw new BusinessException(ErrorCode.NOT_ALLOWED, "휴일로 지정된 날짜는 교환할 수 없습니다.");
+        }
         cafeteriaSupportAvailabilityChecker.validateExchangeAvailability(source.getWorkDate(), target.getEmployeeId(), source.getId());
         cafeteriaSupportAvailabilityChecker.validateExchangeAvailability(target.getWorkDate(), source.getEmployeeId(), target.getId());
+    }
+
+    private boolean isOnWorkingDays(CafeteriaSupportExchange exchange) {
+        return businessCalendar.isWorkingDay(exchange.source().getWorkDate())
+                && businessCalendar.isWorkingDay(exchange.target().getWorkDate());
     }
 
     private void deleteRequestsOf(CafeteriaSupportExchange exchange) {
@@ -153,7 +163,12 @@ public class CafeteriaSupportExchangeService {
     public ExchangePage getExchangePage(Long employeeId, Long sourceId) {
         LocalDate today = workTime.getToday();
         LocalDate lastDate = today.plusMonths(EXCHANGE_PAGE_MONTHS);
-        List<CafeteriaSupportAssignment> assignments = cafeteriaSupportAssignmentRepository.findByWorkDateBetweenOrderByWorkDateAsc(today, lastDate);
+        Set<LocalDate> workingDays = businessCalendar.findWorkingDays(today, lastDate);
+        List<CafeteriaSupportAssignment> assignments = cafeteriaSupportAssignmentRepository
+                .findByWorkDateBetweenOrderByWorkDateAsc(today, lastDate)
+                .stream()
+                .filter(assignment -> workingDays.contains(assignment.getWorkDate()))
+                .toList();
         List<Employee> employees = employeeRepository.findAll();
         Map<Long, String> names = employees.stream()
                 .collect(Collectors.toMap(Employee::getId, Employee::getName));
@@ -261,7 +276,7 @@ public class CafeteriaSupportExchangeService {
             return Optional.empty();
         }
         CafeteriaSupportExchange exchange = new CafeteriaSupportExchange(source, target);
-        if (!exchange.isStillHeldBy(request)) {
+        if (!exchange.isStillHeldBy(request) || !isOnWorkingDays(exchange)) {
             return Optional.empty();
         }
         Instant deadline = getExchangeDeadline(exchange);
