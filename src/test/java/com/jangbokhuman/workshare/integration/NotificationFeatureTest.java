@@ -149,6 +149,27 @@ class NotificationFeatureTest extends BusinessFeatureTestSupport {
     }
 
     @Test
+    @DisplayName("기계실 업무 알림은 정한 시각 1시간 뒤까지만 보낸다")
+    void facilityChoreRemindersStopAnHourAfterTheDueTime() {
+        registerFacility("홍길동");
+        subscribe("홍길동");
+
+        now("10:00");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(3)).hasSize(3);
+
+        acceptEveryPush();
+        now("10:05");
+        facilityChoreService.remindOverdueChores();
+        now("16:35");
+        facilityChoreService.remindOverdueChores();
+        now("16:30");
+        facilityChoreService.remindOverdueChores();
+        assertThat(waitForMessages(1)).extracting(sent -> sent.message().body())
+                .containsExactly("보일러 끄기가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.");
+    }
+
+    @Test
     @DisplayName("관리자가 끈 알림은 보내지 않는다")
     void disabledNotificationTypesAreNotSent() throws Exception {
         registerFacility("홍길동");

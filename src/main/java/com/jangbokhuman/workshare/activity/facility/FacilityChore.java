@@ -19,6 +19,7 @@ public enum FacilityChore {
     BOILER_OFF("보일러 끄기", LocalTime.of(15, 0), LocalTime.of(15, 30));
 
     public static final Duration REMINDER_INTERVAL = Duration.ofMinutes(5);
+    private static final int REMINDER_COUNT = 12;
 
     private final String label;
     private final LocalTime openTime;
@@ -26,6 +27,13 @@ public enum FacilityChore {
 
     public LocalTime getFirstReminderTime() {
         return dueTime.plus(REMINDER_INTERVAL);
+    }
+
+    // Twelve reminders at most, so the last one goes out an hour after the due time.
+    public boolean isReminderTime(LocalTime time) {
+        LocalTime firstReminderTime = getFirstReminderTime();
+        return !time.isBefore(firstReminderTime)
+                && time.isBefore(firstReminderTime.plus(REMINDER_INTERVAL.multipliedBy(REMINDER_COUNT)));
     }
 
     public static FacilityChore getByCode(String code) {

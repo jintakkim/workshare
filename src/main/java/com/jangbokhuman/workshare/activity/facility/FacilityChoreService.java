@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FacilityChoreService {
     private static final int HISTORY_DAYS = 30;
-    private static final LocalTime LAST_REMINDER_TIME = LocalTime.of(18, 0);
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
     private final FacilityChoreCompletionRepository facilityChoreCompletionRepository;
@@ -93,16 +92,16 @@ public class FacilityChoreService {
         facilityChoreCompletionRepository.save(new FacilityChoreCompletion(today, chore, employeeId, employee.getName(), workTime.getInstant()));
     }
 
-    // Reminders run every five minutes from five minutes after the due time until someone presses done.
+    // Reminders run every five minutes from five minutes after the due time until someone presses done or an hour has passed.
     @Transactional(readOnly = true)
     public void remindOverdueChores() {
         LocalDateTime now = workTime.getNow();
         LocalDate today = now.toLocalDate();
-        if (!businessCalendar.isWorkingDay(today) || !now.toLocalTime().isBefore(LAST_REMINDER_TIME)) {
+        if (!businessCalendar.isWorkingDay(today)) {
             return;
         }
         for (FacilityChore chore : FacilityChore.values()) {
-            if (now.toLocalTime().isBefore(chore.getFirstReminderTime())
+            if (!chore.isReminderTime(now.toLocalTime())
                     || facilityChoreCompletionRepository.existsByWorkDateAndChore(today, chore)) {
                 continue;
             }

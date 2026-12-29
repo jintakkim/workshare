@@ -67,7 +67,7 @@ export function FacilityChoresPage() {
       <p className={styles.lead}>
         해당 업무를 마치면 완료를 눌러주세요.
         <br />
-        제시간에 수행되지 않으면 5분마다 알람이 가요.
+        제시간에 수행되지 않으면 1시간 동안 5분마다 알람이 가요.
       </p>
 
       <section className={styles.section} aria-labelledby="today-title">
