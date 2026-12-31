@@ -37,7 +37,6 @@ class NotificationEventListener {
             case BOILER_ON -> NotificationType.BOILER_ON_OVERDUE;
             case BOILER_OFF -> NotificationType.BOILER_OFF_OVERDUE;
             case SECOND_FLOOR_VIDEO -> NotificationType.SECOND_FLOOR_VIDEO_OVERDUE;
-            case BASEMENT_FAN_ON -> NotificationType.BASEMENT_FAN_ON_OVERDUE;
         };
         notificationService.send(type, event.employeeIds(), new PushMessage(
                 event.chore().getLabel() + "가 아직 완료되지 않았어요. 마쳤다면 완료를 눌러주세요.",
